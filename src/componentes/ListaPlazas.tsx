@@ -1,11 +1,12 @@
 // Lista de plazas concretas con sus características (dato público, sin personas).
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import type { DetallePlaza } from '../datos/tipos';
 import { fechaCorta, normalizar } from '../utilidades';
 import { Icono } from './Iconos';
 
 const PARTICIPACION: Record<string, string> = { O: 'Obligatoria', V: 'Voluntaria' };
 const PASO = 25;
+const MapaPlazas = lazy(() => import('./MapaPlazas'));
 
 /** "41700105 - I.E.S. Albero" → { codigo: "41700105", nombre: "I.E.S. Albero" } */
 function separarCentro(c?: string) {
@@ -25,6 +26,7 @@ export function ListaPlazas({ filas, nombrePuesto, conEspecialidad = true, vacio
   const [visibles, setVisibles] = useState(PASO);
   const [buscar, setBuscar] = useState('');
   const [part, setPart] = useState<'todas' | 'O' | 'V'>('todas');
+  const [vista, setVista] = useState<'lista' | 'mapa'>('lista');
   if (!filas.length) return <p className="vacio">{vacio}</p>;
 
   const f = normalizar(buscar.trim());
@@ -35,6 +37,7 @@ export function ListaPlazas({ filas, nombrePuesto, conEspecialidad = true, vacio
   );
   const cuenta = (c: 'O' | 'V') => filas.filter((p) => p.part === c).reduce((s, p) => s + p.n, 0);
   const hayAmbas = cuenta('O') > 0 && cuenta('V') > 0;
+  const hayMapa = filas.some((p) => p.lat != null);
 
   return (
     <div className="lista-plazas">
@@ -53,6 +56,22 @@ export function ListaPlazas({ filas, nombrePuesto, conEspecialidad = true, vacio
           <input type="search" value={buscar} onChange={(e) => setBuscar(e.target.value)} placeholder="Buscar centro o localidad…" />
         </label>
       )}
+      {hayMapa && (
+        <div className="pildoras pequenas" role="tablist" aria-label="Ver como">
+          {([['lista', 'Lista'], ['mapa', 'Mapa']] as const).map(([k, t]) => (
+            <button key={k} role="tab" aria-selected={vista === k} className={vista === k ? 'activa' : ''} onClick={() => setVista(k)}>
+              {t}
+            </button>
+          ))}
+        </div>
+      )}
+      {vista === 'mapa' && hayMapa ? (
+        <Suspense fallback={<p className="nota">Cargando mapa…</p>}>
+          <MapaPlazas filas={lista} nombrePuesto={nombrePuesto} conEspecialidad={conEspecialidad} />
+          {f && !lista.length && <p className="vacio">Ningún centro coincide con la búsqueda.</p>}
+        </Suspense>
+      ) : (
+      <>
       <ul>
         {lista.slice(0, visibles).map((p) => {
           const centro = separarCentro(p.centro);
@@ -90,6 +109,8 @@ export function ListaPlazas({ filas, nombrePuesto, conEspecialidad = true, vacio
         <button className="boton" onClick={() => setVisibles(visibles + PASO)}>
           <Icono nombre="abajo" tam={20} /> Ver más plazas
         </button>
+      )}
+      </>
       )}
     </div>
   );

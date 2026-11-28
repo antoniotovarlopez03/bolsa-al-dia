@@ -314,3 +314,6 @@ svg { flex: none; }
 .lista-pasos { padding-left: 22px; margin: 12px 0; }
 .lista-pasos li { margin: 6px 0; }
 textarea.selector { resize: vertical; min-height: 96px; }
+.mapa-plazas { height: 380px; border-radius: var(--radio-s); border: 1px solid var(--borde); margin: 12px 0 6px; z-index: 0; }
+.mapa-lista { margin: 6px 0 0; padding-left: 16px; }
+.punto-mapa { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin: 0 2px 0 6px; vertical-align: middle; }
