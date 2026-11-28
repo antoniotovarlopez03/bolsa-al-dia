@@ -9,6 +9,7 @@ import {
 import { GraficaLinea } from '../componentes/Graficas';
 import { ResumenConvocados } from '../componentes/ResumenBolsa';
 import { Icono } from '../componentes/Iconos';
+import { HistoricoBolsa } from '../componentes/HistoricoBolsa';
 import { ListaPlazas } from '../componentes/ListaPlazas';
 import { esNueva } from '../vistos';
 import { useDetalle } from '../datos/cargar';
@@ -255,6 +256,7 @@ function DetalleBolsa({ s, datos, actualizar }: { s: BolsaSeguida; datos: Datos;
 
       <PlazasDeLaBolsa datos={datos} puesto={puesto} provincias={s.provincias} listado="plazas" titulo="Plazas convocadas en tus provincias" />
       <PlazasDeLaBolsa datos={datos} puesto={puesto} provincias={s.provincias} listado="adjudicados" titulo="Última adjudicación en tus provincias" />
+      <HistoricoBolsa puesto={puesto} provincias={s.provincias} ordenPropio={[...s.registros].reverse().find((r) => r.ordenEnBolsa)?.ordenEnBolsa} />
 
       <section className="tarjeta">
         <h2>Mi disponibilidad</h2>
