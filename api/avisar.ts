@@ -9,7 +9,8 @@ interface FilaPlazas { puesto: string; provincia: string; plazas: number }
 type Evento =
   | { tipo: 'convocatoria'; fecha: string; plazas: FilaPlazas[]; convocados: Record<string, number> }
   | { tipo: 'adjudicacion'; fecha: string; adjudicados: FilaPlazas[] }
-  | { tipo: 'nota'; titulo: string };
+  | { tipo: 'nota'; titulo: string }
+  | { tipo: 'manual'; titulo: string; cuerpo: string }; // aviso escrito a mano (pruebas, comunicados): a todos
 
 const fecha = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
 const POR_LOTE = 50;
@@ -19,6 +20,7 @@ export function componerAviso(s: Suscripcion, eventos: Evento[]) {
   const partes: string[] = [];
   let titulo = '';
   for (const e of eventos) {
+    if (e.tipo === 'manual') return { titulo: String(e.titulo).slice(0, 80), cuerpo: String(e.cuerpo).slice(0, 300), url: '/' };
     if (e.tipo === 'convocatoria' && s.tipos.includes('convocatoria')) {
       const mias = e.plazas.filter((f) => s.puestos.includes(f.puesto) && (!s.provincias.length || s.provincias.includes(f.provincia)));
       const n = mias.reduce((a, f) => a + f.plazas, 0);

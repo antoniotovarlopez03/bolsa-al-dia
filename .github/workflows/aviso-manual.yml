@@ -1,0 +1,34 @@
+# Botón para enviar un aviso escrito a mano a todos los suscritos (web y app de iPhone).
+# Sirve para pruebas o comunicados. No lee SIPRI. Coste: 0 €.
+name: Aviso manual
+
+on:
+  workflow_dispatch:
+    inputs:
+      titulo:
+        description: 'Título del aviso (corto)'
+        required: true
+        default: 'Bolsa Sur'
+      texto:
+        description: 'Texto del aviso'
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  avisar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Enviar aviso
+        run: node robot/aviso-manual.mjs
+        env:
+          TITULO: ${{ github.event.inputs.titulo }}
+          TEXTO: ${{ github.event.inputs.texto }}
+          AVISOS_URL: https://bolsa-al-dia.vercel.app/api/avisar
+          AVISOS_SECRET: ${{ secrets.AVISOS_SECRET }}
