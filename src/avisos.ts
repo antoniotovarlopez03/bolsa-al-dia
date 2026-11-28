@@ -1,6 +1,9 @@
-// Avisos (notificaciones web) en el navegador. Sin cuentas: el navegador da un "buzón" anónimo
+// Avisos en el móvil. Sin cuentas: el navegador (o el iPhone, en la app) da un "buzón" anónimo
 // y se guarda junto con las especialidades y provincias elegidas, nada más.
-import { esAppNativa } from './nativo';
+// · Web: notificaciones web (service worker).
+// · App de iPhone: avisos de Apple (Push) con @capacitor/push-notifications.
+import { PushNotifications } from '@capacitor/push-notifications';
+import { esAppNativa, esIOSNativa } from './nativo';
 import type { Perfil } from './datos/tipos';
 
 export type TipoAviso = 'convocatoria' | 'adjudicacion' | 'notas';
@@ -11,6 +14,7 @@ export const TIPOS_AVISO: Array<[TipoAviso, string]> = [
 ];
 
 const CLAVE_TIPOS = 'bolsa-al-dia:avisos-tipos';
+const CLAVE_TOKEN = 'bolsa-al-dia:apns-token';
 
 export type EstadoAvisos =
   | { tipo: 'no-soportado' }
@@ -41,7 +45,62 @@ function guardarTipos(t: TipoAviso[]) {
   }
 }
 
-async function configuracion(): Promise<{ disponible: boolean; clavePublica: string | null }> {
+function leer(clave: string) {
+  try {
+    return localStorage.getItem(clave);
+  } catch {
+    return null;
+  }
+}
+function escribir(clave: string, valor: string | null) {
+  try {
+    if (valor === null) localStorage.removeItem(clave);
+    else localStorage.setItem(clave, valor);
+  } catch {
+    /* modo privado */
+  }
+}
+
+// ── App de iPhone: avisos de Apple ──
+/** Pide el token del iPhone a Apple (tras el permiso). */
+function pedirTokenApple(): Promise<string> {
+  return new Promise((resolver, rechazar) => {
+    const espera = setTimeout(() => rechazar(new Error('Apple no respondió')), 15000);
+    PushNotifications.addListener('registration', (t) => {
+      clearTimeout(espera);
+      resolver(t.value);
+    });
+    PushNotifications.addListener('registrationError', (e) => {
+      clearTimeout(espera);
+      rechazar(new Error(e.error));
+    });
+    PushNotifications.register();
+  });
+}
+
+async function estadoApp(): Promise<EstadoAvisos> {
+  if (!esIOSNativa()) return { tipo: 'no-soportado' }; // Android: más adelante (necesita Firebase)
+  const { apns } = await configuracion();
+  if (!apns) return { tipo: 'no-disponible' };
+  const p = await PushNotifications.checkPermissions();
+  if (p.receive === 'denied') return { tipo: 'bloqueado' };
+  return p.receive === 'granted' && leer(CLAVE_TOKEN) ? { tipo: 'activado' } : { tipo: 'desactivado' };
+}
+
+async function activarApp(perfil: Perfil, tipos: TipoAviso[]): Promise<EstadoAvisos> {
+  const { apns } = await configuracion();
+  if (!apns) return { tipo: 'no-disponible' };
+  let p = await PushNotifications.checkPermissions();
+  if (p.receive !== 'granted') p = await PushNotifications.requestPermissions();
+  if (p.receive !== 'granted') return { tipo: p.receive === 'denied' ? 'bloqueado' : 'desactivado' };
+  const token = await pedirTokenApple();
+  await enviarDatos({ apns: token }, perfil, tipos);
+  escribir(CLAVE_TOKEN, token);
+  guardarTipos(tipos);
+  return { tipo: 'activado' };
+}
+
+async function configuracion(): Promise<{ disponible: boolean; clavePublica: string | null; apns?: boolean }> {
   try {
     const r = await fetch('/api/suscribir', { cache: 'no-store' });
     if (!r.ok) throw new Error();
@@ -57,8 +116,7 @@ async function suscripcionActual() {
 }
 
 export async function estadoAvisos(): Promise<EstadoAvisos> {
-  // En la app de iPhone los avisos irán por el sistema de Apple (próxima versión).
-  if (esAppNativa()) return { tipo: 'no-disponible' };
+  if (esAppNativa()) return estadoApp();
   if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window))
     return esIOS() && !instalada() ? { tipo: 'iphone-instalar' } : { tipo: 'no-soportado' };
   if (esIOS() && !instalada()) return { tipo: 'iphone-instalar' };
@@ -74,12 +132,14 @@ function aUint8(base64: string) {
   return Uint8Array.from(b, (c) => c.charCodeAt(0));
 }
 
-async function enviar(sub: PushSubscription, perfil: Perfil, tipos: TipoAviso[]) {
+const enviar = (sub: PushSubscription, perfil: Perfil, tipos: TipoAviso[]) => enviarDatos({ suscripcion: sub.toJSON() }, perfil, tipos);
+
+async function enviarDatos(buzon: object, perfil: Perfil, tipos: TipoAviso[]) {
   const r = await fetch('/api/suscribir', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      suscripcion: sub.toJSON(),
+      ...buzon,
       puestos: perfil.bolsas.map((b) => b.bolsaId.replace(/^AND-/, '')),
       provincias: [...new Set(perfil.bolsas.flatMap((b) => b.provincias))],
       tipos,
@@ -90,6 +150,7 @@ async function enviar(sub: PushSubscription, perfil: Perfil, tipos: TipoAviso[])
 
 /** Pide permiso, crea la suscripción y la guarda. Devuelve el nuevo estado. */
 export async function activarAvisos(perfil: Perfil, tipos: TipoAviso[]): Promise<EstadoAvisos> {
+  if (esAppNativa()) return activarApp(perfil, tipos);
   const { disponible, clavePublica } = await configuracion();
   if (!disponible || !clavePublica) return { tipo: 'no-disponible' };
   const permiso = await Notification.requestPermission();
@@ -103,6 +164,17 @@ export async function activarAvisos(perfil: Perfil, tipos: TipoAviso[]): Promise
 }
 
 export async function desactivarAvisos(): Promise<EstadoAvisos> {
+  if (esAppNativa()) {
+    const token = leer(CLAVE_TOKEN);
+    if (token)
+      await fetch('/api/suscribir', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ apns: token }),
+      }).catch(() => {});
+    escribir(CLAVE_TOKEN, null);
+    return { tipo: 'desactivado' };
+  }
   const sub = await suscripcionActual();
   if (sub) {
     await fetch('/api/suscribir', {
@@ -118,6 +190,14 @@ export async function desactivarAvisos(): Promise<EstadoAvisos> {
 /** Si los avisos están activos, actualiza especialidades/provincias/tipos en el servidor. */
 export async function actualizarAvisos(perfil: Perfil, tipos: TipoAviso[] = tiposGuardados()) {
   try {
+    if (esAppNativa()) {
+      const token = leer(CLAVE_TOKEN);
+      if (token) {
+        await enviarDatos({ apns: token }, perfil, tipos);
+        guardarTipos(tipos);
+      }
+      return;
+    }
     const sub = await suscripcionActual();
     if (sub && Notification.permission === 'granted') {
       await enviar(sub, perfil, tipos);

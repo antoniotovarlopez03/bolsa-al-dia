@@ -1,20 +1,37 @@
 // POST /api/suscribir   → guarda o actualiza la suscripción a avisos de este navegador.
 // DELETE /api/suscribir → la borra (el usuario desactiva los avisos).
 // GET /api/suscribir    → dice si los avisos están disponibles (sin datos personales).
-import { PROVINCIAS, TIPOS, avisosConfigurados, borrarSuscripcion, esCodigo, guardarSuscripcion, json } from './_comun.js';
+import { PROVINCIAS, TIPOS, apnsConfigurado, avisosConfigurados, borrarSuscripcion, esCodigo, guardarSuscripcion, json } from './_comun.js';
 
 export function GET() {
-  return json({ disponible: avisosConfigurados, clavePublica: process.env.VAPID_PUBLIC_KEY ?? null });
+  return json({ disponible: avisosConfigurados, clavePublica: process.env.VAPID_PUBLIC_KEY ?? null, apns: apnsConfigurado });
 }
 
 export async function POST(req: Request) {
-  if (!avisosConfigurados) return json({ error: 'Avisos no configurados todavía' }, 503);
   let b: any;
   try {
     b = await req.json();
   } catch {
     return json({ error: 'Petición no válida' }, 400);
   }
+  const filtros = {
+    puestos: (Array.isArray(b?.puestos) ? b.puestos : []).filter(esCodigo).slice(0, 20),
+    provincias: (Array.isArray(b?.provincias) ? b.provincias : []).filter((p: unknown) => PROVINCIAS.includes(p as string)),
+    tipos: (Array.isArray(b?.tipos) ? b.tipos : TIPOS).filter((t: unknown) => TIPOS.includes(t as string)),
+  };
+  // App de iPhone: token de Apple (hexadecimal)
+  if (b?.apns !== undefined) {
+    if (!apnsConfigurado) return json({ error: 'Avisos de la app no configurados todavía' }, 503);
+    if (typeof b.apns !== 'string' || !/^[0-9a-f]{64,200}$/i.test(b.apns)) return json({ error: 'Token no válido' }, 400);
+    try {
+      await guardarSuscripcion({ endpoint: `apns:${b.apns}`, p256dh: '', auth: '', apns: b.apns, ...filtros });
+      return json({ ok: true });
+    } catch (e) {
+      console.error(e);
+      return json({ error: 'No se pudo guardar' }, 500);
+    }
+  }
+  if (!avisosConfigurados) return json({ error: 'Avisos no configurados todavía' }, 503);
   const s = b?.suscripcion;
   const endpoint = s?.endpoint;
   if (typeof endpoint !== 'string' || !/^https:\/\/[^\s]{10,800}$/.test(endpoint) || !s?.keys?.p256dh || !s?.keys?.auth)
@@ -24,9 +41,7 @@ export async function POST(req: Request) {
     endpoint,
     p256dh: String(s.keys.p256dh).slice(0, 200),
     auth: String(s.keys.auth).slice(0, 100),
-    puestos: (Array.isArray(b.puestos) ? b.puestos : []).filter(esCodigo).slice(0, 20),
-    provincias: (Array.isArray(b.provincias) ? b.provincias : []).filter((p: unknown) => PROVINCIAS.includes(p as string)),
-    tipos: (Array.isArray(b.tipos) ? b.tipos : TIPOS).filter((t: unknown) => TIPOS.includes(t as string)),
+    ...filtros,
   };
   try {
     await guardarSuscripcion(fila);
@@ -38,10 +53,11 @@ export async function POST(req: Request) {
 }
 
 export async function DELETE(req: Request) {
-  if (!avisosConfigurados) return json({ ok: true });
+  if (!avisosConfigurados && !apnsConfigurado) return json({ ok: true });
   try {
-    const { endpoint } = await req.json();
+    const { endpoint, apns } = await req.json();
     if (typeof endpoint === 'string') await borrarSuscripcion(endpoint);
+    if (typeof apns === 'string' && /^[0-9a-f]{64,200}$/i.test(apns)) await borrarSuscripcion(`apns:${apns}`);
     return json({ ok: true });
   } catch {
     return json({ error: 'No se pudo borrar' }, 500);

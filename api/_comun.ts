@@ -2,14 +2,17 @@
 // Las claves se leen de las variables de entorno de Vercel; nunca están en el código.
 // Las suscripciones se guardan en Upstash Redis (plan gratuito, conectado desde Vercel → Storage).
 import webpush from 'web-push';
+import { connect } from 'node:http2';
+import { createPrivateKey, sign } from 'node:crypto';
 
 export interface Suscripcion {
-  endpoint: string;
+  endpoint: string; // web: dirección del navegador · app de iPhone: "apns:<token>"
   p256dh: string;
   auth: string;
   puestos: string[];
   provincias: string[];
   tipos: string[];
+  apns?: string; // token del iPhone (avisos de Apple) si la suscripción es de la app
 }
 
 // Vercel crea estas variables al conectar Upstash (según la versión, con un nombre u otro).
@@ -20,6 +23,67 @@ const CLAVE = 'bolsasur:suscripciones'; // un único "hash": endpoint → datos 
 export const avisosConfigurados = Boolean(
   REDIS_URL && REDIS_TOKEN && process.env.VAPID_PUBLIC_KEY && process.env.VAPID_PRIVATE_KEY,
 );
+
+// Avisos de Apple para la app de iPhone. La clave .p8 la pega Antonio en Vercel (APNS_KEY, APNS_KEY_ID,
+// APNS_TEAM_ID); puede ser la misma clave del equipo que usa Repasa.
+export const apnsConfigurado = Boolean(REDIS_URL && REDIS_TOKEN && process.env.APNS_KEY && process.env.APNS_KEY_ID && process.env.APNS_TEAM_ID);
+const APNS_TEMA = 'es.bolsasur.app';
+let jwtApns: { token: string; creado: number } | null = null;
+
+/** Token de proveedor de Apple (JWT ES256). Se reutiliza 50 min (Apple no deja renovarlo más de una vez cada 20). */
+function tokenApns() {
+  if (jwtApns && Date.now() - jwtApns.creado < 50 * 60_000) return jwtApns.token;
+  const b64 = (o: object) => Buffer.from(JSON.stringify(o)).toString('base64url');
+  const cuerpo = `${b64({ alg: 'ES256', kid: process.env.APNS_KEY_ID })}.${b64({ iss: process.env.APNS_TEAM_ID, iat: Math.floor(Date.now() / 1000) })}`;
+  const pem = process.env.APNS_KEY!.replace(/\\n/g, '\n');
+  const firma = sign('sha256', Buffer.from(cuerpo), { key: createPrivateKey(pem), dsaEncoding: 'ieee-p1363' }).toString('base64url');
+  jwtApns = { token: `${cuerpo}.${firma}`, creado: Date.now() };
+  return jwtApns.token;
+}
+
+/** Envía avisos de Apple. Devuelve cuántos salieron y los tokens que Apple da por caducados. */
+export async function enviarApns(envios: Array<{ token: string; aviso: { titulo: string; cuerpo: string; url: string } }>) {
+  const caducados: string[] = [];
+  let enviados = 0;
+  if (!envios.length) return { enviados, caducados };
+  const jwt = tokenApns();
+  const cliente = connect('https://api.push.apple.com');
+  cliente.on('error', (e) => console.error('APNs conexión', e));
+  try {
+    await Promise.allSettled(
+      envios.map(
+        ({ token, aviso }) =>
+          new Promise<void>((resolver) => {
+            const pet = cliente.request({
+              ':method': 'POST',
+              ':path': `/3/device/${token}`,
+              authorization: `bearer ${jwt}`,
+              'apns-topic': APNS_TEMA,
+              'apns-push-type': 'alert',
+              'apns-priority': '10',
+              'apns-expiration': String(Math.floor(Date.now() / 1000) + 6 * 3600),
+            });
+            let estado = 0;
+            let resp = '';
+            pet.setEncoding('utf8');
+            pet.on('response', (h) => (estado = Number(h[':status'])));
+            pet.on('data', (d) => (resp += d));
+            pet.on('end', () => {
+              if (estado === 200) enviados++;
+              else if (estado === 410 || /BadDeviceToken|Unregistered/.test(resp)) caducados.push(token);
+              else console.error('APNs', estado, resp);
+              resolver();
+            });
+            pet.on('error', () => resolver());
+            pet.end(JSON.stringify({ aps: { alert: { title: aviso.titulo, body: aviso.cuerpo }, sound: 'default' }, url: aviso.url }));
+          }),
+      ),
+    );
+  } finally {
+    cliente.close();
+  }
+  return { enviados, caducados };
+}
 
 export function json(datos: unknown, estado = 200) {
   return new Response(JSON.stringify(datos), { status: estado, headers: { 'Content-Type': 'application/json' } });

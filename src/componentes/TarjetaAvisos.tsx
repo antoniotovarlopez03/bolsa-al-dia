@@ -1,6 +1,7 @@
 // Activar / desactivar avisos y elegir cuáles recibir.
 import { useEffect, useState } from 'react';
 import type { Perfil } from '../datos/tipos';
+import { esAppNativa } from '../nativo';
 import {
   TIPOS_AVISO, type EstadoAvisos, type TipoAviso, activarAvisos, actualizarAvisos, desactivarAvisos, estadoAvisos, tiposGuardados,
 } from '../avisos';
@@ -46,7 +47,9 @@ export function TarjetaAvisos({ perfil, compacta = false }: { perfil: Perfil; co
           En iPhone, los avisos solo funcionan con la app <strong>añadida a la pantalla de inicio</strong>: botón Compartir → "Añadir a pantalla de inicio". Después ábrela desde el icono y activa los avisos aquí.
         </Aviso>
       )}
-      {estado.tipo === 'no-soportado' && <p className="nota">Este navegador no permite avisos. Prueba con Chrome, Edge o Safari actualizados.</p>}
+      {estado.tipo === 'no-soportado' && (esAppNativa()
+        ? <p className="nota">En la app de Android los avisos llegarán más adelante. Mientras, puedes activarlos en la web www.bolsasur.es.</p>
+        : <p className="nota">Este navegador no permite avisos. Prueba con Chrome, Edge o Safari actualizados.</p>)}
       {estado.tipo === 'no-disponible' && <p className="nota">Los avisos estarán disponibles muy pronto.</p>}
       {estado.tipo === 'bloqueado' && (
         <Aviso>Has bloqueado los avisos para esta web. Para activarlos, permite las notificaciones en los ajustes del navegador.</Aviso>

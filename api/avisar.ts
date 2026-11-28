@@ -2,7 +2,7 @@
 // Protegido con un secreto compartido (variable AVISOS_SECRET en Vercel y en GitHub).
 // Envía a cada suscripción un único aviso con lo que le interesa (sus especialidades y provincias).
 import {
-  avisosConfigurados, borrarSuscripcion, configurarWebPush, json, todasLasSuscripciones, type Suscripcion,
+  apnsConfigurado, avisosConfigurados, borrarSuscripcion, configurarWebPush, enviarApns, json, todasLasSuscripciones, type Suscripcion,
 } from './_comun.js';
 
 interface FilaPlazas { puesto: string; provincia: string; plazas: number }
@@ -46,23 +46,37 @@ export function componerAviso(s: Suscripcion, eventos: Evento[]) {
 export async function POST(req: Request) {
   if (!process.env.AVISOS_SECRET || req.headers.get('x-avisos-secreto') !== process.env.AVISOS_SECRET)
     return json({ error: 'No autorizado' }, 401);
-  if (!avisosConfigurados) return json({ error: 'Avisos no configurados' }, 503);
+  if (!avisosConfigurados && !apnsConfigurado) return json({ error: 'Avisos no configurados' }, 503);
 
   const { eventos } = (await req.json()) as { eventos: Evento[] };
   if (!Array.isArray(eventos) || !eventos.length) return json({ enviados: 0 });
 
-  const webpush = configurarWebPush();
-  const subs = await todasLasSuscripciones();
+  const todas = await todasLasSuscripciones();
   let enviados = 0;
   const caducadas: string[] = [];
 
-  for (let i = 0; i < subs.length; i += POR_LOTE) {
+  // App de iPhone (avisos de Apple)
+  const deApp = todas.filter((s) => s.apns);
+  if (apnsConfigurado && deApp.length) {
+    const envios = deApp.flatMap((s) => {
+      const aviso = componerAviso(s, eventos);
+      return aviso ? [{ token: s.apns!, aviso }] : [];
+    });
+    const r = await enviarApns(envios);
+    enviados += r.enviados;
+    caducadas.push(...r.caducados.map((t) => `apns:${t}`));
+  }
+
+  // Navegadores (avisos web)
+  const subs = todas.filter((s) => !s.apns);
+  const webpush = avisosConfigurados ? configurarWebPush() : null;
+  for (let i = 0; webpush && i < subs.length; i += POR_LOTE) {
     await Promise.allSettled(
       subs.slice(i, i + POR_LOTE).map(async (s) => {
         const aviso = componerAviso(s, eventos);
         if (!aviso) return;
         try {
-          await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, JSON.stringify(aviso), { TTL: 6 * 3600 });
+          await webpush!.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, JSON.stringify(aviso), { TTL: 6 * 3600 });
           enviados++;
         } catch (e: any) {
           if (e?.statusCode === 404 || e?.statusCode === 410) caducadas.push(s.endpoint); // el navegador ya no la usa
@@ -71,5 +85,5 @@ export async function POST(req: Request) {
     );
   }
   for (const ep of caducadas) await borrarSuscripcion(ep).catch(() => {});
-  return json({ suscripciones: subs.length, enviados, caducadas: caducadas.length });
+  return json({ suscripciones: todas.length, app: deApp.length, enviados, caducadas: caducadas.length });
 }
