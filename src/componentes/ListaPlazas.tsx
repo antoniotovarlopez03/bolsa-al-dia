@@ -21,9 +21,11 @@ interface Props {
   /** Mostrar la especialidad en cada plaza (si la lista mezcla varias). */
   conEspecialidad?: boolean;
   vacio?: string;
+  /** Convocatoria publicada desde la última visita: etiqueta «Nueva». */
+  nueva?: boolean;
 }
 
-export function ListaPlazas({ filas, nombrePuesto, conEspecialidad = true, vacio = 'Ninguna plaza.' }: Props) {
+export function ListaPlazas({ filas, nombrePuesto, conEspecialidad = true, vacio = 'Ninguna plaza.', nueva = false }: Props) {
   const [visibles, setVisibles] = useState(PASO);
   const [buscar, setBuscar] = useState('');
   const [part, setPart] = useState<'todas' | 'O' | 'V'>('todas');
@@ -112,6 +114,7 @@ export function ListaPlazas({ filas, nombrePuesto, conEspecialidad = true, vacio
               </div>
               {conEspecialidad && <div className="plaza-especialidad">{nombrePuesto(p.puesto)}</div>}
               <div className="etiquetas">
+                {nueva && <span className="etiqueta nueva">Nueva</span>}
                 {p.part && PARTICIPACION[p.part] && (
                   <span className={`etiqueta ${p.part === 'O' ? 'obligatoria' : 'voluntaria'}`}>{PARTICIPACION[p.part]}</span>
                 )}

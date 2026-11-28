@@ -10,6 +10,7 @@ import { GraficaLinea } from '../componentes/Graficas';
 import { ResumenConvocados } from '../componentes/ResumenBolsa';
 import { Icono } from '../componentes/Iconos';
 import { ListaPlazas } from '../componentes/ListaPlazas';
+import { esNueva } from '../vistos';
 import { useDetalle } from '../datos/cargar';
 import {
   type Datos, avancePorMes, fechaCorta, hoyISO, nombreMes, num, puestoDe, serie, sumarPlazas, ultimaCon, ultimosDos, valorOrden,
@@ -324,7 +325,7 @@ function PlazasDeLaBolsa({ datos, puesto, provincias, listado, titulo }: {
       <h2>{titulo}</h2>
       <p className="nota">Convocatoria del {fechaCorta(conv.fecha)} · {total} {total === 1 ? 'plaza' : 'plazas'}</p>
       {filas ? (
-        <ListaPlazas filas={filas} nombrePuesto={(c) => datos.bolsa(`AND-${c}`)?.nombre ?? c} conEspecialidad={false} />
+        <ListaPlazas filas={filas} nombrePuesto={(c) => datos.bolsa(`AND-${c}`)?.nombre ?? c} conEspecialidad={false} nueva={listado === 'plazas' && esNueva(conv.id)} />
       ) : det === undefined ? (
         <p className="nota">Cargando…</p>
       ) : (

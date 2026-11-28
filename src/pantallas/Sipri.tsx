@@ -4,6 +4,7 @@ import type { Convocatoria, FilaPlazas, Perfil } from '../datos/tipos';
 import { Aviso, Fuente } from '../componentes/Comunes';
 import { Icono } from '../componentes/Iconos';
 import { ListaPlazas } from '../componentes/ListaPlazas';
+import { esNueva } from '../vistos';
 import { useDetalle } from '../datos/cargar';
 import { GraficaBarras } from '../componentes/Graficas';
 import {
@@ -66,7 +67,7 @@ function Convocatorias({ perfil, datos }: { perfil: Perfil; datos: Datos }) {
         <article key={c.id} className="tarjeta">
           <button className="cabecera-plegable" aria-expanded={abierta === c.id} onClick={() => setAbierta(abierta === c.id ? null : c.id)}>
             <span>
-              <strong>Convocatoria del {fechaLarga(c.fecha)}</strong>
+              <strong>Convocatoria del {fechaLarga(c.fecha)}{esNueva(c.id) && <span className="etiqueta nueva">Nueva</span>}</strong>
               <small>{resumenLinea(c, puestos, prov)}</small>
             </span>
             <Icono nombre="abajo" />
@@ -149,7 +150,7 @@ function DetalleConvocatoria({ c, datos, puestos, prov }: { c: Convocatoria; dat
         return filasDet ? (
           <div key={k}>
             <h3>{titulo}</h3>
-            <ListaPlazas filas={filasDet} nombrePuesto={nombre} conEspecialidad={!puestos || puestos.length > 1} />
+            <ListaPlazas filas={filasDet} nombrePuesto={nombre} conEspecialidad={!puestos || puestos.length > 1} nueva={k === 'plazas' && esNueva(c.id)} />
           </div>
         ) : (
           <TablaPlazas key={k} titulo={titulo} filas={s[k]!.filas} />

@@ -325,3 +325,5 @@ textarea.selector { resize: vertical; min-height: 96px; }
 .boton-favoritos { display: inline-flex; align-items: center; gap: 6px; margin: 8px 0 0; padding: 8px 14px; min-height: 40px; border-radius: 999px; border: 1px solid var(--borde); background: var(--superficie); color: var(--texto); font: inherit; font-size: .9rem; cursor: pointer; }
 .boton-favoritos.activa { border-color: var(--aviso-borde); background: var(--aviso); color: var(--texto); }
 .boton-favoritos.activa svg { color: #e0a800; }
+.etiqueta.nueva { background: #e0a800; border-color: #e0a800; color: #241a00; font-weight: 700; }
+strong .etiqueta.nueva { margin-left: 8px; vertical-align: middle; font-size: .72rem; }

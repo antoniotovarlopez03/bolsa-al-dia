@@ -1,5 +1,6 @@
 import { actualizarAvisos } from './avisos';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { recordarVista } from './vistos';
 import { cargarPerfil, guardarPerfil } from './almacen';
 import { useDatosPublicos } from './datos/cargar';
 import { crearCatalogo } from './datos/catalogo';
@@ -42,6 +43,7 @@ export default function App() {
       bolsa: (id) => catalogo.find((b) => b.id === id),
     };
   }, [carga, catalogo]);
+  useEffect(() => recordarVista(datos?.convocatorias.at(-1)?.id), [datos]);
 
   const setPerfil = (p: Perfil | null) => {
     setPerfilEstado(p);
