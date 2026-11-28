@@ -117,8 +117,13 @@ async function main() {
       estado.hechas.push(c.n);
       console.log(`✔ ${c.n} (${c.fecha}): ${filas.length} adjudicados en ${Object.keys(puestos).length} especialidades`);
     } catch (e) {
-      console.warn(`⚠️ ${c.n} (${c.fecha}): ${e.message}. Se reintentará en otra ejecución.`);
       if (/máximo/.test(e.message)) break;
+      // Tras 3 fallos se aparta (sin datos) para no gastar lecturas a SIPRI cada noche.
+      estado.fallos = estado.fallos ?? {};
+      estado.fallos[c.n] = (estado.fallos[c.n] ?? 0) + 1;
+      const apartar = estado.fallos[c.n] >= 3;
+      if (apartar) estado.sinDatos.push(c.n);
+      console.warn(`⚠️ ${c.n} (${c.fecha}): ${e.message}. ${apartar ? 'Apartada tras 3 intentos.' : 'Se reintentará en otra ejecución.'}`);
     }
   }
 

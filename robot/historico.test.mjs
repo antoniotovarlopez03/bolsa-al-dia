@@ -36,3 +36,9 @@ test('encuentra el enlace de adjudicados por puntuación', () => {
     <a href='./descarga/476/A/2' target="_blank"><span></span> Anexo II (Adjudicados Orden Puntuación) </a>`;
   assert.equal(enlacePuntuacion(html, 476), 'descarga/476/A/2');
 });
+
+test('acepta el anexo II sin subtítulo y rechaza otros', () => {
+  const cab = ['29/10/2026 09:30', 'ANEXO II', 'JUNTA DE ANDALUCIA', 'Apellidos, nombre y NIF/NIE Provincia AND', 'Orden Centro Localidad Puesto'];
+  assert.equal(esAnexoPuntuacion(cab), true);
+  assert.equal(esAnexoPuntuacion(['ANEXO III', 'Apellidos, nombre', 'Orden']), false);
+});

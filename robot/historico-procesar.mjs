@@ -31,7 +31,13 @@ export function filasAdjudicados(lineas) {
 }
 
 /** ¿Es el PDF de adjudicados por orden de puntuación? (comprobación de seguridad) */
-export const esAnexoPuntuacion = (lineas) => lineas.slice(0, 25).some((l) => /orden de puntuaci[oó]n/i.test(l));
+// Unos PDF traen el subtítulo «Personal adjudicatario por orden de puntuación» y otros solo «ANEXO II»
+// con la columna «Orden» (el enlace ya se elige por su texto «Adjudicados Orden Puntuación»).
+export const esAnexoPuntuacion = (lineas) => {
+  const cab = lineas.slice(0, 25);
+  if (cab.some((l) => /orden de puntuaci[oó]n/i.test(l))) return true;
+  return cab.some((l) => /\bANEXO II\b/i.test(l)) && cab.some((l) => /Apellidos,? nombre/i.test(l)) && cab.some((l) => /\bOrden\b/.test(l));
+};
 
 /** Agrupa las filas por puesto: { puesto: [[orden, índiceProvincia], …] } ordenado por orden. */
 export function agruparPorPuesto(filas) {
