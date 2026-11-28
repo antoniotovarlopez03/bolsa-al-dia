@@ -317,3 +317,11 @@ textarea.selector { resize: vertical; min-height: 96px; }
 .mapa-plazas { height: 380px; border-radius: var(--radio-s); border: 1px solid var(--borde); margin: 12px 0 6px; z-index: 0; }
 .mapa-lista { margin: 6px 0 0; padding-left: 16px; }
 .punto-mapa { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin: 0 2px 0 6px; vertical-align: middle; }
+.plaza-acciones { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.estrella-fav { background: none; border: 0; padding: 6px; margin: -6px -6px -6px 0; min-width: 40px; min-height: 40px; color: var(--suave); cursor: pointer; border-radius: 50%; display: inline-grid; place-items: center; }
+.estrella-fav:hover { background: var(--verde-tinte-2); }
+.estrella-fav.activa { color: #e0a800; }
+.estrella-fav.activa svg path, .boton-favoritos.activa svg path { fill: currentColor; }
+.boton-favoritos { display: inline-flex; align-items: center; gap: 6px; margin: 8px 0 0; padding: 8px 14px; min-height: 40px; border-radius: 999px; border: 1px solid var(--borde); background: var(--superficie); color: var(--texto); font: inherit; font-size: .9rem; cursor: pointer; }
+.boton-favoritos.activa { border-color: var(--aviso-borde); background: var(--aviso); color: var(--texto); }
+.boton-favoritos.activa svg { color: #e0a800; }

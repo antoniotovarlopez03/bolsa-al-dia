@@ -19,6 +19,7 @@ const TRAZOS = {
   check: 'M5 12.5 9.5 17 19 7.5',
   descargar: 'M12 4.5v10M7.5 10.5 12 15l4.5-4.5M5 19.5h14',
   externo: 'M14 5h5v5M19 5l-8 8M17 14v5H5V7h5',
+  estrella: 'M12 4.5l2.3 4.7 5.2.8-3.75 3.65.9 5.15L12 16.4l-4.65 2.4.9-5.15L4.5 10l5.2-.8L12 4.5Z',
 } as const;
 
 export type NombreIcono = keyof typeof TRAZOS;

@@ -1,6 +1,7 @@
 // Lista de plazas concretas con sus características (dato público, sin personas).
 import { lazy, Suspense, useState } from 'react';
 import type { DetallePlaza } from '../datos/tipos';
+import { alternarFavorito, codigoCentro, useFavoritos } from '../favoritos';
 import { fechaCorta, normalizar } from '../utilidades';
 import { Icono } from './Iconos';
 
@@ -27,17 +28,21 @@ export function ListaPlazas({ filas, nombrePuesto, conEspecialidad = true, vacio
   const [buscar, setBuscar] = useState('');
   const [part, setPart] = useState<'todas' | 'O' | 'V'>('todas');
   const [vista, setVista] = useState<'lista' | 'mapa'>('lista');
+  const [soloFav, setSoloFav] = useState(false);
+  const favoritos = useFavoritos();
   if (!filas.length) return <p className="vacio">{vacio}</p>;
 
   const f = normalizar(buscar.trim());
   const lista = filas.filter(
     (p) =>
       (part === 'todas' || p.part === part) &&
+      (!soloFav || favoritos.includes(codigoCentro(p.centro))) &&
       (!f || normalizar(`${p.centro} ${p.localidad} ${p.provincia} ${nombrePuesto(p.puesto)} ${p.obs ?? ''}`).includes(f)),
   );
   const cuenta = (c: 'O' | 'V') => filas.filter((p) => p.part === c).reduce((s, p) => s + p.n, 0);
   const hayAmbas = cuenta('O') > 0 && cuenta('V') > 0;
   const hayMapa = filas.some((p) => p.lat != null);
+  const enFavoritos = filas.filter((p) => favoritos.includes(codigoCentro(p.centro))).reduce((s, p) => s + p.n, 0);
 
   return (
     <div className="lista-plazas">
@@ -49,6 +54,11 @@ export function ListaPlazas({ filas, nombrePuesto, conEspecialidad = true, vacio
             </button>
           ))}
         </div>
+      )}
+      {(enFavoritos > 0 || soloFav) && (
+        <button className={`boton-favoritos${soloFav ? ' activa' : ''}`} aria-pressed={soloFav} onClick={() => { setSoloFav(!soloFav); setVisibles(PASO); }}>
+          <Icono nombre="estrella" tam={18} /> Solo mis centros favoritos ({enFavoritos})
+        </button>
       )}
       {filas.length > 8 && (
         <label className="campo compacto">
@@ -67,7 +77,7 @@ export function ListaPlazas({ filas, nombrePuesto, conEspecialidad = true, vacio
       )}
       {vista === 'mapa' && hayMapa ? (
         <Suspense fallback={<p className="nota">Cargando mapa…</p>}>
-          <MapaPlazas filas={lista} nombrePuesto={nombrePuesto} conEspecialidad={conEspecialidad} />
+          <MapaPlazas filas={lista} nombrePuesto={nombrePuesto} conEspecialidad={conEspecialidad} favoritos={favoritos} />
           {f && !lista.length && <p className="vacio">Ningún centro coincide con la búsqueda.</p>}
         </Suspense>
       ) : (
@@ -75,11 +85,26 @@ export function ListaPlazas({ filas, nombrePuesto, conEspecialidad = true, vacio
       <ul>
         {lista.slice(0, visibles).map((p) => {
           const centro = separarCentro(p.centro);
+          const cod = codigoCentro(p.centro);
+          const fav = favoritos.includes(cod);
           return (
             <li key={`${p.id}-${p.puesto}`} className="plaza">
               <div className="plaza-cabecera">
                 <strong>{centro.nombre}</strong>
-                {p.n > 1 && <span className="etiqueta fuerte">{p.n} plazas</span>}
+                <span className="plaza-acciones">
+                  {p.n > 1 && <span className="etiqueta fuerte">{p.n} plazas</span>}
+                  {cod && (
+                    <button
+                      className={`estrella-fav${fav ? ' activa' : ''}`}
+                      aria-pressed={fav}
+                      aria-label={fav ? `Quitar ${centro.nombre} de favoritos` : `Guardar ${centro.nombre} en favoritos`}
+                      title={fav ? 'Quitar de favoritos' : 'Guardar centro en favoritos'}
+                      onClick={() => alternarFavorito(cod)}
+                    >
+                      <Icono nombre="estrella" tam={22} />
+                    </button>
+                  )}
+                </span>
               </div>
               <div className="plaza-lugar">
                 {[p.localidad, p.provincia].filter(Boolean).join(' · ')}
@@ -101,7 +126,7 @@ export function ListaPlazas({ filas, nombrePuesto, conEspecialidad = true, vacio
           );
         })}
       </ul>
-      {f && !lista.length && <p className="vacio">Ningún centro coincide con la búsqueda.</p>}
+      {(f || soloFav) && !lista.length && <p className="vacio">Ningún centro coincide.</p>}
       <p className="nota">
         {Math.min(visibles, lista.length)} de {lista.length} {lista.length === 1 ? 'plaza' : 'plazas'}
       </p>
