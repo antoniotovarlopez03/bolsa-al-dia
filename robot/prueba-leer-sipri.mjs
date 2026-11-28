@@ -38,3 +38,26 @@ test('varias bolsas en la misma página', () => {
 test('página sin datos de bolsa (por ejemplo, trabajando) → nada', () => {
   assert.deepEqual(leerConsulta(['Situación tiempo real en bolsa', 'No está activo en ninguna bolsa.']), []);
 });
+
+test('texto pegado (copiar y pegar la página de SIPRI)', async () => {
+  const { leerTextoPegado } = await import('data:text/javascript;base64,' + Buffer.from((await build({
+    logLevel: 'silent', configFile: false,
+    build: { write: false, ssr: 'src/sipri/leer.ts', rollupOptions: { output: { format: 'es' } } },
+  })).output[0].code).toString('base64'));
+  const texto = `Situación provisional en bolsa
+Bolsa: 00590018 - ORIENTACIÓN EDUCATIVA P.E.S.
+Tras la última adjudicación
+Orden en Bolsa:\t603
+Sit. tras la última adjudicación: 37
+Situación en Tiempo tras la última adjudicación por provincias:
+Almería: 6 Cádiz: - Córdoba: - Granada: 9
+Huelva:\t-
+Jaén:
+8
+Málaga: -  Sevilla: -`;
+  const [b] = leerTextoPegado(texto);
+  assert.equal(b.puesto, '00590018');
+  assert.equal(b.ordenEnBolsa, 603);
+  assert.equal(b.situacionTrasAdjudicacion, 37);
+  assert.deepEqual(b.porProvincia, { Almería: 6, Granada: 9, Jaén: 8 });
+});

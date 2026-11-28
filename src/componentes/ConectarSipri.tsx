@@ -1,10 +1,10 @@
-// Botón «Actualizar desde SIPRI» (solo en la app de iPhone/Android).
+// Botón «Actualizar desde SIPRI» (app de iPhone/Android) o «Pegar desde SIPRI» (web).
 import { useState } from 'react';
 import { CATALOGO_RESPALDO_NOMBRE } from '../datos/catalogo';
 import { PROVINCIAS_AND, type BolsaSeguida, type Perfil, type Provincia, type RegistroPosicion } from '../datos/tipos';
 import { esAppNativa } from '../nativo';
 import { conectarConSipri } from '../sipri/conectar';
-import type { BolsaLeida } from '../sipri/leer';
+import { leerTextoPegado, type BolsaLeida } from '../sipri/leer';
 import { hoyISO, num } from '../utilidades';
 import { Icono } from './Iconos';
 
@@ -35,7 +35,7 @@ export function aplicarLectura(perfil: Perfil, leidas: BolsaLeida[]): Perfil {
 export function ConectarSipri({ perfil, setPerfil }: { perfil: Perfil; setPerfil: (p: Perfil) => void }) {
   const [estado, setEstado] = useState<'listo' | 'abierto' | 'hecho' | 'nada'>('listo');
   const [leidas, setLeidas] = useState<BolsaLeida[]>([]);
-  if (!esAppNativa()) return null;
+  if (!esAppNativa()) return <PegarDesdeSipri perfil={perfil} setPerfil={setPerfil} />;
 
   const conectar = async () => {
     setEstado('abierto');
@@ -56,23 +56,95 @@ export function ConectarSipri({ perfil, setPerfil }: { perfil: Perfil; setPerfil
         </p>
       )}
       {estado === 'nada' && <p className="nota">No se han leído números. Asegúrate de abrir tu consulta de bolsa antes de cerrar.</p>}
-      {estado === 'hecho' && (
-        <ul className="lista-check">
-          {leidas.map((b) => (
-            <li key={b.puesto}>
-              <Icono nombre="check" tam={20} />
-              <span>
-                <strong>{CATALOGO_RESPALDO_NOMBRE(b.puesto, b.nombre)}</strong>: orden {num(b.ordenEnBolsa)} · situación{' '}
-                {num(b.situacionTrasAdjudicacion ?? b.situacionTiempoReal)}
-                {Object.keys(b.porProvincia).length > 0 && ` · ${Object.entries(b.porProvincia).map(([p, v]) => `${p} ${v}`).join(', ')}`}
-              </span>
-            </li>
-          ))}
-        </ul>
-      )}
+      {estado === 'hecho' && <ListaLeidas leidas={leidas} />}
       <button className="boton principal" disabled={estado === 'abierto'} onClick={conectar}>
         {estado === 'abierto' ? 'Esperando a SIPRI…' : estado === 'hecho' ? 'Volver a actualizar' : 'Actualizar desde SIPRI'}
       </button>
+    </section>
+  );
+}
+
+function ListaLeidas({ leidas }: { leidas: BolsaLeida[] }) {
+  return (
+    <ul className="lista-check">
+      {leidas.map((b) => (
+        <li key={b.puesto}>
+          <Icono nombre="check" tam={20} />
+          <span>
+            <strong>{CATALOGO_RESPALDO_NOMBRE(b.puesto, b.nombre)}</strong>: orden {num(b.ordenEnBolsa)} · situación{' '}
+            {num(b.situacionTrasAdjudicacion ?? b.situacionTiempoReal)}
+            {Object.keys(b.porProvincia).length > 0 && ` · ${Object.entries(b.porProvincia).map(([p, v]) => `${p} ${v}`).join(', ')}`}
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Web: el docente copia su consulta de SIPRI y la pega aquí. Se lee en el dispositivo y el texto
+ *  no se guarda ni se envía (trae su nombre y DNI). */
+function PegarDesdeSipri({ perfil, setPerfil }: { perfil: Perfil; setPerfil: (p: Perfil) => void }) {
+  const [abierto, setAbierto] = useState(false);
+  const [estado, setEstado] = useState<'listo' | 'hecho' | 'nada' | 'sinNumeros'>('listo');
+  const [leidas, setLeidas] = useState<BolsaLeida[]>([]);
+
+  const leer = (texto: string) => {
+    if (!texto.trim()) return;
+    const r = leerTextoPegado(texto);
+    if (!r.length) return setEstado(/bolsa:/i.test(texto) ? 'sinNumeros' : 'nada');
+    setLeidas(r);
+    setPerfil(aplicarLectura(perfil, r));
+    setEstado('hecho');
+  };
+
+  return (
+    <section className="tarjeta tarjeta-aviso-activar">
+      <h2><Icono nombre="sipri" tam={20} /> Pegar desde SIPRI</h2>
+      {estado === 'hecho' ? (
+        <ListaLeidas leidas={leidas} />
+      ) : (
+        <p>Copia tu consulta de SIPRI y pégala aquí: Bolsa Sur saca tu orden, tu situación y tus provincias. El texto no se guarda ni se envía.</p>
+      )}
+      {abierto && estado !== 'hecho' && (
+        <>
+          <ol className="lista-pasos">
+            <li>
+              Abre{' '}
+              <a className="enlace" href="https://sipri.juntadeandalucia.es/sipri/" target="_blank" rel="noopener noreferrer">SIPRI</a>{' '}
+              y entra con tu localizador, usuario IdEA o certificado.
+            </li>
+            <li>Ve a <strong>Consultas → Situación provisional en bolsa</strong>.</li>
+            <li>Selecciona toda la página (mantén pulsado → «Seleccionar todo», o Ctrl+A) y copia.</li>
+            <li>Vuelve aquí y pega en el recuadro.</li>
+          </ol>
+          <label className="campo">
+            Texto copiado de SIPRI
+            <textarea
+              className="selector"
+              rows={4}
+              placeholder="Pega aquí…"
+              onPaste={(e) => {
+                e.preventDefault();
+                leer(e.clipboardData.getData('text'));
+              }}
+              onChange={(e) => {
+                const t = e.target.value;
+                e.target.value = '';
+                leer(t);
+              }}
+            />
+          </label>
+          {estado === 'sinNumeros' && (
+            <p className="nota">Se ve tu bolsa, pero no tus números (algunos navegadores no copian las casillas). Apúntalos a mano en «Mis bolsas».</p>
+          )}
+          {estado === 'nada' && <p className="nota">No encuentro tu consulta de bolsa en lo pegado. Comprueba que copias la página «Situación provisional en bolsa».</p>}
+        </>
+      )}
+      {!(abierto && estado !== 'hecho') && (
+        <button className="boton principal" onClick={() => { setAbierto(true); setEstado('listo'); }}>
+          {estado === 'hecho' ? 'Volver a pegar' : 'Pegar desde SIPRI'}
+        </button>
+      )}
     </section>
   );
 }

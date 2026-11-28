@@ -86,3 +86,22 @@ export function leerConsulta(tokens: string[]): BolsaLeida[] {
   }
   return bolsas.filter((b) => b.ordenEnBolsa !== undefined || b.situacionTrasAdjudicacion !== undefined || b.situacionTiempoReal !== undefined);
 }
+
+/** «Pegar desde SIPRI» (web): convierte el texto copiado de la consulta en la misma lista de textos.
+ *  Separa líneas, tabuladores y «Etiqueta: valor», y también «6 Cádiz:» → «6», «Cádiz:». */
+export function tokensDeTexto(texto: string): string[] {
+  const out: string[] = [];
+  for (const linea of texto.split(/\r?\n|\t/)) {
+    for (let trozo of linea.replace(/\s+/g, ' ').trim().split(/(?<=:)\s+(?!\d{6,10}\s*-)/)) {
+      trozo = trozo.trim();
+      if (!trozo) continue;
+      const m = /^([\d.]{1,7}|-|—)\s+(.+)$/.exec(trozo);
+      if (m) out.push(m[1], m[2]);
+      else out.push(trozo);
+    }
+  }
+  return out;
+}
+
+/** Lee el texto pegado. Nada sale del dispositivo. */
+export const leerTextoPegado = (texto: string) => leerConsulta(tokensDeTexto(texto));

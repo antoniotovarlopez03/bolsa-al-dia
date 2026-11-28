@@ -311,3 +311,6 @@ svg { flex: none; }
 .tarjeta-aviso-activar { border: 1px solid var(--verde); background: var(--verde-tinte-2); }
 .tarjeta h2 svg { vertical-align: -3px; color: var(--verde); }
 .destacado-mes { background: var(--verde-tinte); border-radius: var(--radio-s); padding: 10px 12px; margin: 0 0 8px; }
+.lista-pasos { padding-left: 22px; margin: 12px 0; }
+.lista-pasos li { margin: 6px 0; }
+textarea.selector { resize: vertical; min-height: 96px; }
