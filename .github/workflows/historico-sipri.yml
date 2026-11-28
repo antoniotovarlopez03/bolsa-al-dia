@@ -1,0 +1,46 @@
+# Histórico de SIPRI (convocatorias desde 2018): lee poco a poco el PDF de adjudicados por orden de
+# puntuación de cada convocatoria antigua y guarda SOLO números de orden por especialidad y provincia.
+# Respeto a SIPRI: de madrugada, 25 convocatorias por ejecución (≈52 lecturas, 5 s entre cada una).
+# Al terminar el histórico (≈5 noches), cada noche solo mira si hay convocatorias nuevas (≈4 lecturas).
+# Coste: 0 € (GitHub Actions gratis en repositorio público).
+name: Histórico SIPRI
+
+on:
+  schedule:
+    - cron: '15 0,1,2,3 * * *' # 01:15–04:15 hora de España (invierno)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: robot-sipri # no coincide con el robot normal (los dos guardan en public/datos)
+  cancel-in-progress: false
+
+jobs:
+  historico:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Lector de PDF
+        run: npm install --no-save --no-package-lock --ignore-scripts pdfjs-dist@4.10.38
+      - name: Pruebas del lector
+        run: node --test robot/historico.test.mjs
+      - name: Leer histórico
+        run: node robot/historico.mjs --max 25
+      - name: Guardar datos si han cambiado
+        run: |
+          if [ -n "$(git status --porcelain public/datos)" ]; then
+            git config user.name "bolsa-sur-robot"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add public/datos
+            git commit -m "Histórico SIPRI $(date -u +%Y-%m-%dT%H:%MZ)"
+            git pull --rebase -q || true
+            git push
+          else
+            echo "Sin cambios."
+          fi
