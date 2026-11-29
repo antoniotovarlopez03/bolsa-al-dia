@@ -82,7 +82,7 @@ export default function App() {
         {datos ? (
           <>
             {pestana === 'inicio' && <Inicio perfil={perfil} datos={datos} irA={irA} setPerfil={setPerfil} />}
-            {pestana === 'bolsas' && <MisBolsas perfil={perfil} datos={datos} setPerfil={setPerfil} />}
+            {pestana === 'bolsas' && <MisBolsas perfil={perfil} datos={datos} setPerfil={setPerfil} irA={irA} />}
             {pestana === 'sipri' && <Sipri perfil={perfil} datos={datos} seccion={seccion} setSeccion={setSeccion} />}
           </>
         ) : (

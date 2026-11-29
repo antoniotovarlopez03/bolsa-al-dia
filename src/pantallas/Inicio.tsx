@@ -39,6 +39,13 @@ export default function Inicio({ perfil, datos, irA, setPerfil }: Props) {
         <p className="sub">Así están tus bolsas hoy.</p>
       </header>
 
+      {datos.novedades.length > 0 && (
+        <section aria-labelledby="t-notas">
+          <h2 id="t-notas">Avisos de SIPRI</h2>
+          <div className="tarjeta"><NotasSipri notas={datos.novedades} /></div>
+        </section>
+      )}
+
       <ConectarSipri perfil={perfil} setPerfil={setPerfil} />
 
       <section aria-labelledby="t-bolsas">
@@ -103,12 +110,6 @@ export default function Inicio({ perfil, datos, irA, setPerfil }: Props) {
 
       <TarjetaAvisos perfil={perfil} compacta />
 
-      {datos.novedades.length > 0 && (
-        <section aria-labelledby="t-notas">
-          <h2 id="t-notas">Avisos de SIPRI</h2>
-          <div className="tarjeta"><NotasSipri notas={datos.novedades} /></div>
-        </section>
-      )}
 
       <section aria-labelledby="t-nov">
         <h2 id="t-nov">Últimas convocatorias</h2>

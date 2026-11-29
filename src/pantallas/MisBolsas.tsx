@@ -4,19 +4,16 @@ import { useState } from 'react';
 import { URL_SIPRI } from '../datos/catalogo';
 import { PROVINCIAS_AND, type BolsaSeguida, type Disponibilidad, type Perfil, type RegistroPosicion } from '../datos/tipos';
 import {
-  Ayuda, Cambio, Fuente, TEXTO_CONVOCADO, TEXTO_ORDEN, TEXTO_PROVINCIAS, TEXTO_TIEMPO_REAL, TEXTO_TRAS_ADJ,
+  Ayuda, Cambio, TEXTO_ORDEN, TEXTO_PROVINCIAS, TEXTO_TIEMPO_REAL, TEXTO_TRAS_ADJ,
 } from '../componentes/Comunes';
 import { GraficaLinea } from '../componentes/Graficas';
-import { ResumenConvocados } from '../componentes/ResumenBolsa';
 import { Icono } from '../componentes/Iconos';
 import { EvolucionAdjudicados, HistoricoBolsa } from '../componentes/HistoricoBolsa';
-import { ListaPlazas } from '../componentes/ListaPlazas';
-import { esNueva } from '../vistos';
-import { useDetalle } from '../datos/cargar';
+import type { Pestana, SeccionSipri } from '../App';
 import {
-  type Datos, avancePorMes, fechaCorta, hoyISO, nombreMes, num, puestoDe, serie, sumarPlazas, ultimaCon, ultimosDos, valorOrden,
+  type Datos, avancePorMes, fechaCorta, hoyISO, nombreMes, num, puestoDe, serie, ultimosDos, valorOrden,
   valorProvincia,
-  valorSituacion, baseDeZTS, esZTS, puestosDeBolsa,
+  valorSituacion, baseDeZTS, esZTS,
 } from '../utilidades';
 
 const DISPONIBILIDAD: Record<Disponibilidad, string> = {
@@ -31,9 +28,10 @@ interface Props {
   perfil: Perfil;
   datos: Datos;
   setPerfil: (p: Perfil) => void;
+  irA: (p: Pestana, s?: SeccionSipri) => void;
 }
 
-export default function MisBolsas({ perfil, datos, setPerfil }: Props) {
+export default function MisBolsas({ perfil, datos, setPerfil, irA }: Props) {
   const [abierta, setAbierta] = useState(perfil.bolsas[0]?.bolsaId);
 
   const actualizar = (id: string, cambio: (s: BolsaSeguida) => BolsaSeguida) =>
@@ -43,8 +41,31 @@ export default function MisBolsas({ perfil, datos, setPerfil }: Props) {
     <>
       <header className="cabecera">
         <h1>Mis bolsas</h1>
-        <p className="sub">{esAppNativa() ? 'Tus números se leen de tu consulta personal de SIPRI.' : 'Copia aquí los números que ves en tu consulta personal de SIPRI.'}</p>
+        <p className="sub">Tu posición en cada bolsa y por dónde va.</p>
       </header>
+
+      <section className="tarjeta">
+        <h2>Mis números</h2>
+        <div className="tabla-scroll">
+          <table className="tabla">
+            <thead><tr><th>Especialidad</th><th>Orden</th><th>Situación</th></tr></thead>
+            <tbody>
+              {perfil.bolsas.map((s) => {
+                const o = ultimosDos(s.registros, valorOrden);
+                const t = ultimosDos(s.registros, valorSituacion);
+                return (
+                  <tr key={s.bolsaId} onClick={() => setAbierta(s.bolsaId)} style={{ cursor: 'pointer' }}>
+                    <td>{datos.bolsa(s.bolsaId)?.nombre ?? s.bolsaId}</td>
+                    <td>{num(o.actual)}</td>
+                    <td>{num(t.actual)} <Cambio actual={t.actual} anterior={t.anterior} /></td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+        {perfil.bolsas.every((s) => !s.registros.length) && <p className="nota">Aún no tienes tus números: usa el botón de abajo.</p>}
+      </section>
 
       <ConectarSipri perfil={perfil} setPerfil={setPerfil} />
 
@@ -57,13 +78,13 @@ export default function MisBolsas({ perfil, datos, setPerfil }: Props) {
       </div>
 
       {perfil.bolsas.filter((s) => s.bolsaId === abierta).map((s) => (
-        <DetalleBolsa key={s.bolsaId} s={s} datos={datos} actualizar={(c) => actualizar(s.bolsaId, c)} />
+        <DetalleBolsa key={s.bolsaId} s={s} datos={datos} irA={irA} actualizar={(c) => actualizar(s.bolsaId, c)} />
       ))}
     </>
   );
 }
 
-function DetalleBolsa({ s, datos, actualizar }: { s: BolsaSeguida; datos: Datos; actualizar: (c: (s: BolsaSeguida) => BolsaSeguida) => void }) {
+function DetalleBolsa({ s, datos, irA, actualizar }: { s: BolsaSeguida; datos: Datos; irA: Props['irA']; actualizar: (c: (s: BolsaSeguida) => BolsaSeguida) => void }) {
   const [orden, setOrden] = useState('');
   const [trasAdj, setTrasAdj] = useState('');
   const [real, setReal] = useState('');
@@ -106,8 +127,6 @@ function DetalleBolsa({ s, datos, actualizar }: { s: BolsaSeguida; datos: Datos;
   const borrarRegistro = (f: string) => actualizar((x) => ({ ...x, registros: x.registros.filter((g) => g.fecha !== f) }));
 
   const puesto = puestoDe(s.bolsaId);
-  const ultimas = datos.convocatorias.slice().reverse();
-  const miOrden = ultimosDos(s.registros, valorOrden).actual;
 
   return (
     <>
@@ -115,13 +134,7 @@ function DetalleBolsa({ s, datos, actualizar }: { s: BolsaSeguida; datos: Datos;
         <p className="aviso-caja bloque">Las plazas Z.T.S. no tienen bolsa propia: se cubren con la bolsa de «{datos.bolsa(`AND-${baseDeZTS(puesto)}`)?.nombre ?? baseDeZTS(puesto)}». Te recomendamos seguir esa especialidad (en «Más» → «Cambiar especialidades»): verás también sus plazas Z.T.S. y tu número de orden.</p>
       )}
       <section className="tarjeta">
-        <h2>Última convocatoria de esta bolsa</h2>
-        <ResumenConvocados conv={ultimaCon(datos.convocatorias, 'convocados')} puesto={puesto} miOrden={miOrden} />
-        <Fuente />
-      </section>
-
-      <section className="tarjeta">
-        <h2>Mis números de SIPRI</h2>
+        <h2>Actualizar mis números</h2>
         {esAppNativa() ? (
           <p className="aviso-caja info bloque">No hace falta escribirlos: pulsa <strong>«Actualizar desde SIPRI»</strong> (arriba, en esta pantalla), entra en SIPRI con tus datos y se rellenan solos.</p>
         ) : (
@@ -180,6 +193,8 @@ function DetalleBolsa({ s, datos, actualizar }: { s: BolsaSeguida; datos: Datos;
         <button className="boton principal" onClick={guardar}>Guardar</button>
         </details>
       </section>
+
+      <EvolucionAdjudicados puesto={puesto} provincias={s.provincias} ordenPropio={[...s.registros].reverse().find((r) => r.ordenEnBolsa)?.ordenEnBolsa} />
 
       <section className="tarjeta">
         <h2>Evolución de mi situación</h2>
@@ -264,8 +279,6 @@ function DetalleBolsa({ s, datos, actualizar }: { s: BolsaSeguida; datos: Datos;
         </section>
       )}
 
-      <PlazasDeLaBolsa datos={datos} puesto={puesto} provincias={s.provincias} listado="plazas" titulo="Plazas convocadas en tus provincias" />
-      <PlazasDeLaBolsa datos={datos} puesto={puesto} provincias={s.provincias} listado="adjudicados" titulo="Última adjudicación en tus provincias" />
       <HistoricoBolsa puesto={puesto} provincias={s.provincias} ordenPropio={[...s.registros].reverse().find((r) => r.ordenEnBolsa)?.ordenEnBolsa} />
 
       <section className="tarjeta">
@@ -276,68 +289,16 @@ function DetalleBolsa({ s, datos, actualizar }: { s: BolsaSeguida; datos: Datos;
         <p className="nota">Solo para tu referencia. Los cambios oficiales se solicitan en SIPRI.</p>
       </section>
 
-      <EvolucionAdjudicados puesto={puesto} provincias={s.provincias} ordenPropio={[...s.registros].reverse().find((r) => r.ordenEnBolsa)?.ordenEnBolsa} />
 
       <section className="tarjeta">
-        <h2>Historial de convocatorias</h2>
-        <Ayuda titulo="¿Qué significa estar convocado?">{TEXTO_CONVOCADO}</Ayuda>
-        <div className="tabla-scroll">
-          <table className="tabla">
-            <thead>
-              <tr><th>Fecha</th><th>Convocados (orden)</th><th>Plazas*</th><th>Adjud.*</th><th>Sin cubrir*</th></tr>
-            </thead>
-            <tbody>
-              {ultimas.map((c) => {
-                const conv = c.secciones.convocados?.porPuesto[puesto];
-                const celda = (k: 'plazas' | 'adjudicados' | 'noCubiertas') =>
-                  c.secciones[k] ? sumarPlazas(c.secciones[k]!.filas, [puesto], s.provincias).plazas : '—';
-                return (
-                  <tr key={c.id}>
-                    <td>{fechaCorta(c.fecha)}</td>
-                    <td>
-                      {c.secciones.convocados ? (conv ? `${conv.convocados} (${num(conv.ordenMin)}–${num(conv.ordenMax)})` : '0') : '—'}
-                    </td>
-                    <td>{celda('plazas')}</td>
-                    <td>{celda('adjudicados')}</td>
-                    <td>{celda('noCubiertas')}</td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-        <p className="nota">* En tus provincias. "—" = listado aún no publicado o no leído.</p>
-        <Fuente />
+        <h2>Convocatorias y plazas</h2>
+        <p className="nota">Las convocatorias, plazas, adjudicaciones y el mapa de tus especialidades y provincias están en la pestaña SIPRI.</p>
+        <button className="boton" onClick={() => irA('sipri', 'convocatorias')}>Ver convocatorias y plazas</button>
       </section>
     </>
   );
 }
 
-/** Plazas concretas de una bolsa en la convocatoria más reciente que tenga ese listado. */
-function PlazasDeLaBolsa({ datos, puesto, provincias, listado, titulo }: {
-  datos: Datos; puesto: string; provincias: string[]; listado: 'plazas' | 'adjudicados'; titulo: string;
-}) {
-  const conv = ultimaCon(datos.convocatorias, listado);
-  const det = useDetalle(conv?.id);
-  if (!conv) return null;
-  const codigos = puestosDeBolsa(puesto); // incluye las plazas Z.T.S. (misma bolsa)
-  const filas = det?.secciones[listado]?.filas.filter((p) => codigos.includes(p.puesto) && (!provincias.length || (p.provincia && provincias.includes(p.provincia))));
-  const total = sumarPlazas(conv.secciones[listado]?.filas, codigos, provincias).plazas;
-  return (
-    <section className="tarjeta">
-      <h2>{titulo}</h2>
-      <p className="nota">Convocatoria del {fechaCorta(conv.fecha)} · {total} {total === 1 ? 'plaza' : 'plazas'}</p>
-      {filas ? (
-        <ListaPlazas filas={filas} nombrePuesto={(c) => datos.bolsa(`AND-${c}`)?.nombre ?? c} conEspecialidad={codigos.length > 1 && filas.some((f) => f.puesto !== puesto)} nueva={listado === 'plazas' && esNueva(conv.id)} />
-      ) : det === undefined ? (
-        <p className="nota">Cargando…</p>
-      ) : (
-        <p className="nota">El detalle plaza a plaza de esta convocatoria no está disponible (se guarda desde el 26-11-2026).</p>
-      )}
-      <Fuente fecha={conv.fecha} />
-    </section>
-  );
-}
 
 /** "+24 ↑" verde si has avanzado; en rojo si tienes más gente delante. */
 function CeldaAvance({ a }: { a?: number }) {
