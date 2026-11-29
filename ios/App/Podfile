@@ -25,4 +25,10 @@ end
 
 post_install do |installer|
   assertDeploymentTarget(installer)
+  # El Xcode actual solo admite iOS 15 o posterior: se fuerza en todos los complementos (Pods)
+  installer.pods_project.targets.each do |target|
+    target.build_configurations.each do |config|
+      config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.0'
+    end
+  end
 end
