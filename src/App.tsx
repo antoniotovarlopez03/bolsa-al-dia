@@ -1,5 +1,8 @@
 import { actualizarAvisos } from './avisos';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { App as AppNativa } from '@capacitor/app';
+import { automaticoDisponible, leerAcceso } from './sipri/automatico';
+import { ejecutarAuto } from './componentes/ConectarSipri';
 import { recordarVista } from './vistos';
 import { cargarPerfil, guardarPerfil } from './almacen';
 import { useDatosPublicos } from './datos/cargar';
@@ -52,6 +55,40 @@ export default function App() {
       actualizarAvisos(p); // si tiene avisos activos, actualiza especialidades y provincias
     }
   };
+
+  // Actualización automática desde SIPRI al abrir o volver a la app (solo si hay acceso guardado en el llavero).
+  // Como mucho una vez cada 30 minutos, para no cargar SIPRI.
+  const perfilRef = useRef(perfil);
+  perfilRef.current = perfil;
+  useEffect(() => {
+    if (!automaticoDisponible()) return;
+    const CLAVE = 'bolsa-al-dia:auto-ultima';
+    let enMarcha = false;
+    const intentar = async () => {
+      if (enMarcha || !perfilRef.current) return;
+      try {
+        if (Date.now() - Number(localStorage.getItem(CLAVE) ?? 0) < 30 * 60_000) return;
+      } catch {
+        /* sin almacenamiento: se intenta igual */
+      }
+      const acceso = await leerAcceso();
+      if (!acceso) return;
+      enMarcha = true;
+      try {
+        localStorage.setItem(CLAVE, String(Date.now()));
+      } catch {
+        /* modo privado */
+      }
+      await ejecutarAuto(acceso, perfilRef.current, (p) => setPerfil(p)).catch(() => {});
+      enMarcha = false;
+    };
+    intentar();
+    const escucha = AppNativa.addListener('appStateChange', ({ isActive }) => isActive && intentar());
+    return () => {
+      escucha.then((h) => h.remove());
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const irA = (p: Pestana, s?: SeccionSipri) => {
     setPestana(p);

@@ -1,6 +1,7 @@
 import { TarjetaAvisos } from '../componentes/TarjetaAvisos';
 import { useRef, useState } from 'react';
 import { borrarTodo, exportarPerfil, importarPerfil } from '../almacen';
+import { borrarAcceso } from '../sipri/automatico';
 import { URL_SIPRI } from '../datos/catalogo';
 import type { Bolsa, Perfil } from '../datos/tipos';
 
@@ -19,6 +20,7 @@ export default function Mas({ perfil, catalogo, setPerfil, editarPerfil }: Props
   const borrar = () => {
     if (!window.confirm('¿Borrar todos tus datos de este dispositivo? No se puede deshacer.')) return;
     borrarTodo();
+    borrarAcceso(); // NIF y localizador del llavero, si se guardaron
     setPerfil(null);
   };
 

@@ -14,7 +14,9 @@
     "iconos": "node scripts/iconos.mjs"
   },
   "dependencies": {
+    "@aparajita/capacitor-secure-storage": "^7.1.6",
     "@capacitor/android": "^7.6.11",
+    "@capacitor/app": "^7.1.2",
     "@capacitor/core": "^7.6.11",
     "@capacitor/ios": "^7.6.11",
     "@capacitor/preferences": "^7.0.4",

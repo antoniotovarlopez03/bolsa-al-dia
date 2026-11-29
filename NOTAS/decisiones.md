@@ -12,3 +12,4 @@
 - 2026-11-24 — Fuente principal del robot: `POST /sipri/convocados/buscar` (JSON con `orden` por bolsa). El campo `apellidoNombreNif` se descarta al leer.
 - 2026-11-24 — No guardar nombres/NIF de los listados de SIPRI; solo cifras agregadas.
 - 28-11-2026: Excepción al coste 0 €: Antonio compra bolsasur.es (≈8,50 €/año) para correo y tiendas. Play bajo «AT Desarrollo Web»; App Store con su cuenta individual (como Repasa).
+- 2026-11-29 — Actualización automática al abrir la app (aprobada por Antonio y la clienta): NIF + localizador guardados cifrados SOLO en el llavero del móvil (@aparajita/capacitor-secure-storage, whenUnlockedThisDeviceOnly, sin iCloud), nunca en servidor; se escriben en el formulario oficial de SIPRI en un navegador interno oculto. Como mucho una lectura cada 30 min. Solo localizador (IdEA y certificado, más adelante si hace falta).

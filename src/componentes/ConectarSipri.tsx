@@ -1,5 +1,6 @@
 // Botón «Actualizar desde SIPRI» (app de iPhone/Android) o «Pegar desde SIPRI» (web).
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { actualizarAutomatico, automaticoDisponible, borrarAcceso, guardarAcceso, leerAcceso, type Acceso, type ResultadoAuto } from '../sipri/automatico';
 import { CATALOGO_RESPALDO_NOMBRE } from '../datos/catalogo';
 import { PROVINCIAS_AND, type BolsaSeguida, type Perfil, type Provincia, type RegistroPosicion } from '../datos/tipos';
 import { esAppNativa } from '../nativo';
@@ -32,10 +33,69 @@ export function aplicarLectura(perfil: Perfil, leidas: BolsaLeida[]): Perfil {
   return { ...perfil, bolsas };
 }
 
+const CLAVE_AUTO = 'bolsa-al-dia:auto-estado';
+export function guardarEstadoAuto(resultado: string) {
+  try {
+    localStorage.setItem(CLAVE_AUTO, JSON.stringify({ fecha: new Date().toISOString(), resultado }));
+  } catch {
+    /* modo privado */
+  }
+}
+function leerEstadoAuto(): { fecha: string; resultado: string } | null {
+  try {
+    return JSON.parse(localStorage.getItem(CLAVE_AUTO) ?? 'null');
+  } catch {
+    return null;
+  }
+}
+const textoAuto: Record<string, string> = {
+  ok: 'Números actualizados.',
+  trabajando: 'SIPRI indica «No está activo en ninguna bolsa»: lo normal cuando estás trabajando.',
+  credenciales: 'SIPRI no ha aceptado tu NIF o localizador. Revísalos.',
+  'sin-respuesta': 'SIPRI no ha respondido. Se volverá a intentar la próxima vez que abras la app.',
+};
+
+/** Ejecuta la actualización automática y la aplica al perfil. Devuelve el código del resultado. */
+export async function ejecutarAuto(acceso: Acceso, perfil: Perfil, setPerfil: (p: Perfil) => void): Promise<string> {
+  const r: ResultadoAuto = await actualizarAutomatico(acceso);
+  const codigo = Array.isArray(r) ? 'ok' : r;
+  if (Array.isArray(r)) setPerfil(aplicarLectura(perfil, r));
+  guardarEstadoAuto(codigo);
+  return codigo;
+}
+
 export function ConectarSipri({ perfil, setPerfil }: { perfil: Perfil; setPerfil: (p: Perfil) => void }) {
   const [estado, setEstado] = useState<'listo' | 'abierto' | 'hecho' | 'nada' | 'trabajando'>('listo');
   const [leidas, setLeidas] = useState<BolsaLeida[]>([]);
+  const [acceso, setAcceso] = useState<Acceso | null>(null);
+  const [nif, setNif] = useState('');
+  const [loc, setLoc] = useState('');
+  const [auto, setAuto] = useState(leerEstadoAuto());
+  const [ocupado, setOcupado] = useState(false);
+  useEffect(() => {
+    if (esAppNativa()) leerAcceso().then(setAcceso);
+  }, []);
   if (!esAppNativa()) return <PegarDesdeSipri perfil={perfil} setPerfil={setPerfil} />;
+
+  const actualizarAhora = async (a: Acceso) => {
+    setOcupado(true);
+    await ejecutarAuto(a, perfil, setPerfil);
+    setAuto(leerEstadoAuto());
+    setOcupado(false);
+  };
+  const guardar = async () => {
+    const a = { nif: nif.trim().toUpperCase(), localizador: loc.trim() };
+    if (!/^[0-9XYZ][0-9]{7}[A-Z]$/.test(a.nif) || !a.localizador) return;
+    await guardarAcceso(a);
+    setAcceso(a);
+    setNif('');
+    setLoc('');
+    await actualizarAhora(a);
+  };
+  const quitar = async () => {
+    await borrarAcceso();
+    setAcceso(null);
+  };
 
   const conectar = async () => {
     setEstado('abierto');
@@ -63,9 +123,34 @@ export function ConectarSipri({ perfil, setPerfil }: { perfil: Perfil; setPerfil
         </p>
       )}
       {estado === 'hecho' && <ListaLeidas leidas={leidas} />}
-      <button className="boton principal" disabled={estado === 'abierto'} onClick={conectar}>
-        {estado === 'abierto' ? 'Esperando a SIPRI…' : estado === 'hecho' ? 'Volver a actualizar' : 'Actualizar desde SIPRI'}
-      </button>
+      {automaticoDisponible() && acceso && (
+        <div className="aviso-caja info bloque">
+          <strong>Actualización automática activada</strong> (NIF ····{acceso.nif.slice(-4)}). Cada vez que abres la app se actualizan tus números.
+          {auto && <><br /><span className="nota">Última: {new Date(auto.fecha).toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' })} · {textoAuto[auto.resultado] ?? ''}</span></>}
+        </div>
+      )}
+      {automaticoDisponible() && acceso ? (
+        <>
+          <button className="boton principal" disabled={ocupado} onClick={() => actualizarAhora(acceso)}>{ocupado ? 'Actualizando…' : 'Actualizar ahora'}</button>
+          <button className="boton" onClick={quitar}>Borrar mis datos de acceso</button>
+        </>
+      ) : (
+        <button className="boton principal" disabled={estado === 'abierto'} onClick={conectar}>
+          {estado === 'abierto' ? 'Esperando a SIPRI…' : estado === 'hecho' ? 'Volver a actualizar' : 'Actualizar desde SIPRI'}
+        </button>
+      )}
+      {automaticoDisponible() && !acceso && (
+        <details className="plegable">
+          <summary>Que se actualice sola al abrir la app</summary>
+          <p className="nota">
+            Guarda tu NIF y tu localizador de SIPRI. Se guardan <strong>cifrados solo en este móvil</strong> (llavero del teléfono), no se copian a la nube
+            y Bolsa Sur nunca los recibe: solo se escriben en la página oficial de SIPRI para leer tus números. Puedes borrarlos cuando quieras.
+          </p>
+          <label className="campo">NIF/NIE<input value={nif} onChange={(e) => setNif(e.target.value)} autoComplete="off" autoCapitalize="characters" maxLength={10} placeholder="12345678A" /></label>
+          <label className="campo">Localizador<input type="password" value={loc} onChange={(e) => setLoc(e.target.value)} autoComplete="off" maxLength={16} /></label>
+          <button className="boton principal" disabled={ocupado || !nif || !loc} onClick={guardar}>{ocupado ? 'Comprobando…' : 'Guardar y actualizar'}</button>
+        </details>
+      )}
     </section>
   );
 }
