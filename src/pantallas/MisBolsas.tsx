@@ -48,7 +48,7 @@ export default function MisBolsas({ perfil, datos, setPerfil, irA }: Props) {
         <h2>Mis números</h2>
         <div className="tabla-scroll">
           <table className="tabla">
-            <thead><tr><th>Especialidad</th><th>Orden</th><th>Situación</th></tr></thead>
+            <thead><tr><th>Especialidad</th><th>Orden</th><th>Situación hoy</th></tr></thead>
             <tbody>
               {perfil.bolsas.map((s) => {
                 const o = ultimosDos(s.registros, valorOrden);
@@ -64,6 +64,7 @@ export default function MisBolsas({ perfil, datos, setPerfil, irA }: Props) {
             </tbody>
           </table>
         </div>
+        <p className="nota">«Situación hoy» es tu situación en tiempo real (o, si no la tienes, la de la última adjudicación).</p>
         {perfil.bolsas.every((s) => !s.registros.length) && <p className="nota">Aún no tienes tus números: usa el botón de abajo.</p>}
       </section>
 
@@ -154,7 +155,13 @@ function DetalleBolsa({ s, datos, irA, actualizar }: { s: BolsaSeguida; datos: D
         <Ayuda titulo="¿Qué es el orden en bolsa?">{TEXTO_ORDEN}</Ayuda>
 
         <label className="campo">
-          Situación tras la última adjudicación
+          Situación en tiempo real
+          <input inputMode="numeric" value={real} onChange={(e) => setReal(soloDigitos(e.target.value))} placeholder="Ej.: 40" />
+        </label>
+        <Ayuda titulo="¿Qué es la situación en tiempo real?">{TEXTO_TIEMPO_REAL}</Ayuda>
+
+        <label className="campo">
+          Situación tras la última adjudicación <span className="opcional">(opcional)</span>
           <input inputMode="numeric" value={trasAdj} onChange={(e) => setTrasAdj(soloDigitos(e.target.value))} placeholder="Ej.: 37" />
         </label>
         <Ayuda titulo="¿Qué es la situación tras la última adjudicación?">{TEXTO_TRAS_ADJ}</Ayuda>
@@ -177,12 +184,6 @@ function DetalleBolsa({ s, datos, irA, actualizar }: { s: BolsaSeguida; datos: D
           </div>
           <Ayuda titulo="¿De dónde saco estos números?">{TEXTO_PROVINCIAS}</Ayuda>
         </fieldset>
-
-        <label className="campo">
-          Situación en tiempo real <span className="opcional">(si te aparece)</span>
-          <input inputMode="numeric" value={real} onChange={(e) => setReal(soloDigitos(e.target.value))} placeholder="Ej.: 40" />
-        </label>
-        <Ayuda titulo="¿Qué es la situación en tiempo real?">{TEXTO_TIEMPO_REAL}</Ayuda>
 
         <label className="campo">
           Fecha de la consulta

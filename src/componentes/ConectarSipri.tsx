@@ -78,7 +78,7 @@ function ListaLeidas({ leidas }: { leidas: BolsaLeida[] }) {
           <Icono nombre="check" tam={20} />
           <span>
             <strong>{CATALOGO_RESPALDO_NOMBRE(b.puesto, b.nombre)}</strong>: orden {num(b.ordenEnBolsa)} · situación{' '}
-            {num(b.situacionTrasAdjudicacion ?? b.situacionTiempoReal)}
+            {num(b.situacionTiempoReal ?? b.situacionTrasAdjudicacion)}
             {Object.keys(b.porProvincia).length > 0 && ` · ${Object.entries(b.porProvincia).map(([p, v]) => `${p} ${v}`).join(', ')}`}
           </span>
         </li>

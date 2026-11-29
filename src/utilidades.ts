@@ -43,7 +43,8 @@ export type LectorValor = (r: RegistroPosicion) => number | undefined;
 
 export const valorOrden: LectorValor = (r) => r.ordenEnBolsa;
 /** Situación principal: la de "tras la última adjudicación" (la que SIPRI da con incorporaciones); si no, tiempo real. */
-export const valorSituacion: LectorValor = (r) => r.situacionTrasAdjudicacion ?? r.situacionTiempoReal;
+/** Situación principal: la de TIEMPO REAL (la que prefieren los docentes); si no se tiene, la de la última adjudicación. */
+export const valorSituacion: LectorValor = (r) => r.situacionTiempoReal ?? r.situacionTrasAdjudicacion;
 export const valorProvincia = (p: string): LectorValor => (r) => r.porProvincia?.[p as keyof typeof r.porProvincia];
 
 /** Último y penúltimo valor apuntados (y la fecha del último). */

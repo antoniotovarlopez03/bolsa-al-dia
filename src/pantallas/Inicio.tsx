@@ -66,7 +66,7 @@ export default function Inicio({ perfil, datos, irA, setPerfil }: Props) {
                   <span className="valor">{num(orden.actual)}</span>
                 </div>
                 <div>
-                  <span className="etq">Situación</span>
+                  <span className="etq">Situación hoy</span>
                   <span className="valor">{num(sit.actual)}</span>
                   <Cambio actual={sit.actual} anterior={sit.anterior} />
                 </div>
