@@ -2,6 +2,7 @@ import { TarjetaAvisos } from '../componentes/TarjetaAvisos';
 import { useRef, useState } from 'react';
 import { borrarTodo, exportarPerfil, importarPerfil } from '../almacen';
 import { borrarAcceso } from '../sipri/automatico';
+import { borrarRegistro, leerRegistro } from '../registro';
 import { URL_SIPRI } from '../datos/catalogo';
 import type { Bolsa, Perfil } from '../datos/tipos';
 
@@ -21,7 +22,9 @@ export default function Mas({ perfil, catalogo, setPerfil, editarPerfil }: Props
     if (!window.confirm('¿Borrar todos tus datos de este dispositivo? No se puede deshacer.')) return;
     borrarTodo();
     borrarAcceso(); // NIF y localizador del llavero, si se guardaron
+    borrarRegistro(); // también el correo del servidor
     setPerfil(null);
+    window.location.reload();
   };
 
   const importar = async (f?: File) => {
@@ -37,6 +40,22 @@ export default function Mas({ perfil, catalogo, setPerfil, editarPerfil }: Props
   return (
     <>
       <header className="cabecera"><h1>Más</h1></header>
+
+      <section className="tarjeta">
+        <h2>Mi registro</h2>
+        <p>Te registraste con <strong>{leerRegistro()?.correo ?? '—'}</strong>.</p>
+        <p className="nota">Tu correo solo se usa para el registro en Bolsa Sur. Si lo borras, tendrás que volver a registrarte para usar la app.</p>
+        <button
+          className="boton"
+          onClick={async () => {
+            if (!window.confirm('¿Borrar tu registro? Se borrará tu correo de Bolsa Sur y tendrás que registrarte de nuevo para usar la app.')) return;
+            await borrarRegistro();
+            window.location.reload();
+          }}
+        >
+          Borrar mi registro
+        </button>
+      </section>
 
       <section className="tarjeta">
         <h2>Mi perfil</h2>

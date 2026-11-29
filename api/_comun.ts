@@ -135,3 +135,21 @@ export function configurarWebPush() {
 export const esCodigo = (s: unknown) => typeof s === 'string' && /^[0-9A-Z]{6,10}$/.test(s);
 export const PROVINCIAS = ['Almería', 'Cádiz', 'Córdoba', 'Granada', 'Huelva', 'Jaén', 'Málaga', 'Sevilla'];
 export const TIPOS = ['convocatoria', 'adjudicacion', 'notas'];
+
+// ── Registro con correo (obligatorio para entrar, decisión de Antonio 29-11-2026) ──
+// Solo el correo, la fecha de alta y el consentimiento. Nada de contraseñas.
+const CLAVE_REGISTROS = 'bolsasur:registros';
+export const registroConfigurado = Boolean(REDIS_URL && REDIS_TOKEN);
+export const correoValido = (c: unknown): c is string =>
+  typeof c === 'string' && c.length <= 120 && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(c);
+
+/** Da de alta el correo (si ya existía, conserva la fecha de alta original). */
+export async function registrarCorreo(correo: string, plataforma: string) {
+  await redis('HSETNX', CLAVE_REGISTROS, correo, JSON.stringify({ alta: new Date().toISOString(), plataforma, consentimiento: true }));
+}
+export async function borrarCorreo(correo: string) {
+  await redis('HDEL', CLAVE_REGISTROS, correo);
+}
+export async function totalRegistros(): Promise<number> {
+  return Number(await redis('HLEN', CLAVE_REGISTROS)) || 0;
+}

@@ -61,7 +61,7 @@ export default function Bienvenida({ catalogo, cargando, perfilInicial, onTermin
             <h1>Bienvenida a Bolsa Sur</h1>
             <p className="grande">Sigue tus bolsas docentes de Andalucía de forma sencilla.</p>
             <ul className="lista-check">
-              <li><Icono nombre="check" tam={20} /> Gratis, sin anuncios y sin registro.</li>
+              <li><Icono nombre="check" tam={20} /> Gratis y sin anuncios.</li>
               <li><Icono nombre="check" tam={20} /> <span>Tus datos se quedan <strong>solo en este dispositivo</strong>.</span></li>
               <li><Icono nombre="check" tam={20} /> Nunca te pediremos tu contraseña de SIPRI.</li>
             </ul>

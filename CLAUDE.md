@@ -7,7 +7,7 @@ PWA gratuita para que los docentes interinos de Andalucía sigan sus bolsas de t
 - **Gratis para todos**: sin anuncios, suscripciones, versiones prémium ni compras.
 - **Nunca** pedir contraseñas de SIPRI, IdEA, localizador, certificados, DNI ni NIF.
 - **Sin nombres de personas**: los listados oficiales traen nombres; el robot los descarta al leer. Solo se guardan cifras.
-- Datos del docente **solo en su dispositivo** (localStorage). Sin cuentas ni base de datos en la nube.
+- Datos del docente **solo en su dispositivo** (localStorage). Única excepción (decisión de Antonio, 29-11-2026): **registro obligatorio solo con correo** (sin contraseña) guardado en Upstash, con botón «Borrar mi registro». El NIF/localizador para la actualización automática solo en el llavero del móvil, nunca en servidor.
 - No inventar datos. La app usa solo datos reales del robot; si alguna vez se usan datos de demostración, llevan la marca "DATOS DE EJEMPLO".
 - Distinguir siempre: *Orden en bolsa* ≠ *Situación en tiempo real* ≠ *Convocado en una convocatoria*.
 - Previsiones solo orientativas, con aviso de que no son oficiales.

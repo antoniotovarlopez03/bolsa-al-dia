@@ -10,6 +10,8 @@ import { crearCatalogo } from './datos/catalogo';
 import type { Perfil } from './datos/tipos';
 import type { Datos } from './utilidades';
 import Bienvenida from './pantallas/Bienvenida';
+import Registro from './pantallas/Registro';
+import { leerRegistro } from './registro';
 import Inicio from './pantallas/Inicio';
 import MisBolsas from './pantallas/MisBolsas';
 import Sipri from './pantallas/Sipri';
@@ -29,6 +31,7 @@ const PESTANAS: Array<{ id: Pestana; texto: string; icono: NombreIcono }> = [
 
 export default function App() {
   const [perfil, setPerfilEstado] = useState<Perfil | null>(() => cargarPerfil());
+  const [registro, setRegistro] = useState(() => leerRegistro());
   const [pestana, setPestana] = useState<Pestana>('inicio');
   const [seccion, setSeccion] = useState<SeccionSipri>('convocatorias');
   const [editando, setEditando] = useState(false);
@@ -95,6 +98,9 @@ export default function App() {
     if (s) setSeccion(s);
     window.scrollTo(0, 0);
   };
+
+  // Registro con correo obligatorio para entrar (decisión de Antonio, 29-11-2026)
+  if (!registro) return <Registro onHecho={setRegistro} />;
 
   if (!perfil || editando) {
     return (

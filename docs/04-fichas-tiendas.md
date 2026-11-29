@@ -12,7 +12,7 @@ Contacto: hola@bolsasur.es · Web: https://www.bolsasur.es (mientras: https://bo
 Sigue tus bolsas docentes de Andalucía y las convocatorias de SIPRI. Gratis.
 
 ## Texto promocional (App Store, 170)
-Convocatorias, plazas y adjudicaciones de SIPRI para tus especialidades y provincias, y tu orden en bolsa en el móvil. Gratis, sin anuncios y sin cuentas.
+Convocatorias, plazas y adjudicaciones de SIPRI para tus especialidades y provincias, y tu orden en bolsa en el móvil. Gratis y sin anuncios.
 
 ## Palabras clave (App Store, 100)
 sipri,interinos,bolsa,docentes,andalucía,oposiciones,profesores,convocatoria,adjudicación,maestros
@@ -30,7 +30,7 @@ QUÉ PUEDES HACER
 • App de iPhone y Android: botón «Actualizar desde SIPRI» que abre la web oficial y lee tus números en el propio móvil.
 
 TU PRIVACIDAD
-• Sin cuentas ni registro.
+• Registro solo con tu correo, sin contraseñas.
 • Tus datos se guardan solo en tu dispositivo.
 • Nunca pedimos ni guardamos contraseñas, certificados, DNI ni NIF.
 • Los listados de SIPRI traen nombres: no los guardamos ni los mostramos, solo cifras.
@@ -45,7 +45,7 @@ Bolsa Sur es una herramienta independiente. NO es una aplicación oficial y no p
 ## Notas para la revisión de Apple (en inglés)
 Bolsa Sur is a free, independent (NOT official) companion app for temporary teachers in Andalusia (Spain) who are on the regional teacher job lists managed by SIPRI (Junta de Andalucía). It shows public data published by SIPRI (calls, vacancies and assignments, without any personal names) and lets each teacher keep track of their own position in the list.
 
-- No account or login is required. All personal data stays on the device (local storage). No ads, no in-app purchases, no tracking.
+- Sign-up only asks for an email address (no password); reviewers can register with any email. The user can delete the registration in Más → Borrar mi registro. All other personal data stays on the device (local storage). No ads, no in-app purchases, no tracking.
 - The app clearly states in its header, in "Más" and in the store description that it is not official and not affiliated with the Junta de Andalucía. Public data source: https://sipri.juntadeandalucia.es (public open listings).
 - "Actualizar desde SIPRI" (optional): opens the official SIPRI website inside the app. The teacher signs in directly on the official website; the app never reads or stores passwords. When the teacher opens their own job-list page, the app reads only their list position numbers on the device and closes the page. Nothing is sent to any server. Reviewers cannot test this step without a personal SIPRI access code; everything else works without signing in.
 - Optional notifications: only for new calls, assignments and notices published by SIPRI.
