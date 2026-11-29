@@ -129,7 +129,12 @@ export default function App() {
             {pestana === 'sipri' && <Sipri perfil={perfil} datos={datos} seccion={seccion} setSeccion={setSeccion} />}
           </>
         ) : (
-          pestana !== 'mas' && <p className="vacio">{carga.tipo === 'cargando' ? 'Cargando datos de SIPRI…' : 'Sin datos disponibles.'}</p>
+          pestana !== 'mas' && (
+            <div className="vacio">
+              <p>{carga.tipo === 'cargando' ? 'Cargando datos de SIPRI…' : 'No se han podido cargar los datos de SIPRI. Comprueba tu conexión.'}</p>
+              {carga.tipo !== 'cargando' && <button className="boton principal" onClick={() => location.reload()}>Reintentar</button>}
+            </div>
+          )
         )}
         {pestana === 'mas' && <Mas perfil={perfil} catalogo={catalogo} setPerfil={setPerfil} editarPerfil={() => setEditando(true)} />}
       </main>

@@ -14,10 +14,22 @@ export type EstadoCarga =
   | { tipo: 'error'; mensaje: string }
   | { tipo: 'listo'; indice: Indice; convocatorias: Convocatoria[]; novedades: NotaSipri[] };
 
+// Cada petición tiene un límite de tiempo y hasta 3 intentos: en el iPhone alguna petición puede quedarse
+// colgada (p. ej. mientras se instala una versión nueva) y la pantalla se quedaba en «Cargando…».
 async function json<T>(url: string): Promise<T> {
-  const r = await fetch(url, { cache: 'no-cache' });
-  if (!r.ok) throw new Error(`${r.status}`);
-  return r.json() as Promise<T>;
+  for (let intento = 0; ; intento++) {
+    const corte = new AbortController();
+    const reloj = setTimeout(() => corte.abort(), 8000);
+    try {
+      const r = await fetch(intento ? `${url}?r=${Date.now()}` : url, { cache: 'no-cache', signal: corte.signal });
+      if (!r.ok) throw Object.assign(new Error(`${r.status}`), { definitivo: true });
+      return (await r.json()) as T;
+    } catch (e) {
+      if ((e as { definitivo?: boolean }).definitivo || intento >= 2) throw e;
+    } finally {
+      clearTimeout(reloj);
+    }
+  }
 }
 
 // ── Detalle de plazas: se descarga solo cuando se abre (y se recuerda mientras la app está abierta) ──
