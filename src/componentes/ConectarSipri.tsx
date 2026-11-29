@@ -165,6 +165,7 @@ export function ConectarSipri({ perfil, setPerfil }: { perfil: Perfil; setPerfil
           <label className="campo">Localizador<input type="password" value={loc} onChange={(e) => setLoc(e.target.value)} autoComplete="off" maxLength={16} /></label>
           {errorAcceso && <p className="error" role="alert">{errorAcceso}</p>}
           <button className="boton principal" disabled={ocupado || !nif || !loc} onClick={guardar}>{ocupado ? 'Entrando en SIPRI… (hasta 45 s)' : 'Guardar y actualizar'}</button>
+          <p className="nota">Versión de la app: {new Date(__COMPILADO__).toLocaleString('es-ES', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</p>
         </details>
       )}
     </section>

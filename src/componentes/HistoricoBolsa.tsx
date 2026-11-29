@@ -142,6 +142,7 @@ export function HistoricoBolsa({ puesto, provincias, ordenPropio }: { puesto: st
     return x ? x.leidas < x.total : false;
   };
 
+  const desdeCurso = progreso ? Object.keys(progreso.porCurso).filter((c) => progreso.porCurso[c].leidas > 0).sort()[0] : undefined;
   const miOrden = Number(orden) || 0;
   const cursos = useMemo(() => {
     if (!datos) return [];
@@ -163,9 +164,9 @@ export function HistoricoBolsa({ puesto, provincias, ordenPropio }: { puesto: st
 
   return (
     <section className="tarjeta">
-      <h2>Histórico desde 2018</h2>
+      <h2>Histórico de adjudicaciones</h2>
       {progreso && progreso.leidas < progreso.total && (
-        <p className="aviso-caja">Estamos cargando el histórico desde 2018 poco a poco: llevamos {num(progreso.leidas)} de {num(progreso.total)} convocatorias. Cada noche se añaden más. Los cursos con * aún no están completos.</p>
+        <p className="aviso-caja">{desdeCurso ? <>Por ahora solo hay datos desde el curso <strong>{desdeCurso}</strong>.</> : <>Todavía no hay datos.</>} Los cursos anteriores (hasta el 2018/19) se irán añadiendo solos en los próximos días. Los cursos con * aún están incompletos.</p>
       )}
       <p className="nota">Hasta qué número de orden se adjudicaron plazas en cada curso, según los PDF oficiales de SIPRI. Orientativo: las bolsas cambian de un año a otro.</p>
       {datos === undefined && <p className="nota">Cargando…</p>}
