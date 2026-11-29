@@ -42,3 +42,12 @@ test('acepta el anexo II sin subtítulo y rechaza otros', () => {
   assert.equal(esAnexoPuntuacion(cab), true);
   assert.equal(esAnexoPuntuacion(['ANEXO III', 'Apellidos, nombre', 'Orden']), false);
 });
+
+test('nombres de especialidades del PDF (sin personas)', async () => {
+  const { nombresPuestos } = await import('./historico-procesar.mjs');
+  const n = nombresPuestos([
+    'PEREZ PRUEBA, ANA (***1234**) SM590018 - ORIENT. EDUCATIVA PES (SALUD MENTAL) 812 41700828 - I.E.S. Ejemplo 1 - Sevilla',
+    'GARCIA INVENTADO, LUIS (***5678**) 00590108 - INTERVENCION SOCIOCOMUNITARIA P.E.S. 77 11020197 - I.E.S. Otro 1 - Cádiz',
+  ]);
+  assert.deepEqual(n, { SM590018: 'ORIENT. EDUCATIVA PES (SALUD MENTAL)', '00590108': 'INTERVENCION SOCIOCOMUNITARIA P.E.S.' });
+});

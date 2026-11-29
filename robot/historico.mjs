@@ -5,7 +5,7 @@
 // Uso: node robot/historico.mjs [--max 20]   (necesita pdfjs-dist: npm install --no-save pdfjs-dist@4.10.38)
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { agruparPorPuesto, cursoDe, enlacePuntuacion, esAnexoPuntuacion, fechaISO, filasAdjudicados } from './historico-procesar.mjs';
+import { agruparPorPuesto, cursoDe, nombresPuestos, enlacePuntuacion, esAnexoPuntuacion, fechaISO, filasAdjudicados } from './historico-procesar.mjs';
 
 const BASE = 'https://sipri.juntadeandalucia.es/sipri/normativa/';
 const UA = 'Mozilla/5.0 (compatible; BolsaSur-robot/0.2; herramienta informativa gratuita y sin anuncios)';
@@ -93,7 +93,12 @@ async function reconstruir(tocados) {
     }
     await guardarJSON(join(DIR, 'puestos', `${puesto}.json`), { puesto, fechas, filas });
   }
-  console.log(`✔ ${todos.size} ficheros de especialidad actualizados`);
+  // Catálogo de especialidades vistas en los PDF (código → nombre oficial más completo): la app lo usa para
+  // ofrecer también las especialidades que no han salido en las convocatorias recientes.
+  const nombres = {};
+  for (const cv of convs) for (const [k, v] of Object.entries(cv.nombres ?? {})) if (v.length > (nombres[k]?.length ?? 0)) nombres[k] = v;
+  await guardarJSON(join(DIR, 'puestos.json'), nombres);
+  console.log(`✔ ${todos.size} ficheros de especialidad actualizados · ${Object.keys(nombres).length} nombres de especialidades`);
 }
 
 async function main() {
@@ -140,7 +145,7 @@ async function main() {
       if (!esAnexoPuntuacion(lineas)) throw new Error('el PDF no es el de adjudicados por puntuación');
       const filas = filasAdjudicados(lineas);
       const puestos = agruparPorPuesto(filas);
-      await guardarJSON(join(DIR, 'conv', `${c.fecha}-${c.n}.json`), { n: c.n, fecha: c.fecha, curso: cursoDe(c.fecha), adjudicados: filas.length, puestos });
+      await guardarJSON(join(DIR, 'conv', `${c.fecha}-${c.n}.json`), { n: c.n, fecha: c.fecha, curso: cursoDe(c.fecha), adjudicados: filas.length, puestos, nombres: nombresPuestos(lineas) });
       Object.keys(puestos).forEach((p) => tocados.add(p));
       estado.hechas.push(c.n);
       console.log(`✔ ${c.n} (${c.fecha}): ${filas.length} adjudicados en ${Object.keys(puestos).length} especialidades`);

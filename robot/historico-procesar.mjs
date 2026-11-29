@@ -16,6 +16,20 @@ export const PROVINCIAS = ['Almería', 'Cádiz', 'Córdoba', 'Granada', 'Huelva'
 const ORDEN_CENTRO = /(?:^|\s)(\d{1,5})\s+(\d{8})\s*-\s/;
 const PUESTO = /(?:^|\s)([0-9A-Z]{2}59[0-9A-Z]{4})\s*-/g;
 
+/** Nombres oficiales de las especialidades que aparecen en el PDF: { "SM590018": "ORIENT. EDUCATIVA PES (SALUD MENTAL)" }.
+ *  En cada línea el puesto va como «CÓDIGO - NOMBRE» justo antes del número de orden y el centro. No son datos de personas. */
+export function nombresPuestos(lineas) {
+  const res = {};
+  const RE = /(?:^|\s)([0-9A-Z]{2}59[0-9A-Z]{4})\s*-\s*([^\d].*?)\s+\d{1,5}\s+\d{8}\s*-\s/;
+  for (const l of lineas) {
+    const m = RE.exec(l);
+    if (!m) continue;
+    const nombre = m[2].replace(/\s+/g, ' ').replace(/\s*-\s*$/, '').trim();
+    if (nombre.length >= 3 && nombre.length > (res[m[1]]?.length ?? 0)) res[m[1]] = nombre;
+  }
+  return res;
+}
+
 /** Convierte las líneas de texto del PDF en filas {orden, puesto, provincia}. */
 export function filasAdjudicados(lineas) {
   const filas = [];

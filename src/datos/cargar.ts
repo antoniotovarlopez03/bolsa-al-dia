@@ -58,6 +58,13 @@ export function useDatosPublicos(): EstadoCarga {
         ).filter((c): c is Convocatoria => c !== null);
         // Las novedades son opcionales: si faltan, la app funciona igual.
         const novedades = (await json<{ notas: NotaSipri[] }>(RUTA + 'novedades.json').catch(() => ({ notas: [] }))).notas;
+        // Especialidades vistas en los PDF del histórico (desde 2018) que no salen en las convocatorias
+        // recientes: se añaden al catálogo (la lista ya muestra el código al lado del nombre).
+        const historicas = await json<Record<string, string>>(RUTA + 'historico/puestos.json').catch(() => ({}));
+        const puestos = { ...indice.puestos };
+        for (const [codigo, nombre] of Object.entries(historicas))
+          if (!puestos[codigo] && /^[0-9A-Z]{8}$/.test(codigo)) puestos[codigo] = nombre;
+        indice.puestos = puestos;
         if (vivo) setEstado({ tipo: 'listo', indice, convocatorias, novedades });
       } catch {
         if (vivo) setEstado({ tipo: 'error', mensaje: 'No se han podido cargar los datos de SIPRI. Comprueba tu conexión.' });
