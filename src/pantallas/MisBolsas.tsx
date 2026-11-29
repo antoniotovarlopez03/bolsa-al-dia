@@ -16,7 +16,7 @@ import { useDetalle } from '../datos/cargar';
 import {
   type Datos, avancePorMes, fechaCorta, hoyISO, nombreMes, num, puestoDe, serie, sumarPlazas, ultimaCon, ultimosDos, valorOrden,
   valorProvincia,
-  valorSituacion,
+  valorSituacion, baseDeZTS, esZTS, puestosDeBolsa,
 } from '../utilidades';
 
 const DISPONIBILIDAD: Record<Disponibilidad, string> = {
@@ -111,6 +111,9 @@ function DetalleBolsa({ s, datos, actualizar }: { s: BolsaSeguida; datos: Datos;
 
   return (
     <>
+      {esZTS(puesto) && (
+        <p className="aviso-caja bloque">Las plazas Z.T.S. no tienen bolsa propia: se cubren con la bolsa de «{datos.bolsa(`AND-${baseDeZTS(puesto)}`)?.nombre ?? baseDeZTS(puesto)}». Te recomendamos seguir esa especialidad (en «Más» → «Cambiar especialidades»): verás también sus plazas Z.T.S. y tu número de orden.</p>
+      )}
       <section className="tarjeta">
         <h2>Última convocatoria de esta bolsa</h2>
         <ResumenConvocados conv={ultimaCon(datos.convocatorias, 'convocados')} puesto={puesto} miOrden={miOrden} />
@@ -118,11 +121,18 @@ function DetalleBolsa({ s, datos, actualizar }: { s: BolsaSeguida; datos: Datos;
       </section>
 
       <section className="tarjeta">
-        <h2>Apuntar mis números</h2>
+        <h2>Mis números de SIPRI</h2>
+        {esAppNativa() ? (
+          <p className="aviso-caja info bloque">No hace falta escribirlos: pulsa <strong>«Actualizar desde SIPRI»</strong> (arriba, en esta pantalla), entra en SIPRI con tus datos y se rellenan solos.</p>
+        ) : (
+          <p className="aviso-caja info bloque">No hace falta escribirlos: usa <strong>«Pegar desde SIPRI»</strong> (arriba, en esta pantalla). Copias tu consulta de SIPRI, la pegas y Bolsa Sur saca los números sola. En la app de móvil se rellenan solos.</p>
+        )}
+        <details className="plegable">
+        <summary>Prefiero escribirlos a mano</summary>
         <p className="nota">
-          Los encontrarás en <a href={URL_SIPRI} target="_blank" rel="noopener noreferrer">SIPRI</a> → acceso con tu usuario → consulta de bolsas. Nosotros nunca entramos con tu usuario.
+          Míralos en <a href={URL_SIPRI} target="_blank" rel="noopener noreferrer">SIPRI</a> → acceso con tu usuario → consulta de bolsas y escríbelos aquí. Bolsa Sur nunca conoce tu usuario ni tu contraseña.
         </p>
-        <p className="nota">Copia los números tal cual aparecen. Puedes dejar en blanco los que no veas.</p>
+        <p className="nota">Escríbelos tal cual aparecen en SIPRI. Puedes dejar en blanco los que no veas.</p>
 
         <label className="campo">
           Orden en bolsa
@@ -168,6 +178,7 @@ function DetalleBolsa({ s, datos, actualizar }: { s: BolsaSeguida; datos: Datos;
         {error && <p className="error" role="alert">{error}</p>}
         {guardado && !error && <p className="exito" role="status"><Icono nombre="check" tam={18} /> Guardado en este dispositivo.</p>}
         <button className="boton principal" onClick={guardar}>Guardar</button>
+        </details>
       </section>
 
       <section className="tarjeta">
@@ -309,14 +320,15 @@ function PlazasDeLaBolsa({ datos, puesto, provincias, listado, titulo }: {
   const conv = ultimaCon(datos.convocatorias, listado);
   const det = useDetalle(conv?.id);
   if (!conv) return null;
-  const filas = det?.secciones[listado]?.filas.filter((p) => p.puesto === puesto && (!provincias.length || (p.provincia && provincias.includes(p.provincia))));
-  const total = sumarPlazas(conv.secciones[listado]?.filas, [puesto], provincias).plazas;
+  const codigos = puestosDeBolsa(puesto); // incluye las plazas Z.T.S. (misma bolsa)
+  const filas = det?.secciones[listado]?.filas.filter((p) => codigos.includes(p.puesto) && (!provincias.length || (p.provincia && provincias.includes(p.provincia))));
+  const total = sumarPlazas(conv.secciones[listado]?.filas, codigos, provincias).plazas;
   return (
     <section className="tarjeta">
       <h2>{titulo}</h2>
       <p className="nota">Convocatoria del {fechaCorta(conv.fecha)} · {total} {total === 1 ? 'plaza' : 'plazas'}</p>
       {filas ? (
-        <ListaPlazas filas={filas} nombrePuesto={(c) => datos.bolsa(`AND-${c}`)?.nombre ?? c} conEspecialidad={false} nueva={listado === 'plazas' && esNueva(conv.id)} />
+        <ListaPlazas filas={filas} nombrePuesto={(c) => datos.bolsa(`AND-${c}`)?.nombre ?? c} conEspecialidad={codigos.length > 1 && filas.some((f) => f.puesto !== puesto)} nueva={listado === 'plazas' && esNueva(conv.id)} />
       ) : det === undefined ? (
         <p className="nota">Cargando…</p>
       ) : (

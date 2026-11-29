@@ -9,7 +9,14 @@ export interface Datos {
   bolsa: (id: string) => Bolsa | undefined;
 }
 
-export const hoyISO = () => new Date().toISOString().slice(0, 10);
+/** Fecha local AAAA-MM-DD (toISOString usa la hora UTC y de madrugada daba el día anterior). */
+export const isoLocal = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+export const hoyISO = () => isoLocal(new Date());
+/** Pausa de Navidad: SIPRI no convoca desde el 4 de diciembre hasta pasado Reyes. */
+export const enPausaNavidad = (iso: string) => {
+  const [, m, d] = iso.split('-').map(Number);
+  return (m === 12 && d >= 4) || (m === 1 && d <= 7);
+};
 const aFecha = (iso: string) => new Date(iso + (iso.length === 10 ? 'T12:00:00' : ''));
 
 export const fechaLarga = (iso: string) =>
@@ -68,6 +75,11 @@ export function ultimaCon(convs: Convocatoria[], seccion: keyof Convocatoria['se
 }
 
 export const puestoDe = (bolsaId: string) => bolsaId.replace(/^AND-/, '');
+/** Z.T.S. (zonas de transformación social): ZT590018 no tiene bolsa propia, usa la de 00590018. */
+export const esZTS = (puesto: string) => /^ZT/.test(puesto);
+export const baseDeZTS = (puesto: string) => (esZTS(puesto) ? '00' + puesto.slice(2) : puesto);
+/** Puestos que se cubren con la bolsa de una especialidad (ella misma y su variante Z.T.S.). */
+export const puestosDeBolsa = (puesto: string) => (puesto.startsWith('00') ? [puesto, 'ZT' + puesto.slice(2)] : [puesto]);
 
 export interface EventoCalendario {
   fecha: string;

@@ -329,3 +329,6 @@ textarea.selector { resize: vertical; min-height: 96px; }
 strong .etiqueta.nueva { margin-left: 8px; vertical-align: middle; font-size: .72rem; }
 .grafica .referencia { stroke: #e0a800; stroke-width: 1.5; stroke-dasharray: 5 4; }
 .grafica .referencia-txt { fill: #b88a00; font-weight: 600; }
+.plegable { margin-top: 12px; }
+.plegable > summary { cursor: pointer; font-weight: 600; color: var(--verde); padding: 10px 0; min-height: 44px; }
+.aviso-caja.bloque { display: block; }

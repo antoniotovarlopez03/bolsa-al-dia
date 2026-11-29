@@ -48,6 +48,35 @@ export function useHistorico(puesto: string) {
 
 const MAX_PUNTOS = 20;
 
+/** Progreso de la recopilación por curso (de estado.json del robot): { '2025/26': { leidas, total } } */
+interface Progreso { porCurso: Record<string, { leidas: number; total: number }>; leidas: number; total: number }
+let progresoPromesa: Promise<Progreso | null> | null = null;
+function cargarProgreso() {
+  progresoPromesa ??= fetch(`${BASE_DATOS()}/datos/and/historico/estado.json`, { cache: 'no-cache' })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((e: { convocatorias: Array<{ n: number; fecha: string }>; hechas: number[]; sinDatos: number[] } | null) => {
+      if (!e) return null;
+      const hechas = new Set([...e.hechas, ...e.sinDatos]);
+      const porCurso: Progreso['porCurso'] = {};
+      for (const c of e.convocatorias) {
+        const k = cursoDe(c.fecha);
+        porCurso[k] ??= { leidas: 0, total: 0 };
+        porCurso[k].total++;
+        if (hechas.has(c.n)) porCurso[k].leidas++;
+      }
+      return { porCurso, leidas: hechas.size, total: e.convocatorias.length };
+    })
+    .catch(() => null);
+  return progresoPromesa;
+}
+function useProgreso() {
+  const [p, setP] = useState<Progreso | null>(null);
+  useEffect(() => {
+    cargarProgreso().then(setP);
+  }, []);
+  return p;
+}
+
 /** «Evolución de la bolsa»: número de orden más alto ADJUDICADO en cada convocatoria (lo que de verdad
  *  dice por dónde va la bolsa; los convocados van muy por delante porque se convoca a varias personas por plaza). */
 export function EvolucionAdjudicados({ puesto, provincias, ordenPropio }: { puesto: string; provincias: string[]; ordenPropio?: number }) {
@@ -105,8 +134,13 @@ export function EvolucionAdjudicados({ puesto, provincias, ordenPropio }: { pues
 
 export function HistoricoBolsa({ puesto, provincias, ordenPropio }: { puesto: string; provincias: string[]; ordenPropio?: number }) {
   const datos = useHistorico(puesto);
+  const progreso = useProgreso();
   const [soloMias, setSoloMias] = useState(true);
   const [orden, setOrden] = useState(ordenPropio ? String(ordenPropio) : '');
+  const incompleto = (c: string) => {
+    const x = progreso?.porCurso[c];
+    return x ? x.leidas < x.total : false;
+  };
 
   const miOrden = Number(orden) || 0;
   const cursos = useMemo(() => {
@@ -130,6 +164,9 @@ export function HistoricoBolsa({ puesto, provincias, ordenPropio }: { puesto: st
   return (
     <section className="tarjeta">
       <h2>Histórico desde 2018</h2>
+      {progreso && progreso.leidas < progreso.total && (
+        <p className="aviso-caja">Recopilando el histórico: {num(progreso.leidas)} de {num(progreso.total)} convocatorias leídas. Los cursos marcados con * aún están incompletos y sus cifras crecerán en los próximos días.</p>
+      )}
       <p className="nota">Hasta qué número de orden se adjudicaron plazas en cada curso, según los PDF oficiales de SIPRI. Orientativo: las bolsas cambian de un año a otro.</p>
       {datos === undefined && <p className="nota">Cargando…</p>}
       {datos === null && <p className="vacio">Todavía no hay histórico de esta especialidad. Se está recopilando poco a poco: vuelve en unos días.</p>}
@@ -153,7 +190,7 @@ export function HistoricoBolsa({ puesto, provincias, ordenPropio }: { puesto: st
                 <tbody>
                   {cursos.map(([c, r]) => (
                     <tr key={c}>
-                      <td>{c}</td>
+                      <td>{c}{incompleto(c) ? ' *' : ''}</td>
                       <td>{num(r.adjudicados)}</td>
                       <td>{num(r.maximo)}</td>
                       {miOrden > 0 && <td>{r.llegada ? fechaCorta(r.llegada) : 'No'}</td>}

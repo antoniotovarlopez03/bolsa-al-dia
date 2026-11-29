@@ -69,7 +69,35 @@ async function convocatoriasDelCurso(curso) {
   return lista.map((o) => ({ n: Number(o.xConAdj), fecha: fechaISO(o.fechaResolucion), cursoSipri: curso })).filter((c) => c.n && c.fecha);
 }
 
+/** Puestos Z.T.S. (ZT590018…) no tienen bolsa propia: se cubren con la bolsa de la especialidad (00590018…). */
+const baseDeZTS = (p) => (p.startsWith('ZT') ? '00' + p.slice(2) : null);
+
+/** Reescribe los ficheros por especialidad { puesto, fechas: [...], filas: [[iFecha, orden, iProv], …] }.
+ *  El de cada especialidad incluye también sus plazas Z.T.S. (misma bolsa). */
+async function reconstruir(tocados) {
+  const { readdir } = await import('node:fs/promises');
+  const convs = [];
+  for (const f of (await readdir(join(DIR, 'conv'))).filter((f) => f.endsWith('.json'))) convs.push(await leerJSON(join(DIR, 'conv', f), null));
+  convs.sort((a, b) => a.fecha.localeCompare(b.fecha));
+  const todos = new Set(tocados ?? convs.flatMap((c) => Object.keys(c.puestos)));
+  for (const p of [...todos]) if (baseDeZTS(p)) todos.add(baseDeZTS(p));
+  for (const puesto of todos) {
+    const zts = puesto.startsWith('00') ? 'ZT' + puesto.slice(2) : null;
+    const fechas = [];
+    const filas = [];
+    for (const cv of convs) {
+      const lista = [...(cv.puestos[puesto] ?? []), ...(zts ? cv.puestos[zts] ?? [] : [])];
+      if (!lista.length) continue;
+      fechas.push(cv.fecha);
+      for (const [orden, prov] of lista.sort((x, y) => x[0] - y[0])) filas.push([fechas.length - 1, orden, prov]);
+    }
+    await guardarJSON(join(DIR, 'puestos', `${puesto}.json`), { puesto, fechas, filas });
+  }
+  console.log(`✔ ${todos.size} ficheros de especialidad actualizados`);
+}
+
 async function main() {
+  if (args.includes('--reconstruir')) return reconstruir(null); // sin red: solo rehace los ficheros por especialidad
   await mkdir(join(DIR, 'conv'), { recursive: true });
   await mkdir(join(DIR, 'puestos'), { recursive: true });
   const rutaEstado = join(DIR, 'estado.json');
@@ -127,24 +155,11 @@ async function main() {
     }
   }
 
-  // 3) Ficheros por especialidad (lo que lee la app): { puesto, fechas: [...], filas: [[iFecha, orden, iProv], …] }
-  if (tocados.size) {
-    const { readdir } = await import('node:fs/promises');
-    const convs = [];
-    for (const f of (await readdir(join(DIR, 'conv'))).filter((f) => f.endsWith('.json'))) convs.push(await leerJSON(join(DIR, 'conv', f), null));
-    convs.sort((a, b) => a.fecha.localeCompare(b.fecha));
-    for (const puesto of tocados) {
-      const fechas = [];
-      const filas = [];
-      for (const cv of convs) {
-        const lista = cv.puestos[puesto];
-        if (!lista) continue;
-        fechas.push(cv.fecha);
-        for (const [orden, prov] of lista) filas.push([fechas.length - 1, orden, prov]);
-      }
-      await guardarJSON(join(DIR, 'puestos', `${puesto}.json`), { puesto, fechas, filas });
-    }
-    console.log(`✔ ${tocados.size} ficheros de especialidad actualizados`);
+  // 3) Ficheros por especialidad (lo que lee la app)
+  // Se rehacen todos (rápido, sin red): así cada especialidad incluye siempre sus plazas Z.T.S.
+  if (tocados.size || !estado.reconstruidoZTS) {
+    await reconstruir(null);
+    estado.reconstruidoZTS = true;
   }
   estado.actualizado = new Date().toISOString();
   estado.pendientes = estado.convocatorias.length - estado.hechas.length - estado.sinDatos.length;

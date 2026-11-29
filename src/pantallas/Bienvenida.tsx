@@ -42,7 +42,8 @@ export default function Bienvenida({ catalogo, cargando, perfilInicial, onTermin
   // Agrupadas por cuerpo; la búsqueda ignora tildes y mayúsculas.
   const grupos = useMemo(() => {
     const f = normalizar(filtro.trim());
-    const visibles = catalogo.filter((b) => !f || normalizar(`${b.nombre} ${b.puesto}`).includes(f) || bolsas.includes(b.id));
+    // Z.T.S. no tiene bolsa propia (se cubre con la de su especialidad): no se ofrece salvo si ya se seguía.
+    const visibles = catalogo.filter((b) => (!/^ZT/.test(b.puesto) || bolsas.includes(b.id)) && (!f || normalizar(`${b.nombre} ${b.puesto}`).includes(f) || bolsas.includes(b.id)));
     const mapa = new Map<string, Bolsa[]>();
     for (const b of visibles) mapa.set(b.cuerpo, [...(mapa.get(b.cuerpo) ?? []), b]);
     return [...mapa.entries()].sort(([a], [b]) => nombreCuerpo(a).localeCompare(nombreCuerpo(b), 'es'));
@@ -76,6 +77,7 @@ export default function Bienvenida({ catalogo, cargando, perfilInicial, onTermin
           <section>
             <h1>¿Qué bolsas quieres seguir?</h1>
             <p>Puedes elegir varias especialidades. {bolsas.length > 0 && <strong>Elegidas: {bolsas.length}</strong>}</p>
+            <p className="nota">Las plazas Z.T.S. (zonas de transformación social) no tienen bolsa propia: se cubren con la bolsa de la especialidad. Elige la especialidad y verás también sus plazas Z.T.S.</p>
             <label className="campo">
               Buscar especialidad
               <input type="search" value={filtro} onChange={(e) => setFiltro(e.target.value)} placeholder="Ej.: inglés, primaria, 00597038…" />
@@ -105,7 +107,7 @@ export default function Bienvenida({ catalogo, cargando, perfilInicial, onTermin
         {paso === 3 && (
           <section>
             <h1>¿En qué provincias?</h1>
-            <p>Las que pediste en SIPRI. Sirve para mostrarte solo las plazas que te interesan.</p>
+            <p>Las que tienes activas en tu bolsa (las que pediste en la colocación de efectivos). Sirve para mostrarte solo las plazas que te interesan.</p>
             <div className="opciones dos-columnas">
               {PROVINCIAS_AND.map((p) => (
                 <label key={p} className={`opcion ${provincias.includes(p) ? 'marcada' : ''}`}>

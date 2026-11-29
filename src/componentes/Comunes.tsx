@@ -98,12 +98,12 @@ export function Cambio({ actual, anterior, menorEsMejor = true }: { actual?: num
 export const TEXTO_ORDEN =
   'Tu "Orden en bolsa" es el puesto que ocupas entre TODAS las personas de tu bolsa este curso. Cambia poco. Lo ves en SIPRI entrando con tu usuario.';
 export const TEXTO_TIEMPO_REAL =
-  'Tu "Situación en tiempo real" cuenta solo a las personas que tienes realmente delante ahora: no cuenta a quien ya está trabajando, ni a los no disponibles, inactivos o excluidos. SIPRI no la muestra a quien está trabajando en ese momento.';
+  'Tu "Situación en tiempo real" cuenta a las personas que tienes realmente delante ahora. No cuenta a quien ya está trabajando ni a los inactivos o excluidos. Sí cuenta a los "activos no disponibles": quien participa en la convocatoria y se declara no disponible sigue delante de ti (si directamente no estás disponible, pasas a inactivo). SIPRI no la muestra a quien está trabajando en ese momento.';
 export const TEXTO_TRAS_ADJ =
   'La "Situación tras la última adjudicación" (en el menú de SIPRI: "Situación Provisional en Bolsa a fecha de…") es tu posición una vez se incorporen las personas adjudicadas. Suele estar unos números por debajo de la de tiempo real y es la más realista. Cambia los jueves y los lunes, cuando se publica cada adjudicación, y también cualquier día si alguien vuelve a la bolsa.';
 export const TEXTO_PROVINCIAS =
-  'En la misma pantalla de SIPRI aparece tu situación en cada provincia que pediste. En las provincias que no pediste sale un guion: déjalas en blanco.';
+  'En la misma pantalla de SIPRI aparece tu situación en cada provincia que tienes activa (las que pediste en la colocación de efectivos). En las demás sale un guion: déjalas en blanco.';
 export const TEXTO_CONVOCADO =
   'Estar "convocado" significa que te han llamado en una convocatoria concreta para pedir plazas. Ser convocado no garantiza que te adjudiquen una plaza.';
 export const TEXTO_RANGO =
-  'SIPRI convoca a las personas activas y disponibles de la bolsa. Por eso los números de orden convocados van de un mínimo a un máximo con huecos: en medio hay personas que ya trabajan, no están disponibles o están inactivas. Que tu número esté dentro del rango no significa que te tocara ser convocado.';
+  'SIPRI convoca a unas 5 personas por cada plaza obligatoria (para las plazas voluntarias no se convoca a nadie), entre las activas y disponibles de la bolsa. Por eso los números de orden convocados van de un mínimo a un máximo con huecos: en medio hay personas que ya trabajan, no están disponibles o están inactivas, y también puedes no estar convocado porque las provincias con plazas obligatorias no son las tuyas. Que tu número esté dentro del rango no significa que te tocara ser convocado. Lo que de verdad indica por dónde va la bolsa es hasta qué número se adjudica (gráfica «Evolución de la bolsa» en Mis bolsas).';

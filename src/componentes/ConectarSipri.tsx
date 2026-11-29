@@ -55,7 +55,11 @@ export function ConectarSipri({ perfil, setPerfil }: { perfil: Perfil; setPerfil
           La app leerá tus números sola. Tu contraseña no sale de tu móvil.
         </p>
       )}
-      {estado === 'nada' && <p className="nota">No se han leído números. Asegúrate de abrir tu consulta de bolsa antes de cerrar.</p>}
+      {estado === 'nada' && (
+        <p className="aviso-caja bloque">
+          No se han leído números. Si abriste tu consulta y no aparece tu número de bolsa, lo más probable es que <strong>estés trabajando ahora</strong>: SIPRI no muestra el número de bolsa mientras ocupas un puesto por alguna bolsa, y volverá a aparecer al terminar el nombramiento. Si no es tu caso, abre <strong>Consultas → Situación provisional en bolsa</strong> antes de cerrar.
+        </p>
+      )}
       {estado === 'hecho' && <ListaLeidas leidas={leidas} />}
       <button className="boton principal" disabled={estado === 'abierto'} onClick={conectar}>
         {estado === 'abierto' ? 'Esperando a SIPRI…' : estado === 'hecho' ? 'Volver a actualizar' : 'Actualizar desde SIPRI'}
@@ -137,7 +141,7 @@ function PegarDesdeSipri({ perfil, setPerfil }: { perfil: Perfil; setPerfil: (p:
           {estado === 'sinNumeros' && (
             <p className="nota">Se ve tu bolsa, pero no tus números (algunos navegadores no copian las casillas). Apúntalos a mano en «Mis bolsas».</p>
           )}
-          {estado === 'nada' && <p className="nota">No encuentro tu consulta de bolsa en lo pegado. Comprueba que copias la página «Situación provisional en bolsa».</p>}
+          {estado === 'nada' && <p className="nota">No encuentro tu número de bolsa en lo pegado. Comprueba que copias la página «Situación provisional en bolsa». Si la copiaste y no sale tu número, lo más probable es que estés trabajando ahora: SIPRI no lo muestra mientras ocupas un puesto.</p>}
         </>
       )}
       {!(abierto && estado !== 'hecho') && (

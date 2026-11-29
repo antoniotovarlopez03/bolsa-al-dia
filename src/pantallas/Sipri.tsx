@@ -8,7 +8,7 @@ import { esNueva } from '../vistos';
 import { useDetalle } from '../datos/cargar';
 import { GraficaBarras } from '../componentes/Graficas';
 import {
-  type Datos, type EventoCalendario, descargarICS, fechaLarga, hoyISO, num, puestoDe, sumarPlazas,
+  type Datos, type EventoCalendario, descargarICS, enPausaNavidad, fechaLarga, hoyISO, isoLocal, num, puestoDe, sumarPlazas,
 } from '../utilidades';
 
 interface Props {
@@ -207,9 +207,11 @@ function Calendario({ datos }: { datos: Datos }) {
   // Próximos martes y jueves: patrón habitual que indica SIPRI en sus preguntas frecuentes (no son fechas oficiales).
   const proximos: EventoCalendario[] = [];
   const d = new Date();
-  for (let k = 0; k < 21; k++) {
-    const iso = d.toISOString().slice(0, 10);
-    if ((d.getDay() === 2 || d.getDay() === 4) && iso >= hoy && !datos.indice.convocatorias.some((c) => c.fecha === iso))
+  let hayPausa = false;
+  for (let k = 0; k < 28 && proximos.length < 6; k++) {
+    const iso = isoLocal(d);
+    if (enPausaNavidad(iso)) hayPausa = true;
+    else if ((d.getDay() === 2 || d.getDay() === 4) && iso >= hoy && !datos.indice.convocatorias.some((c) => c.fecha === iso))
       proximos.push({ fecha: iso, titulo: 'Convocatoria SIPRI habitual (martes/jueves)', tipo: 'habitual' });
     d.setDate(d.getDate() + 1);
   }
@@ -227,7 +229,8 @@ function Calendario({ datos }: { datos: Datos }) {
             </li>
           ))}
         </ul>
-        <p className="nota">SIPRI suele convocar los martes y los jueves. No son fechas oficiales: confirma siempre en SIPRI.</p>
+        {hayPausa && <p className="aviso-caja">Pausa de Navidad: SIPRI no suele convocar desde el 4 de diciembre hasta enero.</p>}
+        <p className="nota">SIPRI suele convocar los martes y los jueves. Con puentes y festivos las fechas cambian. No son fechas oficiales: confirma siempre en SIPRI.</p>
         <button className="boton" onClick={() => descargarICS(proximos)}><Icono nombre="descargar" tam={20} /> Añadir a mi calendario</button>
       </section>
       <section className="tarjeta">
