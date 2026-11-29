@@ -70,9 +70,31 @@ class Escudo extends Component<{ children: ReactNode }, { error: Error | null }>
   }
 }
 
+// Si el móvil tenía guardada la página de una versión anterior, sus archivos ya no existen tras publicar
+// otra: se recarga una vez sola (en vez de mostrar «Importing a module script failed»).
+const CLAVE_RECARGA = 'bolsa-al-dia:recarga-version';
+function recargarPorVersion(): boolean {
+  try {
+    if (sessionStorage.getItem(CLAVE_RECARGA)) return false;
+    sessionStorage.setItem(CLAVE_RECARGA, '1');
+  } catch {
+    return false;
+  }
+  location.reload();
+  return true;
+}
+window.addEventListener('vite:preloadError', (e) => {
+  if (recargarPorVersion()) e.preventDefault();
+});
+
 // La app se carga después de poner los avisos, para que también se vean los fallos al cargarla.
 import('./App')
   .then(({ default: App }) => {
+    try {
+      sessionStorage.removeItem(CLAVE_RECARGA);
+    } catch {
+      /* nada */
+    }
     createRoot(document.getElementById('root')!).render(
       <StrictMode>
         <Escudo>
@@ -81,4 +103,7 @@ import('./App')
       </StrictMode>,
     );
   })
-  .catch((e: Error) => mostrarError(`Carga: ${e.message}\n${e.stack ?? ''}`));
+  .catch((e: Error) => {
+    if (/module script|dynamically imported|Failed to fetch|Load failed/i.test(e.message) && recargarPorVersion()) return;
+    mostrarError(`Carga: ${e.message}\n${e.stack ?? ''}`);
+  });
