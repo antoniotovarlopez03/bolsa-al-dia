@@ -19,13 +19,13 @@ export type EstadoCarga =
 async function json<T>(url: string): Promise<T> {
   for (let intento = 0; ; intento++) {
     const corte = new AbortController();
-    const reloj = setTimeout(() => corte.abort(), 8000);
+    const reloj = setTimeout(() => corte.abort(), 6000);
     try {
       const r = await fetch(intento ? `${url}?r=${Date.now()}` : url, { cache: 'no-cache', signal: corte.signal });
       if (!r.ok) throw Object.assign(new Error(`${r.status}`), { definitivo: true });
       return (await r.json()) as T;
     } catch (e) {
-      if ((e as { definitivo?: boolean }).definitivo || intento >= 2) throw e;
+      if ((e as { definitivo?: boolean }).definitivo || intento >= 1) throw e;
     } finally {
       clearTimeout(reloj);
     }

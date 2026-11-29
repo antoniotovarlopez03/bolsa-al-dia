@@ -36,6 +36,13 @@ export default function App() {
   const [seccion, setSeccion] = useState<SeccionSipri>('convocatorias');
   const [editando, setEditando] = useState(false);
   const carga = useDatosPublicos();
+  // Si tarda demasiado, se ofrece «Reintentar» aunque siga cargando.
+  const [lento, setLento] = useState(false);
+  useEffect(() => {
+    if (carga.tipo !== 'cargando') return;
+    const t = setTimeout(() => setLento(true), 15000);
+    return () => clearTimeout(t);
+  }, [carga.tipo]);
 
   const indice = carga.tipo === 'listo' ? carga.indice : undefined;
   const catalogo = useMemo(() => crearCatalogo(indice?.puestos), [indice]);
@@ -132,7 +139,7 @@ export default function App() {
           pestana !== 'mas' && (
             <div className="vacio">
               <p>{carga.tipo === 'cargando' ? 'Cargando datos de SIPRI…' : 'No se han podido cargar los datos de SIPRI. Comprueba tu conexión.'}</p>
-              {carga.tipo !== 'cargando' && <button className="boton principal" onClick={() => location.reload()}>Reintentar</button>}
+              {(carga.tipo !== 'cargando' || lento) && <button className="boton principal" onClick={() => location.reload()}>Reintentar</button>}
             </div>
           )
         )}
