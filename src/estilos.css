@@ -332,3 +332,6 @@ strong .etiqueta.nueva { margin-left: 8px; vertical-align: middle; font-size: .7
 .plegable { margin-top: 12px; }
 .plegable > summary { cursor: pointer; font-weight: 600; color: var(--verde); padding: 10px 0; min-height: 44px; }
 .aviso-caja.bloque { display: block; }
+.plegable-tarjeta > summary { cursor: pointer; font-weight: 650; color: var(--verde); min-height: 44px; display: flex; align-items: center; }
+.plegable-tarjeta[open] > summary { margin-bottom: 10px; }
+.plegable-tarjeta .tarjeta { box-shadow: none; border: 0; padding: 0; margin: 0; }

@@ -1,5 +1,4 @@
 import { ConectarSipri } from '../componentes/ConectarSipri';
-import { esAppNativa } from '../nativo';
 import { useState } from 'react';
 import { URL_SIPRI } from '../datos/catalogo';
 import { PROVINCIAS_AND, type BolsaSeguida, type Disponibilidad, type Perfil, type RegistroPosicion } from '../datos/tipos';
@@ -9,7 +8,6 @@ import {
 import { GraficaLinea } from '../componentes/Graficas';
 import { Icono } from '../componentes/Iconos';
 import { EvolucionAdjudicados, HistoricoBolsa } from '../componentes/HistoricoBolsa';
-import type { Pestana, SeccionSipri } from '../App';
 import {
   type Datos, avancePorMes, fechaCorta, hoyISO, nombreMes, num, puestoDe, serie, ultimosDos, valorOrden,
   valorProvincia,
@@ -28,10 +26,9 @@ interface Props {
   perfil: Perfil;
   datos: Datos;
   setPerfil: (p: Perfil) => void;
-  irA: (p: Pestana, s?: SeccionSipri) => void;
 }
 
-export default function MisBolsas({ perfil, datos, setPerfil, irA }: Props) {
+export default function MisBolsas({ perfil, datos, setPerfil }: Props) {
   const [abierta, setAbierta] = useState(perfil.bolsas[0]?.bolsaId);
 
   const actualizar = (id: string, cambio: (s: BolsaSeguida) => BolsaSeguida) =>
@@ -45,7 +42,7 @@ export default function MisBolsas({ perfil, datos, setPerfil, irA }: Props) {
       </header>
 
       <section className="tarjeta">
-        <h2>Mis números</h2>
+        <h2>Mi situación en bolsa</h2>
         <div className="tabla-scroll">
           <table className="tabla">
             <thead><tr><th>Especialidad</th><th>Orden</th><th>Situación hoy</th></tr></thead>
@@ -79,13 +76,13 @@ export default function MisBolsas({ perfil, datos, setPerfil, irA }: Props) {
       </div>
 
       {perfil.bolsas.filter((s) => s.bolsaId === abierta).map((s) => (
-        <DetalleBolsa key={s.bolsaId} s={s} datos={datos} irA={irA} actualizar={(c) => actualizar(s.bolsaId, c)} />
+        <DetalleBolsa key={s.bolsaId} s={s} datos={datos} actualizar={(c) => actualizar(s.bolsaId, c)} />
       ))}
     </>
   );
 }
 
-function DetalleBolsa({ s, datos, irA, actualizar }: { s: BolsaSeguida; datos: Datos; irA: Props['irA']; actualizar: (c: (s: BolsaSeguida) => BolsaSeguida) => void }) {
+function DetalleBolsa({ s, datos, actualizar }: { s: BolsaSeguida; datos: Datos; actualizar: (c: (s: BolsaSeguida) => BolsaSeguida) => void }) {
   const [orden, setOrden] = useState('');
   const [trasAdj, setTrasAdj] = useState('');
   const [real, setReal] = useState('');
@@ -134,15 +131,8 @@ function DetalleBolsa({ s, datos, irA, actualizar }: { s: BolsaSeguida; datos: D
       {esZTS(puesto) && (
         <p className="aviso-caja bloque">Las plazas Z.T.S. no tienen bolsa propia: se cubren con la bolsa de «{datos.bolsa(`AND-${baseDeZTS(puesto)}`)?.nombre ?? baseDeZTS(puesto)}». Te recomendamos seguir esa especialidad (en «Más» → «Cambiar especialidades»): verás también sus plazas Z.T.S. y tu número de orden.</p>
       )}
-      <section className="tarjeta">
-        <h2>Actualizar mis números</h2>
-        {esAppNativa() ? (
-          <p className="aviso-caja info bloque">No hace falta escribirlos: pulsa <strong>«Actualizar desde SIPRI»</strong> (arriba, en esta pantalla), entra en SIPRI con tus datos y se rellenan solos.</p>
-        ) : (
-          <p className="aviso-caja info bloque">No hace falta escribirlos: usa <strong>«Pegar desde SIPRI»</strong> (arriba, en esta pantalla). Copias tu consulta de SIPRI, la pegas y Bolsa Sur saca los números sola. En la app de móvil se rellenan solos.</p>
-        )}
-        <details className="plegable">
-        <summary>Prefiero escribirlos a mano</summary>
+      <details className="tarjeta plegable-tarjeta">
+        <summary>Prefiero escribir mis números a mano</summary>
         <p className="nota">
           Míralos en <a href={URL_SIPRI} target="_blank" rel="noopener noreferrer">SIPRI</a> → acceso con tu usuario → consulta de bolsas y escríbelos aquí. Bolsa Sur nunca conoce tu usuario ni tu contraseña.
         </p>
@@ -192,10 +182,7 @@ function DetalleBolsa({ s, datos, irA, actualizar }: { s: BolsaSeguida; datos: D
         {error && <p className="error" role="alert">{error}</p>}
         {guardado && !error && <p className="exito" role="status"><Icono nombre="check" tam={18} /> Guardado en este dispositivo.</p>}
         <button className="boton principal" onClick={guardar}>Guardar</button>
-        </details>
-      </section>
-
-      <EvolucionAdjudicados puesto={puesto} provincias={s.provincias} ordenPropio={[...s.registros].reverse().find((r) => r.ordenEnBolsa)?.ordenEnBolsa} />
+      </details>
 
       <section className="tarjeta">
         <h2>Evolución de mi situación</h2>
@@ -215,8 +202,8 @@ function DetalleBolsa({ s, datos, irA, actualizar }: { s: BolsaSeguida; datos: D
       </section>
 
       {mesesGeneral.length > 0 && (
-        <section className="tarjeta">
-          <h2>Avance por meses</h2>
+        <details className="tarjeta plegable-tarjeta">
+          <summary>Ver avance por meses</summary>
           {mesesGeneral[0].avance > 0 && (
             <p className="destacado-mes">
               En {nombreMes(mesesGeneral[0].mes).split(' ')[0]} has avanzado <strong>{num(mesesGeneral[0].avance)} {mesesGeneral[0].avance === 1 ? 'puesto' : 'puestos'}</strong>
@@ -247,12 +234,12 @@ function DetalleBolsa({ s, datos, irA, actualizar }: { s: BolsaSeguida; datos: D
             </table>
           </div>
           <p className="nota">Puestos que has subido cada mes según los números que apuntas. Cuantas más veces los apuntes, más exacto.</p>
-        </section>
+        </details>
       )}
 
       {regs.length > 0 && (
-        <section className="tarjeta">
-          <h2>Historial</h2>
+        <details className="tarjeta plegable-tarjeta">
+          <summary>Ver historial de mis números</summary>
           <div className="tabla-scroll">
             <table className="tabla">
               <thead>
@@ -277,10 +264,8 @@ function DetalleBolsa({ s, datos, irA, actualizar }: { s: BolsaSeguida; datos: D
               </tbody>
             </table>
           </div>
-        </section>
+        </details>
       )}
-
-      <HistoricoBolsa puesto={puesto} provincias={s.provincias} ordenPropio={[...s.registros].reverse().find((r) => r.ordenEnBolsa)?.ordenEnBolsa} />
 
       <section className="tarjeta">
         <h2>Mi disponibilidad</h2>
@@ -290,12 +275,12 @@ function DetalleBolsa({ s, datos, irA, actualizar }: { s: BolsaSeguida; datos: D
         <p className="nota">Solo para tu referencia. Los cambios oficiales se solicitan en SIPRI.</p>
       </section>
 
+      <EvolucionAdjudicados puesto={puesto} provincias={s.provincias} ordenPropio={[...s.registros].reverse().find((r) => r.ordenEnBolsa)?.ordenEnBolsa} />
 
-      <section className="tarjeta">
-        <h2>Convocatorias y plazas</h2>
-        <p className="nota">Las convocatorias, plazas, adjudicaciones y el mapa de tus especialidades y provincias están en la pestaña SIPRI.</p>
-        <button className="boton" onClick={() => irA('sipri', 'convocatorias')}>Ver convocatorias y plazas</button>
-      </section>
+      <details className="tarjeta plegable-tarjeta">
+        <summary>Ver cursos anteriores (histórico desde 2018)</summary>
+  <HistoricoBolsa puesto={puesto} provincias={s.provincias} ordenPropio={[...s.registros].reverse().find((r) => r.ordenEnBolsa)?.ordenEnBolsa} />
+      </details>
     </>
   );
 }
