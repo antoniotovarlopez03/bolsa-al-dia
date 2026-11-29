@@ -3,7 +3,7 @@
 // Las suscripciones se guardan en Upstash Redis (plan gratuito, conectado desde Vercel → Storage).
 import webpush from 'web-push';
 import { connect } from 'node:http2';
-import { createPrivateKey, sign } from 'node:crypto';
+import { createPrivateKey, randomBytes, scryptSync, sign, timingSafeEqual } from 'node:crypto';
 
 export interface Suscripcion {
   endpoint: string; // web: dirección del navegador · app de iPhone: "apns:<token>"
@@ -136,17 +136,73 @@ export const esCodigo = (s: unknown) => typeof s === 'string' && /^[0-9A-Z]{6,10
 export const PROVINCIAS = ['Almería', 'Cádiz', 'Córdoba', 'Granada', 'Huelva', 'Jaén', 'Málaga', 'Sevilla'];
 export const TIPOS = ['convocatoria', 'adjudicacion', 'notas'];
 
-// ── Registro con correo (obligatorio para entrar, decisión de Antonio 29-11-2026) ──
-// Solo el correo, la fecha de alta y el consentimiento. Nada de contraseñas.
+// ── Cuentas con correo y contraseña (obligatorias para entrar, decisión de Antonio 29-11-2026) ──
+// Se guarda: correo, huella de la contraseña (scrypt con sal; la contraseña NUNCA se guarda), fecha de alta,
+// plataforma y consentimiento. Los números de bolsa siguen solo en el dispositivo.
 const CLAVE_REGISTROS = 'bolsasur:registros';
 export const registroConfigurado = Boolean(REDIS_URL && REDIS_TOKEN);
 export const correoValido = (c: unknown): c is string =>
   typeof c === 'string' && c.length <= 120 && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(c);
+export const contrasenaValida = (c: unknown): c is string => typeof c === 'string' && c.length >= 8 && c.length <= 200;
 
-/** Da de alta el correo (si ya existía, conserva la fecha de alta original). */
-export async function registrarCorreo(correo: string, plataforma: string) {
-  await redis('HSETNX', CLAVE_REGISTROS, correo, JSON.stringify({ alta: new Date().toISOString(), plataforma, consentimiento: true }));
+interface Cuenta {
+  alta: string;
+  plataforma: string;
+  consentimiento: boolean;
+  sal?: string;
+  huella?: string;
 }
+
+function huellaDe(contrasena: string, sal: string) {
+  return scryptSync(contrasena, sal, 64).toString('hex');
+}
+
+export async function leerCuenta(correo: string): Promise<Cuenta | null> {
+  const v = (await redis('HGET', CLAVE_REGISTROS, correo)) as string | null;
+  try {
+    return v ? (JSON.parse(v) as Cuenta) : null;
+  } catch {
+    return null;
+  }
+}
+
+async function guardarCuenta(correo: string, c: Cuenta) {
+  await redis('HSET', CLAVE_REGISTROS, correo, JSON.stringify(c));
+}
+
+/** Crea la cuenta. Devuelve false si el correo ya tenía contraseña. */
+export async function crearCuenta(correo: string, contrasena: string, plataforma: string): Promise<boolean> {
+  const previa = await leerCuenta(correo);
+  if (previa?.huella) return false;
+  const sal = randomBytes(16).toString('hex');
+  await guardarCuenta(correo, { alta: previa?.alta ?? new Date().toISOString(), plataforma, consentimiento: true, sal, huella: huellaDe(contrasena, sal) });
+  return true;
+}
+
+/** Comprueba la contraseña. Las cuentas antiguas (solo correo) quedan con esta contraseña la primera vez. */
+export async function comprobarCuenta(correo: string, contrasena: string): Promise<boolean> {
+  const c = await leerCuenta(correo);
+  if (!c) return false;
+  if (!c.huella || !c.sal) {
+    const sal = randomBytes(16).toString('hex');
+    await guardarCuenta(correo, { ...c, sal, huella: huellaDe(contrasena, sal) });
+    return true;
+  }
+  const a = Buffer.from(huellaDe(contrasena, c.sal), 'hex');
+  const b = Buffer.from(c.huella, 'hex');
+  return a.length === b.length && timingSafeEqual(a, b);
+}
+
+/** Freno a quien prueba contraseñas: como mucho 10 intentos fallidos por correo y hora. */
+export async function demasiadosIntentos(correo: string): Promise<boolean> {
+  return Number(await redis('GET', `bolsasur:intentos:${correo}`)) >= 10;
+}
+export async function anotarFallo(correo: string) {
+  const k = `bolsasur:intentos:${correo}`;
+  await redis('INCR', k);
+  await redis('EXPIRE', k, '3600');
+}
+
 export async function borrarCorreo(correo: string) {
   await redis('HDEL', CLAVE_REGISTROS, correo);
 }

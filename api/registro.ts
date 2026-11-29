@@ -1,7 +1,12 @@
-// POST /api/registro   → registra el correo (obligatorio para usar Bolsa Sur). Cuerpo: { correo, acepta: true, plataforma }
-// DELETE /api/registro → borra el correo (botón «Borrar mi registro»). Cuerpo: { correo }
-// GET /api/registro    → solo el número total de registros (sin correos), para que Antonio vea cuántos hay.
-import { borrarCorreo, correoValido, json, registrarCorreo, registroConfigurado, totalRegistros } from './_comun.js';
+// Cuentas de Bolsa Sur (correo + contraseña, obligatorias para entrar).
+// POST   /api/registro  { accion: 'alta', correo, contrasena, acepta: true, plataforma } → crea la cuenta
+// POST   /api/registro  { accion: 'entrar', correo, contrasena }                         → comprueba los datos
+// DELETE /api/registro  { correo, contrasena }                                           → borra la cuenta
+// GET    /api/registro  → solo el número total de cuentas (sin correos), para que Antonio vea cuántas hay.
+import {
+  anotarFallo, borrarCorreo, comprobarCuenta, contrasenaValida, correoValido, crearCuenta, demasiadosIntentos, json,
+  registroConfigurado, totalRegistros,
+} from './_comun.js';
 
 export async function GET() {
   if (!registroConfigurado) return json({ total: 0 });
@@ -12,33 +17,53 @@ export async function GET() {
   }
 }
 
+async function leer(req: Request) {
+  try {
+    const b = (await req.json()) as { accion?: string; acepta?: unknown; plataforma?: unknown; correo?: unknown; contrasena?: unknown };
+    return { accion: b?.accion, acepta: b?.acepta, plataforma: b?.plataforma, correo: String(b?.correo ?? '').trim().toLowerCase(), contrasena: b?.contrasena };
+  } catch {
+    return null;
+  }
+}
+
 export async function POST(req: Request) {
   if (!registroConfigurado) return json({ error: 'Registro no disponible' }, 503);
-  let b: any;
+  const b = await leer(req);
+  if (!b) return json({ error: 'Petición no válida' }, 400);
+  if (!correoValido(b.correo)) return json({ error: 'Escribe un correo válido.' }, 400);
+  if (!contrasenaValida(b.contrasena)) return json({ error: 'La contraseña debe tener al menos 8 caracteres.' }, 400);
   try {
-    b = await req.json();
-  } catch {
-    return json({ error: 'Petición no válida' }, 400);
-  }
-  const correo = String(b?.correo ?? '').trim().toLowerCase();
-  if (!correoValido(correo)) return json({ error: 'Correo no válido' }, 400);
-  if (b?.acepta !== true) return json({ error: 'Hay que aceptar la política de privacidad' }, 400);
-  const plataforma = ['ios', 'android', 'web'].includes(b?.plataforma) ? b.plataforma : 'web';
-  try {
-    await registrarCorreo(correo, plataforma);
-    return json({ ok: true });
+    if (b.accion === 'alta') {
+      if (b.acepta !== true) return json({ error: 'Hay que aceptar la política de privacidad.' }, 400);
+      const plataforma = ['ios', 'android', 'web'].includes(String(b.plataforma)) ? String(b.plataforma) : 'web';
+      const creada = await crearCuenta(b.correo, b.contrasena, plataforma);
+      if (!creada) return json({ error: 'Ese correo ya tiene cuenta. Pulsa «Ya tengo cuenta» para entrar.' }, 409);
+      return json({ ok: true });
+    }
+    if (b.accion === 'entrar') {
+      if (await demasiadosIntentos(b.correo)) return json({ error: 'Demasiados intentos. Espera una hora y vuelve a probar.' }, 429);
+      if (await comprobarCuenta(b.correo, b.contrasena)) return json({ ok: true });
+      await anotarFallo(b.correo);
+      return json({ error: 'Correo o contraseña incorrectos.' }, 401);
+    }
+    return json({ error: 'Acción no válida' }, 400);
   } catch (e) {
     console.error(e);
-    return json({ error: 'No se pudo guardar' }, 500);
+    return json({ error: 'No se ha podido completar. Inténtalo de nuevo.' }, 500);
   }
 }
 
 export async function DELETE(req: Request) {
   if (!registroConfigurado) return json({ ok: true });
+  const b = await leer(req);
+  if (!b || !correoValido(b.correo) || !contrasenaValida(b.contrasena)) return json({ error: 'Datos no válidos' }, 400);
   try {
-    const { correo } = await req.json();
-    const c = String(correo ?? '').trim().toLowerCase();
-    if (correoValido(c)) await borrarCorreo(c);
+    if (await demasiadosIntentos(b.correo)) return json({ error: 'Demasiados intentos. Espera una hora.' }, 429);
+    if (!(await comprobarCuenta(b.correo, b.contrasena))) {
+      await anotarFallo(b.correo);
+      return json({ error: 'Contraseña incorrecta.' }, 401);
+    }
+    await borrarCorreo(b.correo);
     return json({ ok: true });
   } catch {
     return json({ error: 'No se pudo borrar' }, 500);

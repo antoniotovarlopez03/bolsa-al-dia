@@ -1,26 +1,37 @@
-// Pantalla de registro (obligatoria para entrar): solo correo y aceptar la política de privacidad.
+// Pantalla de acceso (obligatoria): crear cuenta con correo y contraseña, o entrar si ya se tiene.
 import { useState } from 'react';
 import { BarraSuperior } from '../componentes/Comunes';
 import { Icono } from '../componentes/Iconos';
-import { registrar, type Registro as Reg } from '../registro';
+import { acceder, type Registro as Reg } from '../registro';
 
 export default function Registro({ onHecho }: { onHecho: (r: Reg) => void }) {
+  const [modo, setModo] = useState<'alta' | 'entrar'>('alta');
   const [correo, setCorreo] = useState('');
+  const [contrasena, setContrasena] = useState('');
+  const [repetir, setRepetir] = useState('');
+  const [ver, setVer] = useState(false);
   const [acepta, setAcepta] = useState(false);
   const [error, setError] = useState('');
   const [enviando, setEnviando] = useState(false);
 
-  const entrar = async () => {
+  const enviar = async () => {
     setError('');
-    if (!acepta) return setError('Para continuar, acepta la política de privacidad.');
+    if (modo === 'alta') {
+      if (contrasena !== repetir) return setError('Las dos contraseñas no coinciden.');
+      if (!acepta) return setError('Para continuar, acepta la política de privacidad.');
+    }
     setEnviando(true);
     try {
-      onHecho(await registrar(correo));
+      onHecho(await acceder(modo, correo, contrasena));
     } catch (e) {
       setError((e as Error).message);
     } finally {
       setEnviando(false);
     }
+  };
+  const cambiar = (m: 'alta' | 'entrar') => {
+    setModo(m);
+    setError('');
   };
 
   return (
@@ -32,34 +43,53 @@ export default function Registro({ onHecho }: { onHecho: (r: Reg) => void }) {
           <p className="grande">Sigue tus bolsas docentes de Andalucía y las convocatorias de SIPRI.</p>
           <ul className="lista-check">
             <li><Icono nombre="check" tam={20} /> Gratis y sin anuncios.</li>
-            <li><Icono nombre="check" tam={20} /> <span>Solo te pedimos tu <strong>correo</strong>: sin contraseñas.</span></li>
             <li><Icono nombre="check" tam={20} /> <span>Tus números de bolsa se guardan <strong>solo en tu dispositivo</strong>.</span></li>
           </ul>
+
+          <div className="pildoras" role="tablist" aria-label="Acceso">
+            <button role="tab" aria-selected={modo === 'alta'} className={modo === 'alta' ? 'activa' : ''} onClick={() => cambiar('alta')}>Crear cuenta</button>
+            <button role="tab" aria-selected={modo === 'entrar'} className={modo === 'entrar' ? 'activa' : ''} onClick={() => cambiar('entrar')}>Ya tengo cuenta</button>
+          </div>
+
           <label className="campo">
-            Tu correo electrónico
+            Correo electrónico
+            <input type="email" inputMode="email" autoComplete="email" value={correo} onChange={(e) => setCorreo(e.target.value)} placeholder="nombre@correo.com" maxLength={120} />
+          </label>
+          <label className="campo">
+            Contraseña {modo === 'alta' && <span className="opcional">(mínimo 8 caracteres)</span>}
             <input
-              type="email"
-              inputMode="email"
-              autoComplete="email"
-              value={correo}
-              onChange={(e) => setCorreo(e.target.value)}
-              onKeyDown={(e) => e.key === 'Enter' && entrar()}
-              placeholder="nombre@correo.com"
-              maxLength={120}
+              type={ver ? 'text' : 'password'}
+              autoComplete={modo === 'alta' ? 'new-password' : 'current-password'}
+              value={contrasena}
+              onChange={(e) => setContrasena(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && modo === 'entrar' && enviar()}
+              maxLength={200}
             />
           </label>
+          {modo === 'alta' && (
+            <label className="campo">
+              Repite la contraseña
+              <input type={ver ? 'text' : 'password'} autoComplete="new-password" value={repetir} onChange={(e) => setRepetir(e.target.value)} maxLength={200} />
+            </label>
+          )}
           <label className="interruptor">
-            <input type="checkbox" checked={acepta} onChange={(e) => setAcepta(e.target.checked)} />
-            <span>
-              He leído y acepto la{' '}
-              <a className="enlace" href="/privacidad" target="_blank" rel="noopener noreferrer">política de privacidad</a>.
-            </span>
+            <input type="checkbox" checked={ver} onChange={(e) => setVer(e.target.checked)} /> Mostrar contraseña
           </label>
+          {modo === 'alta' && (
+            <label className="interruptor">
+              <input type="checkbox" checked={acepta} onChange={(e) => setAcepta(e.target.checked)} />
+              <span>
+                He leído y acepto la{' '}
+                <a className="enlace" href="/privacidad" target="_blank" rel="noopener noreferrer">política de privacidad</a>.
+              </span>
+            </label>
+          )}
           {error && <p className="error" role="alert">{error}</p>}
-          <button className="boton principal" disabled={enviando || !correo} onClick={entrar}>
-            {enviando ? 'Registrando…' : 'Entrar'}
+          <button className="boton principal" disabled={enviando || !correo || !contrasena} onClick={enviar}>
+            {enviando ? 'Un momento…' : modo === 'alta' ? 'Crear cuenta' : 'Entrar'}
           </button>
-          <p className="nota">Usamos tu correo solo para el registro en Bolsa Sur. No lo compartimos con nadie y puedes borrarlo cuando quieras en «Más».</p>
+          {modo === 'entrar' && <p className="nota">¿Has olvidado tu contraseña? Escríbenos a hola@bolsasur.es desde tu correo y te ayudamos.</p>}
+          <p className="nota">Usamos tu correo solo para tu cuenta de Bolsa Sur. No lo compartimos con nadie y puedes borrar tu cuenta cuando quieras en «Más».</p>
           <p className="nota">Herramienta independiente. No pertenece a la Junta de Andalucía.</p>
         </section>
       </main>

@@ -2,7 +2,8 @@ import { TarjetaAvisos } from '../componentes/TarjetaAvisos';
 import { useRef, useState } from 'react';
 import { borrarTodo, exportarPerfil, importarPerfil } from '../almacen';
 import { borrarAcceso } from '../sipri/automatico';
-import { borrarRegistro, leerRegistro } from '../registro';
+import { borrarCuenta, leerRegistro, salir } from '../registro';
+import { useState as useEstado } from 'react';
 import { URL_SIPRI } from '../datos/catalogo';
 import type { Bolsa, Perfil } from '../datos/tipos';
 
@@ -22,7 +23,7 @@ export default function Mas({ perfil, catalogo, setPerfil, editarPerfil }: Props
     if (!window.confirm('¿Borrar todos tus datos de este dispositivo? No se puede deshacer.')) return;
     borrarTodo();
     borrarAcceso(); // NIF y localizador del llavero, si se guardaron
-    borrarRegistro(); // también el correo del servidor
+    salir(); // cierra la sesión (la cuenta se borra con «Borrar mi cuenta»)
     setPerfil(null);
     window.location.reload();
   };
@@ -41,21 +42,7 @@ export default function Mas({ perfil, catalogo, setPerfil, editarPerfil }: Props
     <>
       <header className="cabecera"><h1>Más</h1></header>
 
-      <section className="tarjeta">
-        <h2>Mi registro</h2>
-        <p>Te registraste con <strong>{leerRegistro()?.correo ?? '—'}</strong>.</p>
-        <p className="nota">Tu correo solo se usa para el registro en Bolsa Sur. Si lo borras, tendrás que volver a registrarte para usar la app.</p>
-        <button
-          className="boton"
-          onClick={async () => {
-            if (!window.confirm('¿Borrar tu registro? Se borrará tu correo de Bolsa Sur y tendrás que registrarte de nuevo para usar la app.')) return;
-            await borrarRegistro();
-            window.location.reload();
-          }}
-        >
-          Borrar mi registro
-        </button>
-      </section>
+      <MiCuenta />
 
       <section className="tarjeta">
         <h2>Mi perfil</h2>
@@ -81,9 +68,9 @@ export default function Mas({ perfil, catalogo, setPerfil, editarPerfil }: Props
       <section className="tarjeta">
         <h2>Privacidad</h2>
         <ul className="lista-check puntos">
-          <li>No hay cuentas ni registro.</li>
+          <li>Tu cuenta solo guarda tu correo y una huella cifrada de tu contraseña (nadie puede leerla).</li>
           <li>Tus datos (especialidades, provincias y números) se guardan <strong>solo en este dispositivo</strong>.</li>
-          <li>Nunca pedimos contraseñas, certificados, DNI ni NIF.</li>
+          <li>Tu NIF y localizador de SIPRI (si activas la actualización automática) se quedan cifrados solo en tu móvil.</li>
           <li>Los listados de SIPRI incluyen nombres: <strong>no los guardamos ni los mostramos</strong>, solo cifras.</li>
           <li>Sin publicidad y sin cookies de seguimiento.</li>
         </ul>
@@ -112,5 +99,42 @@ export default function Mas({ perfil, catalogo, setPerfil, editarPerfil }: Props
         <p className="nota">Versión 0.2</p>
       </section>
     </>
+  );
+}
+
+/** «Mi cuenta»: correo con el que se entró, cerrar sesión y borrar la cuenta (pide la contraseña). */
+function MiCuenta() {
+  const [borrando, setBorrando] = useEstado(false);
+  const [contrasena, setContrasena] = useEstado('');
+  const [error, setError] = useEstado('');
+  const confirmar = async () => {
+    setError('');
+    if (!window.confirm('¿Borrar tu cuenta de Bolsa Sur? Se borrará tu correo y tendrás que crear una cuenta nueva para usar la app.')) return;
+    try {
+      await borrarCuenta(contrasena);
+      window.location.reload();
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  };
+  return (
+    <section className="tarjeta">
+      <h2>Mi cuenta</h2>
+      <p>Has entrado con <strong>{leerRegistro()?.correo ?? '—'}</strong>.</p>
+      <button className="boton" onClick={() => { salir(); window.location.reload(); }}>Cerrar sesión</button>
+      {!borrando ? (
+        <button className="boton" onClick={() => setBorrando(true)}>Borrar mi cuenta</button>
+      ) : (
+        <>
+          <label className="campo">
+            Escribe tu contraseña para borrar la cuenta
+            <input type="password" autoComplete="current-password" value={contrasena} onChange={(e) => setContrasena(e.target.value)} />
+          </label>
+          {error && <p className="error" role="alert">{error}</p>}
+          <button className="boton" disabled={!contrasena} onClick={confirmar}>Borrar mi cuenta definitivamente</button>
+        </>
+      )}
+      <p className="nota">Tu correo solo se usa para tu cuenta de Bolsa Sur. Tus números de bolsa están solo en este dispositivo.</p>
+    </section>
   );
 }
