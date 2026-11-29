@@ -72,6 +72,7 @@ export function ConectarSipri({ perfil, setPerfil }: { perfil: Perfil; setPerfil
   const [loc, setLoc] = useState('');
   const [auto, setAuto] = useState(leerEstadoAuto());
   const [ocupado, setOcupado] = useState(false);
+  const [errorAcceso, setErrorAcceso] = useState('');
   useEffect(() => {
     if (esAppNativa()) leerAcceso().then(setAcceso);
   }, []);
@@ -79,14 +80,27 @@ export function ConectarSipri({ perfil, setPerfil }: { perfil: Perfil; setPerfil
 
   const actualizarAhora = async (a: Acceso) => {
     setOcupado(true);
-    await ejecutarAuto(a, perfil, setPerfil);
+    setErrorAcceso('');
+    try {
+      await ejecutarAuto(a, perfil, setPerfil);
+    } catch (e) {
+      setErrorAcceso(`No se ha podido actualizar: ${(e as Error)?.message ?? e}`);
+    }
     setAuto(leerEstadoAuto());
     setOcupado(false);
   };
   const guardar = async () => {
-    const a = { nif: nif.trim().toUpperCase(), localizador: loc.trim() };
-    if (!/^[0-9XYZ][0-9]{7}[A-Z]$/.test(a.nif) || !a.localizador) return;
-    await guardarAcceso(a);
+    setErrorAcceso('');
+    const a = { nif: nif.replace(/[\s.-]/g, '').toUpperCase(), localizador: loc.trim() };
+    if (!/^[0-9XYZ][0-9]{7}[A-Z]$/.test(a.nif)) return setErrorAcceso('Revisa el NIF/NIE: 8 números y una letra (por ejemplo 12345678A) o X/Y/Z + 7 números + letra.');
+    if (!a.localizador) return setErrorAcceso('Escribe tu localizador de SIPRI.');
+    setOcupado(true);
+    try {
+      await guardarAcceso(a);
+    } catch (e) {
+      setOcupado(false);
+      return setErrorAcceso(`No se ha podido guardar en el llavero del móvil: ${(e as Error)?.message ?? e}. Haz una captura y envíasela al desarrollador.`);
+    }
     setAcceso(a);
     setNif('');
     setLoc('');
@@ -131,7 +145,8 @@ export function ConectarSipri({ perfil, setPerfil }: { perfil: Perfil; setPerfil
       )}
       {automaticoDisponible() && acceso ? (
         <>
-          <button className="boton principal" disabled={ocupado} onClick={() => actualizarAhora(acceso)}>{ocupado ? 'Actualizando…' : 'Actualizar ahora'}</button>
+          {errorAcceso && <p className="error" role="alert">{errorAcceso}</p>}
+          <button className="boton principal" disabled={ocupado} onClick={() => actualizarAhora(acceso)}>{ocupado ? 'Entrando en SIPRI… (hasta 45 s)' : 'Actualizar ahora'}</button>
           <button className="boton" onClick={quitar}>Borrar mis datos de acceso</button>
         </>
       ) : (
@@ -148,7 +163,8 @@ export function ConectarSipri({ perfil, setPerfil }: { perfil: Perfil; setPerfil
           </p>
           <label className="campo">NIF/NIE<input value={nif} onChange={(e) => setNif(e.target.value)} autoComplete="off" autoCapitalize="characters" maxLength={10} placeholder="12345678A" /></label>
           <label className="campo">Localizador<input type="password" value={loc} onChange={(e) => setLoc(e.target.value)} autoComplete="off" maxLength={16} /></label>
-          <button className="boton principal" disabled={ocupado || !nif || !loc} onClick={guardar}>{ocupado ? 'Comprobando…' : 'Guardar y actualizar'}</button>
+          {errorAcceso && <p className="error" role="alert">{errorAcceso}</p>}
+          <button className="boton principal" disabled={ocupado || !nif || !loc} onClick={guardar}>{ocupado ? 'Entrando en SIPRI… (hasta 45 s)' : 'Guardar y actualizar'}</button>
         </details>
       )}
     </section>

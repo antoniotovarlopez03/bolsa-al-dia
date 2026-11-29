@@ -22,14 +22,23 @@ export type ResultadoAuto = BolsaLeida[] | 'trabajando' | 'credenciales' | 'sin-
 export const automaticoDisponible = () => Capacitor.isNativePlatform() && Capacitor.isPluginAvailable('SecureStorage');
 
 export async function guardarAcceso(a: Acceso) {
-  await SecureStorage.setSynchronize(false); // no se copia a iCloud
-  await SecureStorage.set(CLAVE, JSON.stringify(a), false, false, KeychainAccess.whenUnlockedThisDeviceOnly);
+  try {
+    await SecureStorage.setSynchronize(false); // no se copia a iCloud
+  } catch {
+    /* si no se puede cambiar, se guarda igualmente en este dispositivo */
+  }
+  try {
+    await SecureStorage.set(CLAVE, JSON.stringify(a), false, false, KeychainAccess.whenUnlockedThisDeviceOnly);
+  } catch {
+    // Segundo intento con las opciones por defecto del llavero
+    await SecureStorage.setItem(CLAVE, JSON.stringify(a));
+  }
 }
 
 export async function leerAcceso(): Promise<Acceso | null> {
   if (!automaticoDisponible()) return null;
   try {
-    const v = await SecureStorage.get(CLAVE, false, false);
+    const v = (await SecureStorage.get(CLAVE, false, false).catch(() => null)) ?? (await SecureStorage.getItem(CLAVE).catch(() => null));
     return typeof v === 'string' ? (JSON.parse(v) as Acceso) : null;
   } catch {
     return null;
@@ -38,7 +47,7 @@ export async function leerAcceso(): Promise<Acceso | null> {
 
 export async function borrarAcceso() {
   try {
-    await SecureStorage.remove(CLAVE, false);
+    await SecureStorage.remove(CLAVE, false).catch(() => SecureStorage.removeItem(CLAVE));
   } catch {
     /* no había nada */
   }
