@@ -1,10 +1,56 @@
-import { StrictMode } from 'react';
+import { Component, StrictMode, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
-import App from './App';
 import './estilos.css';
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-);
+// Si algo falla al arrancar, se muestra el error en pantalla en lugar de dejarla en blanco
+// (así se puede diagnosticar desde una captura del móvil).
+function mostrarError(texto: string) {
+  const raiz = document.getElementById('root');
+  if (!raiz || raiz.dataset.error) return;
+  raiz.dataset.error = '1';
+  raiz.innerHTML = '';
+  const caja = document.createElement('div');
+  caja.style.cssText = 'padding:24px;font-family:system-ui,sans-serif;color:#1d2a22';
+  caja.innerHTML = '<h2>Bolsa Sur no ha podido arrancar</h2><p>Haz una captura de esta pantalla y envíasela al desarrollador.</p>';
+  const pre = document.createElement('pre');
+  pre.style.cssText = 'white-space:pre-wrap;font-size:12px;background:#f3f3f3;padding:10px;border-radius:8px';
+  pre.textContent = texto.slice(0, 1500);
+  const boton = document.createElement('button');
+  boton.textContent = 'Reintentar';
+  boton.style.cssText = 'margin-top:12px;padding:10px 18px;border-radius:10px;border:0;background:#007a33;color:#fff;font-weight:600';
+  boton.onclick = () => location.reload();
+  caja.append(pre, boton);
+  raiz.append(caja);
+}
+window.addEventListener('error', (e) => mostrarError(`${e.message}\n${e.filename}:${e.lineno}\n${e.error?.stack ?? ''}`));
+window.addEventListener('unhandledrejection', (e) => {
+  const r = e.reason as { message?: string; stack?: string } | undefined;
+  // Solo si la app aún no ha pintado nada (fallos de arranque); después se ignoran.
+  if (!document.getElementById('root')?.children.length) mostrarError(`Promesa: ${r?.message ?? String(e.reason)}\n${r?.stack ?? ''}`);
+});
+
+class Escudo extends Component<{ children: ReactNode }, { error: Error | null }> {
+  state = { error: null as Error | null };
+  static getDerivedStateFromError(error: Error) {
+    return { error };
+  }
+  componentDidCatch(error: Error) {
+    mostrarError(`${error.message}\n${error.stack ?? ''}`);
+  }
+  render() {
+    return this.state.error ? null : this.props.children;
+  }
+}
+
+// La app se carga después de poner los avisos, para que también se vean los fallos al cargarla.
+import('./App')
+  .then(({ default: App }) => {
+    createRoot(document.getElementById('root')!).render(
+      <StrictMode>
+        <Escudo>
+          <App />
+        </Escudo>
+      </StrictMode>,
+    );
+  })
+  .catch((e: Error) => mostrarError(`Carga: ${e.message}\n${e.stack ?? ''}`));
