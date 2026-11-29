@@ -61,3 +61,12 @@ Málaga: -  Sevilla: -`;
   assert.equal(b.situacionTrasAdjudicacion, 37);
   assert.deepEqual(b.porProvincia, { Almería: 6, Granada: 9, Jaén: 8 });
 });
+
+test('SIPRI sin bolsa activa (trabajando)', async () => {
+  const { sinBolsaActiva } = await import('data:text/javascript;base64,' + Buffer.from((await build({
+    logLevel: 'silent', configFile: false,
+    build: { write: false, ssr: 'src/sipri/leer.ts', rollupOptions: { output: { format: 'es' } } },
+  })).output[0].code).toString('base64'));
+  assert.equal(sinBolsaActiva(['Situación tiempo real en bolsa', 'No está activo en ninguna bolsa.', 'Recuerde que, si está actualmente ocupando una plaza…']), true);
+  assert.equal(sinBolsaActiva('Bolsa: 00590018 - ORIENTACIÓN Orden en Bolsa: 603'), false);
+});

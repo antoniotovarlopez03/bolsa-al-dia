@@ -105,3 +105,8 @@ export function tokensDeTexto(texto: string): string[] {
 
 /** Lee el texto pegado. Nada sale del dispositivo. */
 export const leerTextoPegado = (texto: string) => leerConsulta(tokensDeTexto(texto));
+
+/** SIPRI no muestra el número de bolsa a quien está trabajando: «No está activo en ninguna bolsa.
+ *  Recuerde que, si está actualmente ocupando una plaza…». */
+export const sinBolsaActiva = (textos: string[] | string) =>
+  /no est[aá] activo en ninguna bolsa/i.test(Array.isArray(textos) ? textos.join(' ') : textos);

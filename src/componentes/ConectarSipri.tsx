@@ -4,7 +4,7 @@ import { CATALOGO_RESPALDO_NOMBRE } from '../datos/catalogo';
 import { PROVINCIAS_AND, type BolsaSeguida, type Perfil, type Provincia, type RegistroPosicion } from '../datos/tipos';
 import { esAppNativa } from '../nativo';
 import { conectarConSipri } from '../sipri/conectar';
-import { leerTextoPegado, type BolsaLeida } from '../sipri/leer';
+import { leerTextoPegado, sinBolsaActiva, type BolsaLeida } from '../sipri/leer';
 import { hoyISO, num } from '../utilidades';
 import { Icono } from './Iconos';
 
@@ -33,7 +33,7 @@ export function aplicarLectura(perfil: Perfil, leidas: BolsaLeida[]): Perfil {
 }
 
 export function ConectarSipri({ perfil, setPerfil }: { perfil: Perfil; setPerfil: (p: Perfil) => void }) {
-  const [estado, setEstado] = useState<'listo' | 'abierto' | 'hecho' | 'nada'>('listo');
+  const [estado, setEstado] = useState<'listo' | 'abierto' | 'hecho' | 'nada' | 'trabajando'>('listo');
   const [leidas, setLeidas] = useState<BolsaLeida[]>([]);
   if (!esAppNativa()) return <PegarDesdeSipri perfil={perfil} setPerfil={setPerfil} />;
 
@@ -41,6 +41,7 @@ export function ConectarSipri({ perfil, setPerfil }: { perfil: Perfil; setPerfil
     setEstado('abierto');
     const r = await conectarConSipri();
     if (!r) return setEstado('nada');
+    if (r === 'trabajando') return setEstado('trabajando');
     setLeidas(r);
     setPerfil(aplicarLectura(perfil, r));
     setEstado('hecho');
@@ -55,6 +56,7 @@ export function ConectarSipri({ perfil, setPerfil }: { perfil: Perfil; setPerfil
           La app leerá tus números sola. Tu contraseña no sale de tu móvil.
         </p>
       )}
+      {estado === 'trabajando' && <p className="aviso-caja bloque">SIPRI indica <strong>«No está activo en ninguna bolsa»</strong>: es lo que muestra cuando <strong>estás trabajando</strong> (ocupando una plaza). Tu número de bolsa volverá a aparecer cuando termine tu nombramiento.</p>}
       {estado === 'nada' && (
         <p className="aviso-caja bloque">
           No se han leído números. Si abriste tu consulta y no aparece tu número de bolsa, lo más probable es que <strong>estés trabajando ahora</strong>: SIPRI no muestra el número de bolsa mientras ocupas un puesto por alguna bolsa, y volverá a aparecer al terminar el nombramiento. Si no es tu caso, abre <strong>Consultas → Situación provisional en bolsa</strong> antes de cerrar.
@@ -89,13 +91,13 @@ function ListaLeidas({ leidas }: { leidas: BolsaLeida[] }) {
  *  no se guarda ni se envía (trae su nombre y DNI). */
 function PegarDesdeSipri({ perfil, setPerfil }: { perfil: Perfil; setPerfil: (p: Perfil) => void }) {
   const [abierto, setAbierto] = useState(false);
-  const [estado, setEstado] = useState<'listo' | 'hecho' | 'nada' | 'sinNumeros'>('listo');
+  const [estado, setEstado] = useState<'listo' | 'hecho' | 'nada' | 'sinNumeros' | 'trabajando'>('listo');
   const [leidas, setLeidas] = useState<BolsaLeida[]>([]);
 
   const leer = (texto: string) => {
     if (!texto.trim()) return;
     const r = leerTextoPegado(texto);
-    if (!r.length) return setEstado(/bolsa:/i.test(texto) ? 'sinNumeros' : 'nada');
+    if (!r.length) return setEstado(sinBolsaActiva(texto) ? 'trabajando' : /bolsa:/i.test(texto) ? 'sinNumeros' : 'nada');
     setLeidas(r);
     setPerfil(aplicarLectura(perfil, r));
     setEstado('hecho');
@@ -141,6 +143,7 @@ function PegarDesdeSipri({ perfil, setPerfil }: { perfil: Perfil; setPerfil: (p:
           {estado === 'sinNumeros' && (
             <p className="nota">Se ve tu bolsa, pero no tus números (algunos navegadores no copian las casillas). Apúntalos a mano en «Mis bolsas».</p>
           )}
+          {estado === 'trabajando' && <p className="aviso-caja bloque">SIPRI indica <strong>«No está activo en ninguna bolsa»</strong>: es lo que muestra cuando <strong>estás trabajando</strong> (ocupando una plaza). Tu número de bolsa volverá a aparecer cuando termine tu nombramiento.</p>}
           {estado === 'nada' && <p className="nota">No encuentro tu número de bolsa en lo pegado. Comprueba que copias la página «Situación provisional en bolsa». Si la copiaste y no sale tu número, lo más probable es que estés trabajando ahora: SIPRI no lo muestra mientras ocupas un puesto.</p>}
         </>
       )}
