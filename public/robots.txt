@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /datos/
+
+Sitemap: https://www.bolsasur.es/sitemap.xml
