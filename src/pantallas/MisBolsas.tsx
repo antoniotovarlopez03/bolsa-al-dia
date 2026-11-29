@@ -4,12 +4,12 @@ import { useState } from 'react';
 import { URL_SIPRI } from '../datos/catalogo';
 import { PROVINCIAS_AND, type BolsaSeguida, type Disponibilidad, type Perfil, type RegistroPosicion } from '../datos/tipos';
 import {
-  Ayuda, Cambio, Fuente, TEXTO_CONVOCADO, TEXTO_ORDEN, TEXTO_PROVINCIAS, TEXTO_RANGO, TEXTO_TIEMPO_REAL, TEXTO_TRAS_ADJ,
+  Ayuda, Cambio, Fuente, TEXTO_CONVOCADO, TEXTO_ORDEN, TEXTO_PROVINCIAS, TEXTO_TIEMPO_REAL, TEXTO_TRAS_ADJ,
 } from '../componentes/Comunes';
 import { GraficaLinea } from '../componentes/Graficas';
 import { ResumenConvocados } from '../componentes/ResumenBolsa';
 import { Icono } from '../componentes/Iconos';
-import { HistoricoBolsa } from '../componentes/HistoricoBolsa';
+import { EvolucionAdjudicados, HistoricoBolsa } from '../componentes/HistoricoBolsa';
 import { ListaPlazas } from '../componentes/ListaPlazas';
 import { esNueva } from '../vistos';
 import { useDetalle } from '../datos/cargar';
@@ -107,7 +107,6 @@ function DetalleBolsa({ s, datos, actualizar }: { s: BolsaSeguida; datos: Datos;
 
   const puesto = puestoDe(s.bolsaId);
   const ultimas = datos.convocatorias.slice().reverse();
-  const conConvocados = datos.convocatorias.filter((c) => c.secciones.convocados?.porPuesto[puesto]?.ordenMax != null);
   const miOrden = ultimosDos(s.registros, valorOrden).actual;
 
   return (
@@ -266,17 +265,7 @@ function DetalleBolsa({ s, datos, actualizar }: { s: BolsaSeguida; datos: Datos;
         <p className="nota">Solo para tu referencia. Los cambios oficiales se solicitan en SIPRI.</p>
       </section>
 
-      <section className="tarjeta">
-        <h2>Evolución de la bolsa</h2>
-        <p className="nota">Mayor número de orden convocado en cada convocatoria (dato público).</p>
-        <GraficaLinea
-          titulo="Mayor número de orden convocado"
-          invertida={false}
-          puntos={conConvocados.map((c) => ({ etiqueta: fechaCorta(c.fecha), valor: c.secciones.convocados!.porPuesto[puesto].ordenMax! }))}
-          textoVacio="Hacen falta al menos dos convocatorias leídas. El histórico crece cada martes y jueves."
-        />
-        <Ayuda titulo="¿Cómo interpretar esta gráfica?">{TEXTO_RANGO}</Ayuda>
-      </section>
+      <EvolucionAdjudicados puesto={puesto} provincias={s.provincias} ordenPropio={[...s.registros].reverse().find((r) => r.ordenEnBolsa)?.ordenEnBolsa} />
 
       <section className="tarjeta">
         <h2>Historial de convocatorias</h2>

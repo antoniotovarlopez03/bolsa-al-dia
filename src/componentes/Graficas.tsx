@@ -3,12 +3,17 @@ import { fechaCorta } from '../utilidades';
 
 interface Punto { etiqueta: string; valor: number }
 
-export function GraficaLinea({ puntos, titulo, invertida = true, textoVacio }: { puntos: Punto[]; titulo: string; invertida?: boolean; textoVacio?: string }) {
+export function GraficaLinea({ puntos, titulo, invertida = true, textoVacio, referencia }: {
+  puntos: Punto[]; titulo: string; invertida?: boolean; textoVacio?: string;
+  /** Línea horizontal discontinua (p. ej. «Tu nº»). */
+  referencia?: { valor: number; etiqueta: string };
+}) {
   if (puntos.length < 2)
     return <p className="vacio">{textoVacio ?? 'Apunta tu número al menos dos días distintos para ver la gráfica.'}</p>;
   const W = 320, H = 160, M = { i: 44, d: 12, a: 12, b: 28 };
   const vals = puntos.map((p) => p.valor);
-  const min = Math.min(...vals), max = Math.max(...vals);
+  const todos = referencia ? [...vals, referencia.valor] : vals;
+  const min = Math.min(...todos), max = Math.max(...todos);
   const rango = max - min || 1;
   const x = (i: number) => M.i + (i * (W - M.i - M.d)) / (puntos.length - 1);
   // Invertida: los números más bajos (mejor posición) aparecen más arriba.
@@ -21,6 +26,12 @@ export function GraficaLinea({ puntos, titulo, invertida = true, textoVacio }: {
         <line x1={M.i} x2={W - M.d} y1={y(max)} y2={y(max)} className="eje" />
         <text x={M.i - 6} y={y(min) + 4} textAnchor="end" className="txt">{min.toLocaleString('es-ES')}</text>
         <text x={M.i - 6} y={y(max) + 4} textAnchor="end" className="txt">{max.toLocaleString('es-ES')}</text>
+        {referencia && (
+          <>
+            <line x1={M.i} x2={W - M.d} y1={y(referencia.valor)} y2={y(referencia.valor)} className="referencia" />
+            <text x={W - M.d} y={y(referencia.valor) - 4} textAnchor="end" className="txt referencia-txt">{referencia.etiqueta}</text>
+          </>
+        )}
         <path d={d} className="linea" />
         {puntos.map((p, i) => <circle key={i} cx={x(i)} cy={y(p.valor)} r={4} className="punto" />)}
         <text x={x(0)} y={H - 8} textAnchor="start" className="txt">{puntos[0].etiqueta}</text>

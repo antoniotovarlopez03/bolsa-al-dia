@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { BASE_DATOS } from '../nativo';
 import { fechaCorta, num } from '../utilidades';
+import { GraficaLinea } from './Graficas';
 
 const PROVINCIAS = ['Almería', 'Cádiz', 'Córdoba', 'Granada', 'Huelva', 'Jaén', 'Málaga', 'Sevilla'];
 
@@ -18,22 +19,94 @@ const cursoDe = (iso: string) => {
   return `${ini}/${String((ini + 1) % 100).padStart(2, '0')}`;
 };
 
-export function HistoricoBolsa({ puesto, provincias, ordenPropio }: { puesto: string; provincias: string[]; ordenPropio?: number }) {
-  const [datos, setDatos] = useState<Historico | null | undefined>(undefined);
-  const [soloMias, setSoloMias] = useState(true);
-  const [orden, setOrden] = useState(ordenPropio ? String(ordenPropio) : '');
+// Se descarga una vez por especialidad y se comparte entre la gráfica y la tabla.
+const cache = new Map<string, Promise<Historico | null>>();
+function cargarHistorico(puesto: string) {
+  if (!cache.has(puesto))
+    cache.set(
+      puesto,
+      fetch(`${BASE_DATOS()}/datos/and/historico/puestos/${puesto}.json`, { cache: 'no-cache' })
+        .then((r) => (r.ok ? r.json() : null))
+        .catch(() => null),
+    );
+  return cache.get(puesto)!;
+}
 
+/** undefined = cargando · null = sin histórico todavía. */
+export function useHistorico(puesto: string) {
+  const [datos, setDatos] = useState<Historico | null | undefined>(undefined);
   useEffect(() => {
     let vivo = true;
     setDatos(undefined);
-    fetch(`${BASE_DATOS()}/datos/and/historico/puestos/${puesto}.json`, { cache: 'no-cache' })
-      .then((r) => (r.ok ? r.json() : null))
-      .catch(() => null)
-      .then((d) => vivo && setDatos(d));
+    cargarHistorico(puesto).then((d) => vivo && setDatos(d));
     return () => {
       vivo = false;
     };
   }, [puesto]);
+  return datos;
+}
+
+const MAX_PUNTOS = 20;
+
+/** «Evolución de la bolsa»: número de orden más alto ADJUDICADO en cada convocatoria (lo que de verdad
+ *  dice por dónde va la bolsa; los convocados van muy por delante porque se convoca a varias personas por plaza). */
+export function EvolucionAdjudicados({ puesto, provincias, ordenPropio }: { puesto: string; provincias: string[]; ordenPropio?: number }) {
+  const datos = useHistorico(puesto);
+  const [soloMias, setSoloMias] = useState(true);
+  const puntos = useMemo(() => {
+    if (!datos) return [];
+    const idxProv = new Set(provincias.map((p) => PROVINCIAS.indexOf(p)));
+    const max = new Map<number, number>();
+    for (const [fi, o, pi] of datos.filas) {
+      if (soloMias && provincias.length && !idxProv.has(pi)) continue;
+      max.set(fi, Math.max(max.get(fi) ?? 0, o));
+    }
+    // Solo el curso actual (el de la última convocatoria): al empezar curso la bolsa se reordena.
+    const curso = datos.fechas.length ? cursoDe(datos.fechas.at(-1)!) : '';
+    return [...max.entries()]
+      .filter(([fi]) => cursoDe(datos.fechas[fi]) === curso)
+      .sort((a, b) => a[0] - b[0])
+      .slice(-MAX_PUNTOS)
+      .map(([fi, v]) => ({ etiqueta: fechaCorta(datos.fechas[fi]), valor: v }));
+  }, [datos, soloMias, provincias]);
+  const curso = datos?.fechas.length ? cursoDe(datos.fechas.at(-1)!) : '';
+  const ultimo = puntos.at(-1);
+
+  return (
+    <section className="tarjeta">
+      <h2>Evolución de la bolsa</h2>
+      <p className="nota">Número de orden más alto <strong>adjudicado</strong> en cada convocatoria{curso ? ` del curso ${curso}` : ''}{soloMias && provincias.length ? ', en tus provincias' : ''}. Es lo que indica por dónde va la bolsa. Los cursos anteriores, en «Histórico desde 2018».</p>
+      {provincias.length > 0 && (
+        <label className="interruptor">
+          <input type="checkbox" checked={soloMias} onChange={(e) => setSoloMias(e.target.checked)} /> Solo mis provincias
+        </label>
+      )}
+      {datos === undefined ? (
+        <p className="nota">Cargando…</p>
+      ) : (
+        <GraficaLinea
+          titulo="Nº de orden más alto adjudicado"
+          invertida={false}
+          puntos={puntos}
+          referencia={ordenPropio ? { valor: ordenPropio, etiqueta: `Tu nº ${num(ordenPropio)}` } : undefined}
+          textoVacio="Todavía no hay adjudicaciones suficientes de esta especialidad. El histórico se completa estos días."
+        />
+      )}
+      {ultimo && ordenPropio ? (
+        <p className="nota">
+          Última adjudicación: hasta el nº <strong>{num(ultimo.valor)}</strong> ({ultimo.etiqueta}).{' '}
+          {ultimo.valor >= ordenPropio ? 'Ya se ha llegado a tu número.' : `Faltan ${num(ordenPropio - ultimo.valor)} puestos hasta tu número.`}
+        </p>
+      ) : null}
+      <p className="nota">Orientativo: entre medias hay personas trabajando, no disponibles o inactivas. Fuente: PDF oficiales de SIPRI, sin nombres.</p>
+    </section>
+  );
+}
+
+export function HistoricoBolsa({ puesto, provincias, ordenPropio }: { puesto: string; provincias: string[]; ordenPropio?: number }) {
+  const datos = useHistorico(puesto);
+  const [soloMias, setSoloMias] = useState(true);
+  const [orden, setOrden] = useState(ordenPropio ? String(ordenPropio) : '');
 
   const miOrden = Number(orden) || 0;
   const cursos = useMemo(() => {
