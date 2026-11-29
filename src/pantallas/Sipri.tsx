@@ -9,7 +9,7 @@ import { useDetalle } from '../datos/cargar';
 import { GraficaBarras } from '../componentes/Graficas';
 import { HistoricoBolsa } from '../componentes/HistoricoBolsa';
 import {
-  type Datos, type EventoCalendario, baseDeZTS, descargarICS, enPausaNavidad, esZTS, fechaLarga, hoyISO, isoLocal, num, puestoDe, puestosDeBolsa, sumarPlazas,
+  type Datos, baseDeZTS, esZTS, fechaLarga, num, puestoDe, puestosDeBolsa, sumarPlazas,
 } from '../utilidades';
 
 interface Props {
@@ -45,12 +45,7 @@ export default function Sipri({ perfil, datos, seccion, setSeccion }: Props) {
           <button key={id} role="tab" aria-selected={seccion === id} className={seccion === id ? 'activa' : ''} onClick={() => setSeccion(id)}>{t}</button>
         ))}
       </div>
-      {seccion === 'convocatorias' && (
-        <>
-          <Convocatorias perfil={perfil} datos={datos} modo="convocatorias" />
-          <Calendario datos={datos} />
-        </>
-      )}
+      {seccion === 'convocatorias' && <Convocatorias perfil={perfil} datos={datos} modo="convocatorias" />}
       {seccion === 'adjudicaciones' && <Convocatorias perfil={perfil} datos={datos} modo="adjudicaciones" />}
       {seccion === 'historico' && <Historicos perfil={perfil} datos={datos} />}
       {seccion === 'estadisticas' && <Estadisticas perfil={perfil} datos={datos} />}
@@ -82,8 +77,8 @@ function Historicos({ perfil, datos }: { perfil: Perfil; datos: Datos }) {
 
 function Convocatorias({ perfil, datos, modo }: { perfil: Perfil; datos: Datos; modo: 'convocatorias' | 'adjudicaciones' }) {
   const [soloMias, setSoloMias] = useState(true);
-  const listados: Listado[] = modo === 'convocatorias' ? ['plazas'] : ['adjudicados', 'noCubiertas'];
-  const lista = datos.convocatorias.slice().reverse().filter((c) => modo === 'convocatorias' || c.secciones.adjudicados || c.secciones.noCubiertas);
+  const listados: Listado[] = modo === 'convocatorias' ? ['plazas'] : ['adjudicados'];
+  const lista = datos.convocatorias.slice().reverse().filter((c) => modo === 'convocatorias' || c.secciones.adjudicados);
   const [abierta, setAbierta] = useState<string | null>(lista[0]?.id ?? null);
   // Incluye las variantes Z.T.S. de cada especialidad (misma bolsa)
   const puestos = soloMias ? perfil.bolsas.flatMap((b) => puestosDeBolsa(baseDeZTS(puestoDe(b.bolsaId)))) : undefined;
@@ -232,54 +227,3 @@ function Estadisticas({ perfil, datos }: { perfil: Perfil; datos: Datos }) {
   );
 }
 
-function Calendario({ datos }: { datos: Datos }) {
-  const hoy = hoyISO();
-  // Próximos martes y jueves: patrón habitual que indica SIPRI en sus preguntas frecuentes (no son fechas oficiales).
-  const proximos: EventoCalendario[] = [];
-  const d = new Date();
-  let hayPausa = false;
-  for (let k = 0; k < 28 && proximos.length < 6; k++) {
-    const iso = isoLocal(d);
-    if (enPausaNavidad(iso)) hayPausa = true;
-    else if ((d.getDay() === 2 || d.getDay() === 4) && iso >= hoy && !datos.indice.convocatorias.some((c) => c.fecha === iso))
-      proximos.push({ fecha: iso, titulo: 'Convocatoria SIPRI habitual (martes/jueves)', tipo: 'habitual' });
-    d.setDate(d.getDate() + 1);
-  }
-  const pasadas = [...datos.indice.convocatorias].reverse();
-
-  return (
-    <>
-      <section className="tarjeta">
-        <h2>Próximas fechas habituales</h2>
-        <ul className="eventos">
-          {proximos.map((e) => (
-            <li key={e.fecha}>
-              <span className="punto-icono"><Icono nombre="calendario" tam={18} /></span>
-              <span><strong>{fechaLarga(e.fecha)}</strong><br />{e.titulo}</span>
-            </li>
-          ))}
-        </ul>
-        {hayPausa && <p className="aviso-caja">Pausa de Navidad: SIPRI no suele convocar desde el 4 de diciembre hasta enero.</p>}
-        <p className="nota">SIPRI suele convocar los martes y los jueves. Con puentes y festivos las fechas cambian. No son fechas oficiales: confirma siempre en SIPRI.</p>
-        <button className="boton" onClick={() => descargarICS(proximos)}><Icono nombre="descargar" tam={20} /> Añadir a mi calendario</button>
-      </section>
-      <section className="tarjeta">
-        <h2>Convocatorias publicadas</h2>
-        <ul className="eventos">
-          {pasadas.map((c) => (
-            <li key={c.id}>
-              <span className="punto-icono"><Icono nombre={c.totales.adjudicados !== null ? 'adjudicacion' : 'convocatoria'} tam={18} /></span>
-              <span>
-                <strong>{fechaLarga(c.fecha)}</strong>
-                <br />
-                {c.totales.adjudicados !== null ? 'Convocatoria con adjudicación publicada' : 'Convocatoria (adjudicación pendiente)'}
-              </span>
-            </li>
-          ))}
-        </ul>
-        <p className="nota">Las fechas de incorporación aparecerán cuando el robot pueda leerlas de forma fiable.</p>
-        <Fuente />
-      </section>
-    </>
-  );
-}
