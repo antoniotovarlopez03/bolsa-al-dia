@@ -1,5 +1,5 @@
 import { ConectarSipri } from '../componentes/ConectarSipri';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { URL_SIPRI } from '../datos/catalogo';
 import { PROVINCIAS_AND, type BolsaSeguida, type Disponibilidad, type Perfil, type RegistroPosicion } from '../datos/tipos';
 import {
@@ -34,6 +34,17 @@ export default function MisBolsas({ perfil, datos, setPerfil }: Props) {
   const actualizar = (id: string, cambio: (s: BolsaSeguida) => BolsaSeguida) =>
     setPerfil({ ...perfil, bolsas: perfil.bolsas.map((s) => (s.bolsaId === id ? cambio(s) : s)) });
 
+  // Pestañas para elegir bolsa (se repiten dentro de cada tarjeta para cambiar sin subir).
+  const selector =
+    perfil.bolsas.length > 1 ? (
+      <div className="pildoras envolver" role="tablist" aria-label="Elegir bolsa">
+        {perfil.bolsas.map((s) => (
+          <button key={s.bolsaId} role="tab" aria-selected={abierta === s.bolsaId} className={abierta === s.bolsaId ? 'activa' : ''} onClick={() => setAbierta(s.bolsaId)}>
+            {datos.bolsa(s.bolsaId)?.nombre ?? s.bolsaId}
+          </button>
+        ))}
+      </div>
+    ) : null;
   return (
     <>
       <header className="cabecera">
@@ -71,22 +82,18 @@ export default function MisBolsas({ perfil, datos, setPerfil }: Props) {
         {perfil.bolsas.every((s) => !s.registros.length) && <p className="nota">Aún no tienes tus números: usa el botón de arriba.</p>}
       </section>
 
-      <div className="pildoras" role="tablist">
-        {perfil.bolsas.map((s) => (
-          <button key={s.bolsaId} role="tab" aria-selected={abierta === s.bolsaId} className={abierta === s.bolsaId ? 'activa' : ''} onClick={() => setAbierta(s.bolsaId)}>
-            {datos.bolsa(s.bolsaId)?.nombre ?? s.bolsaId}
-          </button>
-        ))}
-      </div>
+      {perfil.bolsas.length > 1 && <h2 className="titulo-seccion">Elige la bolsa que quieres ver</h2>}
+      {selector}
 
       {perfil.bolsas.filter((s) => s.bolsaId === abierta).map((s) => (
-        <DetalleBolsa key={s.bolsaId} s={s} datos={datos} actualizar={(c) => actualizar(s.bolsaId, c)} />
+        <DetalleBolsa key={s.bolsaId} s={s} datos={datos} actualizar={(c) => actualizar(s.bolsaId, c)} selector={selector} />
       ))}
     </>
   );
 }
 
-function DetalleBolsa({ s, datos, actualizar }: { s: BolsaSeguida; datos: Datos; actualizar: (c: (s: BolsaSeguida) => BolsaSeguida) => void }) {
+function DetalleBolsa({ s, datos, actualizar, selector }: { s: BolsaSeguida; datos: Datos; actualizar: (c: (s: BolsaSeguida) => BolsaSeguida) => void; selector?: ReactNode }) {
+  const nombreBolsa = datos.bolsa(s.bolsaId)?.nombre ?? s.bolsaId;
   const [orden, setOrden] = useState('');
   const [trasAdj, setTrasAdj] = useState('');
   const [real, setReal] = useState('');
@@ -139,6 +146,8 @@ function DetalleBolsa({ s, datos, actualizar }: { s: BolsaSeguida; datos: Datos;
 
       <section className="tarjeta">
         <h2>Evolución de mi situación</h2>
+        <p className="bolsa-vista">{nombreBolsa}</p>
+        {selector}
         {provConDatos.length > 0 && (
           <div className="pildoras pequenas" role="tablist" aria-label="Elegir qué situación ver">
             {['general', ...provConDatos].map((p) => (
@@ -228,10 +237,12 @@ function DetalleBolsa({ s, datos, actualizar }: { s: BolsaSeguida; datos: Datos;
         <p className="nota">Solo para tu referencia. Los cambios oficiales se solicitan en SIPRI.</p>
       </section>
 
-      <EvolucionAdjudicados puesto={puesto} provincias={s.provincias} ordenPropio={[...s.registros].reverse().find((r) => r.ordenEnBolsa)?.ordenEnBolsa} />
+      <EvolucionAdjudicados nombre={nombreBolsa} selector={selector} puesto={puesto} provincias={s.provincias} ordenPropio={[...s.registros].reverse().find((r) => r.ordenEnBolsa)?.ordenEnBolsa} />
 
       <details className="tarjeta plegable-tarjeta">
-        <summary>Prefiero escribir mis números a mano</summary>
+        <summary>Prefiero escribir mis números a mano — {nombreBolsa}</summary>
+        {selector && <p className="nota">Para escribir los de otra bolsa, elígela aquí:</p>}
+        {selector}
         <p className="nota">
           Míralos en <a href={URL_SIPRI} target="_blank" rel="noopener noreferrer">SIPRI</a> → acceso con tu usuario → consulta de bolsas y escríbelos aquí. Bolsa Sur nunca conoce tu usuario ni tu contraseña.
         </p>

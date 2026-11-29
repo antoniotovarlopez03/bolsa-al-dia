@@ -1,6 +1,6 @@
 // Histórico de adjudicaciones de una bolsa (desde 2018, PDF oficiales de SIPRI): por curso, hasta qué
 // número de orden se adjudicó y cuándo se llegó al número del docente. Solo cifras, sin nombres.
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { BASE_DATOS } from '../nativo';
 import { fechaCorta, num } from '../utilidades';
 import { GraficaLinea } from './Graficas';
@@ -79,7 +79,7 @@ function useProgreso() {
 
 /** «Evolución de la bolsa»: número de orden más alto ADJUDICADO en cada convocatoria (lo que de verdad
  *  dice por dónde va la bolsa; los convocados van muy por delante porque se convoca a varias personas por plaza). */
-export function EvolucionAdjudicados({ puesto, provincias, ordenPropio }: { puesto: string; provincias: string[]; ordenPropio?: number }) {
+export function EvolucionAdjudicados({ puesto, provincias, ordenPropio, nombre, selector }: { puesto: string; provincias: string[]; ordenPropio?: number; nombre?: string; selector?: ReactNode }) {
   const datos = useHistorico(puesto);
   const [soloMias, setSoloMias] = useState(true);
   const puntos = useMemo(() => {
@@ -104,6 +104,8 @@ export function EvolucionAdjudicados({ puesto, provincias, ordenPropio }: { pues
   return (
     <section className="tarjeta">
       <h2>Evolución de mis bolsas</h2>
+      {nombre && <p className="bolsa-vista">{nombre}</p>}
+      {selector}
       <p className="nota">Número de orden más alto <strong>adjudicado</strong> en cada convocatoria{curso ? ` del curso ${curso}` : ''}{soloMias && provincias.length ? ', en tus provincias' : ''}. Es lo que indica por dónde va la bolsa. Los cursos anteriores, en «Seguimiento → Histórico».</p>
       {provincias.length > 0 && provincias.length < PROVINCIAS.length && (
         <label className="interruptor">
