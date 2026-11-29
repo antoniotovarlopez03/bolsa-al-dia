@@ -73,11 +73,12 @@ const BUSCAR_ENLACE = (patron: string) => `(function(){
   return a ? a.href : '';
 })()`;
 
-/** Entra en SIPRI en segundo plano con el localizador guardado y lee los números. */
+/** Entra en SIPRI con el localizador guardado y lee los números. Se ve el navegador (con «Cerrar»):
+ *  oculto (hidden=yes) bloqueaba la pantalla del iPhone. */
 export function actualizarAutomatico(acceso: Acceso): Promise<ResultadoAuto> {
   return new Promise((resolver) => {
     const c = (window as unknown as { cordova?: { InAppBrowser?: { open: (u: string, t: string, o: string) => Navegador } } }).cordova;
-    const nav = c?.InAppBrowser?.open(URL_LOCALIZADOR, '_blank', 'hidden=yes,location=no');
+    const nav = c?.InAppBrowser?.open(URL_LOCALIZADOR, '_blank', 'location=no,toolbar=yes,toolbarposition=top,closebuttoncaption=Cerrar,toolbarcolor=#007a33,closebuttoncolor=#ffffff');
     if (!nav) return resolver('sin-respuesta');
 
     let fase: 'login' | 'enviado' | 'provisional' | 'real' = 'login';

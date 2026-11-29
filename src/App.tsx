@@ -29,6 +29,8 @@ const PESTANAS: Array<{ id: Pestana; texto: string; icono: NombreIcono }> = [
   { id: 'mas', texto: 'Más', icono: 'mas' },
 ];
 
+const AUTO_AL_ABRIR = false as boolean;
+
 export default function App() {
   const [perfil, setPerfilEstado] = useState<Perfil | null>(() => cargarPerfil());
   const [registro, setRegistro] = useState(() => leerRegistro());
@@ -73,7 +75,8 @@ export default function App() {
   const perfilRef = useRef(perfil);
   perfilRef.current = perfil;
   useEffect(() => {
-    if (!automaticoDisponible()) return;
+    // DESACTIVADO (29-11): en el iPhone, el navegador oculto de SIPRI al abrir la app bloqueaba la pantalla.
+    if (AUTO_AL_ABRIR === false || !automaticoDisponible()) return;
     const CLAVE = 'bolsa-al-dia:auto-ultima';
     let enMarcha = false;
     const intentar = async () => {
