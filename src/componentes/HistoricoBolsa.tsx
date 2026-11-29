@@ -104,10 +104,10 @@ export function EvolucionAdjudicados({ puesto, provincias, ordenPropio }: { pues
   return (
     <section className="tarjeta">
       <h2>Evolución de mis bolsas</h2>
-      <p className="nota">Número de orden más alto <strong>adjudicado</strong> en cada convocatoria{curso ? ` del curso ${curso}` : ''}{soloMias && provincias.length ? ', en tus provincias' : ''}. Es lo que indica por dónde va la bolsa. Los cursos anteriores, en «Convocatorias → Histórico».</p>
-      {provincias.length > 0 && (
+      <p className="nota">Número de orden más alto <strong>adjudicado</strong> en cada convocatoria{curso ? ` del curso ${curso}` : ''}{soloMias && provincias.length ? ', en tus provincias' : ''}. Es lo que indica por dónde va la bolsa. Los cursos anteriores, en «Seguimiento → Histórico».</p>
+      {provincias.length > 0 && provincias.length < PROVINCIAS.length && (
         <label className="interruptor">
-          <input type="checkbox" checked={soloMias} onChange={(e) => setSoloMias(e.target.checked)} /> Solo mis provincias
+          <input type="checkbox" checked={soloMias} onChange={(e) => setSoloMias(e.target.checked)} /> Solo mis provincias ({provincias.join(', ')})
         </label>
       )}
       {datos === undefined ? (
@@ -177,9 +177,9 @@ export function HistoricoBolsa({ puesto, provincias, ordenPropio }: { puesto: st
             Tu número de orden
             <input type="number" inputMode="numeric" min={1} value={orden} onChange={(e) => setOrden(e.target.value)} placeholder="Por ejemplo, 603" />
           </label>
-          {provincias.length > 0 && (
+          {provincias.length > 0 && provincias.length < PROVINCIAS.length && (
             <label className="interruptor">
-              <input type="checkbox" checked={soloMias} onChange={(e) => setSoloMias(e.target.checked)} /> Solo mis provincias
+              <input type="checkbox" checked={soloMias} onChange={(e) => setSoloMias(e.target.checked)} /> Solo mis provincias ({provincias.join(', ')})
             </label>
           )}
           {cursos.length ? (
