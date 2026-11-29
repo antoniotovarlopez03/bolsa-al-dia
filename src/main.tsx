@@ -29,22 +29,6 @@ window.addEventListener('unhandledrejection', (e) => {
   if (!document.getElementById('root')?.children.length) mostrarError(`Promesa: ${r?.message ?? String(e.reason)}\n${r?.stack ?? ''}`);
 });
 
-// En la app de iPhone/Android, Capacitor manda TODAS las peticiones por el sistema nativo (CapacitorHttp).
-// Las de nuestra propia web (datos, /api) van mejor por el navegador normal: respetan el límite de tiempo
-// y no se quedan colgadas. Las de otros sitios siguen por el sistema nativo (sin problemas de CORS).
-{
-  const w = window as unknown as { CapacitorWebFetch?: typeof fetch };
-  const fetchWeb = w.CapacitorWebFetch;
-  if (fetchWeb) {
-    const fetchNativo = window.fetch.bind(window);
-    window.fetch = (entrada: RequestInfo | URL, opciones?: RequestInit) => {
-      const url = typeof entrada === 'string' ? entrada : entrada instanceof URL ? entrada.href : entrada.url;
-      const mismaWeb = new URL(url, location.href).origin === location.origin;
-      return mismaWeb ? fetchWeb(entrada, opciones) : fetchNativo(entrada, opciones);
-    };
-  }
-}
-
 class Escudo extends Component<{ children: ReactNode }, { error: Error | null }> {
   state = { error: null as Error | null };
   static getDerivedStateFromError(error: Error) {
@@ -72,9 +56,6 @@ function recargarPorVersion(): boolean {
   location.reload();
   return true;
 }
-window.addEventListener('vite:preloadError', (e) => {
-  if (recargarPorVersion()) e.preventDefault();
-});
 
 // La app se carga después de poner los avisos, para que también se vean los fallos al cargarla.
 import('./App')
