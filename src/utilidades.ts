@@ -76,11 +76,13 @@ export function ultimaCon(convs: Convocatoria[], seccion: keyof Convocatoria['se
 }
 
 export const puestoDe = (bolsaId: string) => bolsaId.replace(/^AND-/, '');
-/** Z.T.S. (zonas de transformación social): ZT590018 no tiene bolsa propia, usa la de 00590018. */
-export const esZTS = (puesto: string) => /^ZT/.test(puesto);
-export const baseDeZTS = (puesto: string) => (esZTS(puesto) ? '00' + puesto.slice(2) : puesto);
-/** Puestos que se cubren con la bolsa de una especialidad (ella misma y su variante Z.T.S.). */
-export const puestosDeBolsa = (puesto: string) => (puesto.startsWith('00') ? [puesto, 'ZT' + puesto.slice(2)] : [puesto]);
+/** Variantes SIN bolsa propia (Z.T.S., salud mental, ed. inclusiva, acompañamiento, PROA, apoyo, FP dual…):
+ *  se cubren con la bolsa de su especialidad (ZT590018 → 00590018). Solo las bilingües (10…, 11…, 12…, 13…, 15…)
+ *  tienen bolsa propia. Información de la clienta (docente interina). */
+export const esVariante = (puesto: string) => /^[0-9A-Z]{2}59/.test(puesto) && !puesto.startsWith('00') && !/^1\d/.test(puesto);
+export const baseDe = (puesto: string) => (esVariante(puesto) ? '00' + puesto.slice(2) : puesto);
+/** Puestos que se cubren con la bolsa de una especialidad: ella misma y sus variantes conocidas. */
+export const puestosDeBolsa = (base: string, codigos: string[] = []) => [base, ...codigos.filter((c) => c !== base && baseDe(c) === base)];
 
 export interface EventoCalendario {
   fecha: string;

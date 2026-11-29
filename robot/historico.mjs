@@ -70,7 +70,8 @@ async function convocatoriasDelCurso(curso) {
 }
 
 /** Puestos Z.T.S. (ZT590018…) no tienen bolsa propia: se cubren con la bolsa de la especialidad (00590018…). */
-const baseDeZTS = (p) => (p.startsWith('ZT') ? '00' + p.slice(2) : null);
+// Variantes sin bolsa propia (todo lo que no es 00… ni bilingüe 1x…): se suman a su especialidad.
+const baseDeZTS = (p) => (/^[0-9A-Z]{2}59/.test(p) && !p.startsWith('00') && !/^1\d/.test(p) ? '00' + p.slice(2) : null);
 
 /** Reescribe los ficheros por especialidad { puesto, fechas: [...], filas: [[iFecha, orden, iProv], …] }.
  *  El de cada especialidad incluye también sus plazas Z.T.S. (misma bolsa). */
@@ -82,11 +83,11 @@ async function reconstruir(tocados) {
   const todos = new Set(tocados ?? convs.flatMap((c) => Object.keys(c.puestos)));
   for (const p of [...todos]) if (baseDeZTS(p)) todos.add(baseDeZTS(p));
   for (const puesto of todos) {
-    const zts = puesto.startsWith('00') ? 'ZT' + puesto.slice(2) : null;
+    const variantes = puesto.startsWith('00') ? [...new Set(convs.flatMap((c) => Object.keys(c.puestos)))].filter((p) => baseDeZTS(p) === puesto) : [];
     const fechas = [];
     const filas = [];
     for (const cv of convs) {
-      const lista = [...(cv.puestos[puesto] ?? []), ...(zts ? cv.puestos[zts] ?? [] : [])];
+      const lista = [...(cv.puestos[puesto] ?? []), ...variantes.flatMap((v) => cv.puestos[v] ?? [])];
       if (!lista.length) continue;
       fechas.push(cv.fecha);
       for (const [orden, prov] of lista.sort((x, y) => x[0] - y[0])) filas.push([fechas.length - 1, orden, prov]);
@@ -162,9 +163,9 @@ async function main() {
 
   // 3) Ficheros por especialidad (lo que lee la app)
   // Se rehacen todos (rápido, sin red): así cada especialidad incluye siempre sus plazas Z.T.S.
-  if (tocados.size || !estado.reconstruidoZTS) {
+  if (tocados.size || !estado.reconstruidoVariantes) {
     await reconstruir(null);
-    estado.reconstruidoZTS = true;
+    estado.reconstruidoVariantes = true;
   }
   estado.actualizado = new Date().toISOString();
   estado.pendientes = estado.convocatorias.length - estado.hechas.length - estado.sinDatos.length;

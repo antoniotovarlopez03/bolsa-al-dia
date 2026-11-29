@@ -11,7 +11,7 @@ import { EvolucionAdjudicados } from '../componentes/HistoricoBolsa';
 import {
   type Datos, avancePorMes, fechaCorta, hoyISO, nombreMes, num, puestoDe, serie, ultimosDos, valorOrden,
   valorProvincia,
-  valorSituacion, baseDeZTS, esZTS,
+  valorSituacion, baseDe, esVariante,
 } from '../utilidades';
 
 const DISPONIBILIDAD: Record<Disponibilidad, string> = {
@@ -41,20 +41,26 @@ export default function MisBolsas({ perfil, datos, setPerfil }: Props) {
         <p className="sub">Tu posición en cada bolsa y por dónde va.</p>
       </header>
 
+
+      <ConectarSipri perfil={perfil} setPerfil={setPerfil} />
+
       <section className="tarjeta">
-        <h2>Mi situación en bolsa</h2>
+        <h2>Situación actual</h2>
         <div className="tabla-scroll">
           <table className="tabla">
-            <thead><tr><th>Especialidad</th><th>Orden</th><th>Situación hoy</th></tr></thead>
+            <thead><tr><th>Especialidad</th><th>Orden</th><th>Situación hoy</th><th>Provincias</th></tr></thead>
             <tbody>
               {perfil.bolsas.map((s) => {
                 const o = ultimosDos(s.registros, valorOrden);
                 const t = ultimosDos(s.registros, valorSituacion);
+                const ult = [...s.registros].reverse().find((r) => r.porProvincia && Object.keys(r.porProvincia).length);
+                const provs = ult ? Object.entries(ult.porProvincia!).map(([k, v]) => `${k} ${num(v)}`).join(' · ') : '—';
                 return (
                   <tr key={s.bolsaId} onClick={() => setAbierta(s.bolsaId)} style={{ cursor: 'pointer' }}>
                     <td>{datos.bolsa(s.bolsaId)?.nombre ?? s.bolsaId}</td>
                     <td>{num(o.actual)}</td>
                     <td>{num(t.actual)} <Cambio actual={t.actual} anterior={t.anterior} /></td>
+                    <td className="celda-provincias">{provs}</td>
                   </tr>
                 );
               })}
@@ -62,10 +68,8 @@ export default function MisBolsas({ perfil, datos, setPerfil }: Props) {
           </table>
         </div>
         <p className="nota">«Situación hoy» es tu situación en tiempo real (o, si no la tienes, la de la última adjudicación).</p>
-        {perfil.bolsas.every((s) => !s.registros.length) && <p className="nota">Aún no tienes tus números: usa el botón de abajo.</p>}
+        {perfil.bolsas.every((s) => !s.registros.length) && <p className="nota">Aún no tienes tus números: usa el botón de arriba.</p>}
       </section>
-
-      <ConectarSipri perfil={perfil} setPerfil={setPerfil} />
 
       <div className="pildoras" role="tablist">
         {perfil.bolsas.map((s) => (
@@ -128,61 +132,10 @@ function DetalleBolsa({ s, datos, actualizar }: { s: BolsaSeguida; datos: Datos;
 
   return (
     <>
-      {esZTS(puesto) && (
-        <p className="aviso-caja bloque">Las plazas Z.T.S. no tienen bolsa propia: se cubren con la bolsa de «{datos.bolsa(`AND-${baseDeZTS(puesto)}`)?.nombre ?? baseDeZTS(puesto)}». Te recomendamos seguir esa especialidad (en «Más» → «Cambiar especialidades»): verás también sus plazas Z.T.S. y tu número de orden.</p>
+      {esVariante(puesto) && datos.bolsa(`AND-${baseDe(puesto)}`) && (
+        <p className="aviso-caja bloque">Este puesto no tiene bolsa propia: se cubre con la bolsa de «{datos.bolsa(`AND-${baseDe(puesto)}`)?.nombre}». Te recomendamos seguir esa especialidad (en «Más» → «Cambiar especialidades»): verás también estas plazas y tu número de orden.</p>
       )}
-      <details className="tarjeta plegable-tarjeta">
-        <summary>Prefiero escribir mis números a mano</summary>
-        <p className="nota">
-          Míralos en <a href={URL_SIPRI} target="_blank" rel="noopener noreferrer">SIPRI</a> → acceso con tu usuario → consulta de bolsas y escríbelos aquí. Bolsa Sur nunca conoce tu usuario ni tu contraseña.
-        </p>
-        <p className="nota">Escríbelos tal cual aparecen en SIPRI. Puedes dejar en blanco los que no veas.</p>
 
-        <label className="campo">
-          Orden en bolsa
-          <input inputMode="numeric" value={orden} onChange={(e) => setOrden(soloDigitos(e.target.value))} placeholder="Ej.: 603" />
-        </label>
-        <Ayuda titulo="¿Qué es el orden en bolsa?">{TEXTO_ORDEN}</Ayuda>
-
-        <label className="campo">
-          Situación en tiempo real
-          <input inputMode="numeric" value={real} onChange={(e) => setReal(soloDigitos(e.target.value))} placeholder="Ej.: 40" />
-        </label>
-        <Ayuda titulo="¿Qué es la situación en tiempo real?">{TEXTO_TIEMPO_REAL}</Ayuda>
-
-        <label className="campo">
-          Situación tras la última adjudicación <span className="opcional">(opcional)</span>
-          <input inputMode="numeric" value={trasAdj} onChange={(e) => setTrasAdj(soloDigitos(e.target.value))} placeholder="Ej.: 37" />
-        </label>
-        <Ayuda titulo="¿Qué es la situación tras la última adjudicación?">{TEXTO_TRAS_ADJ}</Ayuda>
-
-        <fieldset className="grupo">
-          <legend>Situación por provincias</legend>
-          <div className="rejilla-provincias">
-            {provinciasForm.map((p) => (
-              <label key={p} className="campo-provincia">
-                <span>{p}</span>
-                <input
-                  inputMode="numeric"
-                  value={provs[p] ?? ''}
-                  onChange={(e) => setProvs({ ...provs, [p]: soloDigitos(e.target.value) })}
-                  placeholder="—"
-                  aria-label={`Situación en ${p}`}
-                />
-              </label>
-            ))}
-          </div>
-          <Ayuda titulo="¿De dónde saco estos números?">{TEXTO_PROVINCIAS}</Ayuda>
-        </fieldset>
-
-        <label className="campo">
-          Fecha de la consulta
-          <input type="date" value={fecha} max={hoyISO()} onChange={(e) => setFecha(e.target.value)} />
-        </label>
-        {error && <p className="error" role="alert">{error}</p>}
-        {guardado && !error && <p className="exito" role="status"><Icono nombre="check" tam={18} /> Guardado en este dispositivo.</p>}
-        <button className="boton principal" onClick={guardar}>Guardar</button>
-      </details>
 
       <section className="tarjeta">
         <h2>Evolución de mi situación</h2>
@@ -276,6 +229,59 @@ function DetalleBolsa({ s, datos, actualizar }: { s: BolsaSeguida; datos: Datos;
       </section>
 
       <EvolucionAdjudicados puesto={puesto} provincias={s.provincias} ordenPropio={[...s.registros].reverse().find((r) => r.ordenEnBolsa)?.ordenEnBolsa} />
+
+      <details className="tarjeta plegable-tarjeta">
+        <summary>Prefiero escribir mis números a mano</summary>
+        <p className="nota">
+          Míralos en <a href={URL_SIPRI} target="_blank" rel="noopener noreferrer">SIPRI</a> → acceso con tu usuario → consulta de bolsas y escríbelos aquí. Bolsa Sur nunca conoce tu usuario ni tu contraseña.
+        </p>
+        <p className="nota">Escríbelos tal cual aparecen en SIPRI. Puedes dejar en blanco los que no veas.</p>
+
+        <label className="campo">
+          Orden en bolsa
+          <input inputMode="numeric" value={orden} onChange={(e) => setOrden(soloDigitos(e.target.value))} placeholder="Ej.: 603" />
+        </label>
+        <Ayuda titulo="¿Qué es el orden en bolsa?">{TEXTO_ORDEN}</Ayuda>
+
+        <label className="campo">
+          Situación en tiempo real
+          <input inputMode="numeric" value={real} onChange={(e) => setReal(soloDigitos(e.target.value))} placeholder="Ej.: 40" />
+        </label>
+        <Ayuda titulo="¿Qué es la situación en tiempo real?">{TEXTO_TIEMPO_REAL}</Ayuda>
+
+        <label className="campo">
+          Situación tras la última adjudicación <span className="opcional">(opcional)</span>
+          <input inputMode="numeric" value={trasAdj} onChange={(e) => setTrasAdj(soloDigitos(e.target.value))} placeholder="Ej.: 37" />
+        </label>
+        <Ayuda titulo="¿Qué es la situación tras la última adjudicación?">{TEXTO_TRAS_ADJ}</Ayuda>
+
+        <fieldset className="grupo">
+          <legend>Situación por provincias</legend>
+          <div className="rejilla-provincias">
+            {provinciasForm.map((p) => (
+              <label key={p} className="campo-provincia">
+                <span>{p}</span>
+                <input
+                  inputMode="numeric"
+                  value={provs[p] ?? ''}
+                  onChange={(e) => setProvs({ ...provs, [p]: soloDigitos(e.target.value) })}
+                  placeholder="—"
+                  aria-label={`Situación en ${p}`}
+                />
+              </label>
+            ))}
+          </div>
+          <Ayuda titulo="¿De dónde saco estos números?">{TEXTO_PROVINCIAS}</Ayuda>
+        </fieldset>
+
+        <label className="campo">
+          Fecha de la consulta
+          <input type="date" value={fecha} max={hoyISO()} onChange={(e) => setFecha(e.target.value)} />
+        </label>
+        {error && <p className="error" role="alert">{error}</p>}
+        {guardado && !error && <p className="exito" role="status"><Icono nombre="check" tam={18} /> Guardado en este dispositivo.</p>}
+        <button className="boton principal" onClick={guardar}>Guardar</button>
+      </details>
 
     </>
   );

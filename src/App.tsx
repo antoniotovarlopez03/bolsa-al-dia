@@ -15,12 +15,12 @@ import { BarraSuperior, EstadoDatos } from './componentes/Comunes';
 import { Icono, type NombreIcono } from './componentes/Iconos';
 
 export type Pestana = 'inicio' | 'bolsas' | 'sipri' | 'mas';
-export type SeccionSipri = 'convocatorias' | 'adjudicaciones' | 'historico' | 'estadisticas';
+export type SeccionSipri = 'convocatorias' | 'convocados' | 'historico' | 'estadisticas';
 
 const PESTANAS: Array<{ id: Pestana; texto: string; icono: NombreIcono }> = [
   { id: 'inicio', texto: 'Inicio', icono: 'inicio' },
   { id: 'bolsas', texto: 'Mis bolsas', icono: 'bolsas' },
-  { id: 'sipri', texto: 'Convocatorias', icono: 'sipri' },
+  { id: 'sipri', texto: 'Seguimiento', icono: 'sipri' },
   { id: 'mas', texto: 'Más', icono: 'mas' },
 ];
 

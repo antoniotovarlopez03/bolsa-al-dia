@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { nombreCuerpo } from '../datos/catalogo';
 import { PROVINCIAS_AND, type Bolsa, type BolsaSeguida, type Perfil, type Provincia } from '../datos/tipos';
-import { hoyISO, normalizar } from '../utilidades';
+import { baseDe, esVariante, hoyISO, normalizar } from '../utilidades';
 import { Icono } from '../componentes/Iconos';
 import { BarraSuperior } from '../componentes/Comunes';
 
@@ -42,8 +42,9 @@ export default function Bienvenida({ catalogo, cargando, perfilInicial, onTermin
   // Agrupadas por cuerpo; la búsqueda ignora tildes y mayúsculas.
   const grupos = useMemo(() => {
     const f = normalizar(filtro.trim());
-    // Z.T.S. no tiene bolsa propia (se cubre con la de su especialidad): no se ofrece salvo si ya se seguía.
-    const visibles = catalogo.filter((b) => (!/^ZT/.test(b.puesto) || bolsas.includes(b.id)) && (!f || normalizar(`${b.nombre} ${b.puesto}`).includes(f) || bolsas.includes(b.id)));
+    // Las variantes sin bolsa propia (Z.T.S., salud mental, inclusiva, apoyo…) no se ofrecen: se elige la especialidad.
+    const codigos = new Set(catalogo.map((b) => b.puesto));
+    const visibles = catalogo.filter((b) => (!(esVariante(b.puesto) && codigos.has(baseDe(b.puesto))) || bolsas.includes(b.id)) && (!f || normalizar(`${b.nombre} ${b.puesto}`).includes(f) || bolsas.includes(b.id)));
     const mapa = new Map<string, Bolsa[]>();
     for (const b of visibles) mapa.set(b.cuerpo, [...(mapa.get(b.cuerpo) ?? []), b]);
     return [...mapa.entries()].sort(([a], [b]) => nombreCuerpo(a).localeCompare(nombreCuerpo(b), 'es'));
@@ -77,7 +78,7 @@ export default function Bienvenida({ catalogo, cargando, perfilInicial, onTermin
           <section>
             <h1>¿Qué bolsas quieres seguir?</h1>
             <p>Puedes elegir varias especialidades. {bolsas.length > 0 && <strong>Elegidas: {bolsas.length}</strong>}</p>
-            <p className="nota">Las plazas Z.T.S. (zonas de transformación social) no tienen bolsa propia: se cubren con la bolsa de la especialidad. Elige la especialidad y verás también sus plazas Z.T.S.</p>
+            <p className="nota">Las plazas de Z.T.S., salud mental, educación inclusiva, acompañamiento o apoyo no tienen bolsa propia: se cubren con la bolsa de la especialidad. Elige la especialidad y verás también esas plazas. Las bilingües sí tienen bolsa propia.</p>
             <label className="campo">
               Buscar especialidad
               <input type="search" value={filtro} onChange={(e) => setFiltro(e.target.value)} placeholder="Ej.: inglés, primaria, 00597038…" />

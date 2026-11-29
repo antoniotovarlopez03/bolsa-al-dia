@@ -9,7 +9,7 @@ import { useDetalle } from '../datos/cargar';
 import { GraficaBarras } from '../componentes/Graficas';
 import { HistoricoBolsa } from '../componentes/HistoricoBolsa';
 import {
-  type Datos, baseDeZTS, esZTS, fechaLarga, num, puestoDe, puestosDeBolsa, sumarPlazas,
+  type Datos, baseDe, esVariante, fechaLarga, num, puestoDe, puestosDeBolsa, sumarPlazas,
 } from '../utilidades';
 
 interface Props {
@@ -21,7 +21,7 @@ interface Props {
 
 const SECCIONES: Array<[SeccionSipri, string]> = [
   ['convocatorias', 'Convocatorias'],
-  ['adjudicaciones', 'Adjudicaciones'],
+  ['convocados', 'Convocados'],
   ['historico', 'Histórico'],
   ['estadisticas', 'Estadísticas'],
 ];
@@ -37,8 +37,8 @@ export default function Sipri({ perfil, datos, seccion, setSeccion }: Props) {
   return (
     <>
       <header className="cabecera">
-        <h1>Convocatorias</h1>
-        <p className="sub">Plazas, adjudicaciones e histórico de SIPRI. Datos públicos, sin nombres de personas.</p>
+        <h1>Seguimiento</h1>
+        <p className="sub">Convocatorias, convocados, histórico y estadísticas de SIPRI. Datos públicos, sin nombres de personas.</p>
       </header>
       <div className="pildoras" role="tablist">
         {SECCIONES.map(([id, t]) => (
@@ -46,16 +46,80 @@ export default function Sipri({ perfil, datos, seccion, setSeccion }: Props) {
         ))}
       </div>
       {seccion === 'convocatorias' && <Convocatorias perfil={perfil} datos={datos} modo="convocatorias" />}
-      {seccion === 'adjudicaciones' && <Convocatorias perfil={perfil} datos={datos} modo="adjudicaciones" />}
-      {seccion === 'historico' && <Historicos perfil={perfil} datos={datos} />}
+      {seccion === 'convocados' && <Convocados perfil={perfil} datos={datos} />}
+      {seccion === 'historico' && (
+        <>
+          <Historicos perfil={perfil} datos={datos} />
+          <HistorialConvocatorias perfil={perfil} datos={datos} />
+        </>
+      )}
       {seccion === 'estadisticas' && <Estadisticas perfil={perfil} datos={datos} />}
     </>
   );
 }
 
+/** Convocados: solo la convocatoria más reciente, con los números de orden convocados (sin recuento ni histórico). */
+function Convocados({ perfil, datos }: { perfil: Perfil; datos: Datos }) {
+  const [soloMias, setSoloMias] = useState(true);
+  const conv = [...datos.convocatorias].reverse().find((c) => c.secciones.convocados);
+  if (!conv) return <p className="vacio">Todavía no hay convocados leídos.</p>;
+  const puestos = soloMias ? perfil.bolsas.flatMap((b) => puestosDeBolsa(baseDe(puestoDe(b.bolsaId)), datos.catalogo.map((x) => x.puesto))) : undefined;
+  const filas = Object.entries(conv.secciones.convocados!.porPuesto)
+    .filter(([p]) => !puestos || puestos.includes(p))
+    .sort((a, b) => (datos.bolsa(`AND-${a[0]}`)?.nombre ?? a[0]).localeCompare(datos.bolsa(`AND-${b[0]}`)?.nombre ?? b[0], 'es'));
+  return (
+    <>
+      <label className="interruptor">
+        <input type="checkbox" checked={soloMias} onChange={(e) => setSoloMias(e.target.checked)} />
+        Solo mis especialidades
+      </label>
+      <section className="tarjeta">
+        <h2>Convocados del {fechaLarga(conv.fecha)}</h2>
+        <p className="nota">Números de orden convocados en la última convocatoria.</p>
+        {filas.length ? (
+          <div className="tabla-scroll">
+            <table className="tabla">
+              <thead><tr><th>Especialidad</th><th>Del nº</th><th>Al nº</th></tr></thead>
+              <tbody>
+                {filas.map(([p, f]) => (
+                  <tr key={p}><td>{datos.bolsa(`AND-${p}`)?.nombre ?? p}</td><td>{num(f.ordenMin)}</td><td>{num(f.ordenMax)}</td></tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : <p className="vacio">No se convocó a nadie de tus especialidades.</p>}
+        <Fuente fecha={conv.fecha} />
+      </section>
+    </>
+  );
+}
+
+/** Historial de convocatorias: por fecha, plazas convocadas y adjudicadas en tus especialidades y provincias. */
+function HistorialConvocatorias({ perfil, datos }: { perfil: Perfil; datos: Datos }) {
+  const puestos = perfil.bolsas.flatMap((b) => puestosDeBolsa(baseDe(puestoDe(b.bolsaId)), datos.catalogo.map((x) => x.puesto)));
+  const prov = perfil.bolsas[0]?.provincias;
+  const celda = (c: Convocatoria, k: 'plazas' | 'adjudicados') => (c.secciones[k] ? num(sumarPlazas(c.secciones[k]!.filas, puestos, prov).plazas) : '—');
+  return (
+    <section className="tarjeta">
+      <h2>Historial de convocatorias</h2>
+      <div className="tabla-scroll">
+        <table className="tabla">
+          <thead><tr><th>Fecha</th><th>Plazas*</th><th>Adjudicadas*</th></tr></thead>
+          <tbody>
+            {[...datos.convocatorias].reverse().map((c) => (
+              <tr key={c.id}><td>{fechaLarga(c.fecha)}</td><td>{celda(c, 'plazas')}</td><td>{celda(c, 'adjudicados')}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="nota">* De tus especialidades en tus provincias. «—» = aún no publicado.</p>
+    </section>
+  );
+}
+
 /** Histórico desde 2018 de cada especialidad seguida (sin las Z.T.S., que van con su especialidad). */
 function Historicos({ perfil, datos }: { perfil: Perfil; datos: Datos }) {
-  const bolsas = perfil.bolsas.filter((b) => !esZTS(puestoDe(b.bolsaId)));
+  const bolsas = perfil.bolsas.filter((b) => !esVariante(puestoDe(b.bolsaId)));
   const [abierta, setAbierta] = useState(bolsas[0]?.bolsaId);
   const b = bolsas.find((x) => x.bolsaId === abierta) ?? bolsas[0];
   if (!b) return <p className="vacio">Elige tus especialidades en «Más».</p>;
@@ -75,13 +139,13 @@ function Historicos({ perfil, datos }: { perfil: Perfil; datos: Datos }) {
   );
 }
 
-function Convocatorias({ perfil, datos, modo }: { perfil: Perfil; datos: Datos; modo: 'convocatorias' | 'adjudicaciones' }) {
+function Convocatorias({ perfil, datos, modo }: { perfil: Perfil; datos: Datos; modo: 'convocatorias' }) {
   const [soloMias, setSoloMias] = useState(true);
   const listados: Listado[] = modo === 'convocatorias' ? ['plazas'] : ['adjudicados'];
   const lista = datos.convocatorias.slice().reverse().filter((c) => modo === 'convocatorias' || c.secciones.adjudicados);
   const [abierta, setAbierta] = useState<string | null>(lista[0]?.id ?? null);
   // Incluye las variantes Z.T.S. de cada especialidad (misma bolsa)
-  const puestos = soloMias ? perfil.bolsas.flatMap((b) => puestosDeBolsa(baseDeZTS(puestoDe(b.bolsaId)))) : undefined;
+  const puestos = soloMias ? perfil.bolsas.flatMap((b) => puestosDeBolsa(baseDe(puestoDe(b.bolsaId)), datos.catalogo.map((x) => x.puesto))) : undefined;
   const prov = soloMias ? perfil.bolsas[0]?.provincias : undefined;
 
   if (!lista.length) return <p className="vacio">{modo === 'convocatorias' ? 'Todavía no hay convocatorias leídas.' : 'Todavía no hay adjudicaciones leídas.'}</p>;
@@ -121,9 +185,6 @@ function DetalleConvocatoria({ c, datos, puestos, prov, listados }: { c: Convoca
   const nombre = (p: string) => datos.bolsa(`AND-${p}`)?.nombre ?? p;
   const s = c.secciones;
   const det = useDetalle(c.id);
-  const convocados = s.convocados
-    ? Object.entries(s.convocados.porPuesto).filter(([p]) => !puestos || puestos.includes(p)).sort((a, b) => b[1].convocados - a[1].convocados)
-    : [];
 
   const TablaPlazas = ({ titulo, filas }: { titulo: string; filas?: FilaPlazas[] }) => {
     if (!filas) return null;
@@ -150,23 +211,6 @@ function DetalleConvocatoria({ c, datos, puestos, prov, listados }: { c: Convoca
 
   return (
     <div className="detalle">
-      {listados.includes('plazas') && s.convocados && (
-        <>
-          <h3>Números de orden convocados</h3>
-          {convocados.length ? (
-            <div className="tabla-scroll">
-              <table className="tabla">
-                <thead><tr><th>Especialidad</th><th>Del nº</th><th>Al nº</th></tr></thead>
-                <tbody>
-                  {convocados.slice(0, MAX_FILAS).map(([p, r]) => (
-                    <tr key={p}><td>{nombre(p)}</td><td>{num(r.ordenMin)}</td><td>{num(r.ordenMax)}</td></tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          ) : <p className="vacio">No se convocó a nadie de tus bolsas.</p>}
-        </>
-      )}
       {LISTADOS_PLAZAS.filter(([k]) => listados.includes(k)).map(([k, titulo]) => {
         if (!s[k]) return null;
         const filasDet = det?.secciones[k]?.filas.filter(

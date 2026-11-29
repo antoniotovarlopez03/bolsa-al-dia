@@ -49,7 +49,7 @@ export function ConectarSipri({ perfil, setPerfil }: { perfil: Perfil; setPerfil
 
   return (
     <section className="tarjeta tarjeta-aviso-activar">
-      <h2><Icono nombre="sipri" tam={20} /> Tus números de SIPRI</h2>
+      <h2><Icono nombre="sipri" tam={20} /> Mi situación en bolsa</h2>
       {estado !== 'hecho' && (
         <p>
           Entra en SIPRI con tu localizador, usuario IdEA o certificado y abre <strong>Consultas → Situación provisional en bolsa</strong>.
@@ -105,7 +105,7 @@ function PegarDesdeSipri({ perfil, setPerfil }: { perfil: Perfil; setPerfil: (p:
 
   return (
     <section className="tarjeta tarjeta-aviso-activar">
-      <h2><Icono nombre="sipri" tam={20} /> Pegar desde SIPRI</h2>
+      <h2><Icono nombre="sipri" tam={20} /> Mi situación en bolsa</h2>
       {estado === 'hecho' ? (
         <ListaLeidas leidas={leidas} />
       ) : (
