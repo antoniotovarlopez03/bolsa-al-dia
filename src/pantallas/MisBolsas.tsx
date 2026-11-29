@@ -7,7 +7,7 @@ import {
 } from '../componentes/Comunes';
 import { GraficaLinea } from '../componentes/Graficas';
 import { Icono } from '../componentes/Iconos';
-import { EvolucionAdjudicados, HistoricoBolsa } from '../componentes/HistoricoBolsa';
+import { EvolucionAdjudicados } from '../componentes/HistoricoBolsa';
 import {
   type Datos, avancePorMes, fechaCorta, hoyISO, nombreMes, num, puestoDe, serie, ultimosDos, valorOrden,
   valorProvincia,
@@ -277,10 +277,6 @@ function DetalleBolsa({ s, datos, actualizar }: { s: BolsaSeguida; datos: Datos;
 
       <EvolucionAdjudicados puesto={puesto} provincias={s.provincias} ordenPropio={[...s.registros].reverse().find((r) => r.ordenEnBolsa)?.ordenEnBolsa} />
 
-      <details className="tarjeta plegable-tarjeta">
-        <summary>Ver cursos anteriores (histórico desde 2018)</summary>
-  <HistoricoBolsa puesto={puesto} provincias={s.provincias} ordenPropio={[...s.registros].reverse().find((r) => r.ordenEnBolsa)?.ordenEnBolsa} />
-      </details>
     </>
   );
 }

@@ -104,7 +104,7 @@ export function EvolucionAdjudicados({ puesto, provincias, ordenPropio }: { pues
   return (
     <section className="tarjeta">
       <h2>Evolución de la bolsa</h2>
-      <p className="nota">Número de orden más alto <strong>adjudicado</strong> en cada convocatoria{curso ? ` del curso ${curso}` : ''}{soloMias && provincias.length ? ', en tus provincias' : ''}. Es lo que indica por dónde va la bolsa. Los cursos anteriores, en «Histórico desde 2018».</p>
+      <p className="nota">Número de orden más alto <strong>adjudicado</strong> en cada convocatoria{curso ? ` del curso ${curso}` : ''}{soloMias && provincias.length ? ', en tus provincias' : ''}. Es lo que indica por dónde va la bolsa. Los cursos anteriores, en «Convocatorias → Histórico».</p>
       {provincias.length > 0 && (
         <label className="interruptor">
           <input type="checkbox" checked={soloMias} onChange={(e) => setSoloMias(e.target.checked)} /> Solo mis provincias

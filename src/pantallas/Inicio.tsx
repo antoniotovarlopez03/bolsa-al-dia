@@ -14,9 +14,9 @@ import { PROVINCIAS_AND } from '../datos/tipos';
 
 const ACCESOS: Array<[string, NombreIcono, SeccionSipri]> = [
   ['Convocatorias', 'convocatoria', 'convocatorias'],
-  ['Adjudicaciones', 'adjudicacion', 'convocatorias'],
+  ['Adjudicaciones', 'adjudicacion', 'adjudicaciones'],
   ['Estadísticas', 'estadisticas', 'estadisticas'],
-  ['Calendario', 'calendario', 'calendario'],
+  ['Histórico', 'calendario', 'historico'],
 ];
 
 interface Props {
