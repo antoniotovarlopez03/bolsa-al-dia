@@ -37,11 +37,13 @@ export default function App() {
   const [editando, setEditando] = useState(false);
   const carga = useDatosPublicos();
   // Si tarda demasiado, se ofrece «Reintentar» aunque siga cargando.
-  const [lento, setLento] = useState(false);
+  // Se cuentan los segundos en pantalla (sirve también para saber, por una captura, si la app sigue viva).
+  const [segundos, setSegundos] = useState(0);
+  const lento = segundos >= 15;
   useEffect(() => {
     if (carga.tipo !== 'cargando') return;
-    const t = setTimeout(() => setLento(true), 15000);
-    return () => clearTimeout(t);
+    const t = setInterval(() => setSegundos((n) => n + 1), 1000);
+    return () => clearInterval(t);
   }, [carga.tipo]);
 
   const indice = carga.tipo === 'listo' ? carga.indice : undefined;
@@ -139,6 +141,7 @@ export default function App() {
           pestana !== 'mas' && (
             <div className="vacio">
               <p>{carga.tipo === 'cargando' ? 'Cargando datos de SIPRI…' : 'No se han podido cargar los datos de SIPRI. Comprueba tu conexión.'}</p>
+              <p className="nota">{carga.tipo === 'cargando' ? segundos + ' s · ' : ''}versión {new Date(__COMPILADO__).toLocaleString('es-ES', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</p>
               {(carga.tipo !== 'cargando' || lento) && <button className="boton principal" onClick={() => location.reload()}>Reintentar</button>}
             </div>
           )
