@@ -29,18 +29,6 @@ window.addEventListener('unhandledrejection', (e) => {
   if (!document.getElementById('root')?.children.length) mostrarError(`Promesa: ${r?.message ?? String(e.reason)}\n${r?.stack ?? ''}`);
 });
 
-// Cuando llega una versión nueva de la web, se recarga una vez para usarla ya, pero SOLO en los primeros
-// segundos tras abrir (antes de que la persona empiece a usarla); si no, se usará al volver a abrir.
-if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
-  let recargada = false;
-  const abierta = Date.now();
-  navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (recargada || Date.now() - abierta > 4000) return;
-    recargada = true;
-    location.reload();
-  });
-}
-
 // En la app de iPhone/Android, Capacitor manda TODAS las peticiones por el sistema nativo (CapacitorHttp).
 // Las de nuestra propia web (datos, /api) van mejor por el navegador normal: respetan el límite de tiempo
 // y no se quedan colgadas. Las de otros sitios siguen por el sistema nativo (sin problemas de CORS).
@@ -75,8 +63,9 @@ class Escudo extends Component<{ children: ReactNode }, { error: Error | null }>
 const CLAVE_RECARGA = 'bolsa-al-dia:recarga-version';
 function recargarPorVersion(): boolean {
   try {
-    if (sessionStorage.getItem(CLAVE_RECARGA)) return false;
-    sessionStorage.setItem(CLAVE_RECARGA, '1');
+    // Como mucho una recarga por minuto: nunca puede entrar en bucle.
+    if (Date.now() - Number(localStorage.getItem(CLAVE_RECARGA) ?? 0) < 60_000) return false;
+    localStorage.setItem(CLAVE_RECARGA, String(Date.now()));
   } catch {
     return false;
   }
@@ -90,11 +79,6 @@ window.addEventListener('vite:preloadError', (e) => {
 // La app se carga después de poner los avisos, para que también se vean los fallos al cargarla.
 import('./App')
   .then(({ default: App }) => {
-    try {
-      sessionStorage.removeItem(CLAVE_RECARGA);
-    } catch {
-      /* nada */
-    }
     createRoot(document.getElementById('root')!).render(
       <StrictMode>
         <Escudo>
