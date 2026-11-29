@@ -39,10 +39,11 @@ export default function Registro({ onHecho }: { onHecho: (r: Reg) => void }) {
       <BarraSuperior />
       <main className="contenido">
         <section>
+          <p className="sello-gratis">100 % GRATUITA · sin anuncios · sin pagos</p>
           <h1>Bienvenida a Bolsa Sur</h1>
           <p className="grande">Sigue tus bolsas docentes de Andalucía y las convocatorias de SIPRI.</p>
           <ul className="lista-check">
-            <li><Icono nombre="check" tam={20} /> Gratis y sin anuncios.</li>
+            <li><Icono nombre="check" tam={20} /> <span><strong>Totalmente gratuita</strong>: sin suscripciones, sin compras y sin anuncios. Para siempre.</span></li>
             <li><Icono nombre="check" tam={20} /> <span>Tus números de bolsa se guardan <strong>solo en tu dispositivo</strong>.</span></li>
           </ul>
 

@@ -335,3 +335,4 @@ strong .etiqueta.nueva { margin-left: 8px; vertical-align: middle; font-size: .7
 .plegable-tarjeta > summary { cursor: pointer; font-weight: 650; color: var(--verde); min-height: 44px; display: flex; align-items: center; }
 .plegable-tarjeta[open] > summary { margin-bottom: 10px; }
 .plegable-tarjeta .tarjeta { box-shadow: none; border: 0; padding: 0; margin: 0; }
+.sello-gratis { display: inline-block; margin: 4px 0 10px; padding: 6px 14px; border-radius: 999px; background: var(--verde); color: #fff; font-weight: 800; letter-spacing: .02em; font-size: .9rem; }
