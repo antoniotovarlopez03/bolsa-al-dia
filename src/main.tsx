@@ -29,11 +29,13 @@ window.addEventListener('unhandledrejection', (e) => {
   if (!document.getElementById('root')?.children.length) mostrarError(`Promesa: ${r?.message ?? String(e.reason)}\n${r?.stack ?? ''}`);
 });
 
-// Cuando llega una versión nueva de la web, se recarga una vez para usarla ya (sin cerrar la app dos veces).
+// Cuando llega una versión nueva de la web, se recarga una vez para usarla ya, pero SOLO en los primeros
+// segundos tras abrir (antes de que la persona empiece a usarla); si no, se usará al volver a abrir.
 if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
   let recargada = false;
+  const abierta = Date.now();
   navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (recargada) return;
+    if (recargada || Date.now() - abierta > 4000) return;
     recargada = true;
     location.reload();
   });

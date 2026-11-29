@@ -139,7 +139,7 @@ export function ConectarSipri({ perfil, setPerfil }: { perfil: Perfil; setPerfil
       {estado === 'hecho' && <ListaLeidas leidas={leidas} />}
       {automaticoDisponible() && acceso && (
         <div className="aviso-caja info bloque">
-          <strong>Actualización automática activada</strong> (NIF ····{acceso.nif.slice(-4)}). Cada vez que abres la app se actualizan tus números.
+          <strong>Datos de acceso guardados</strong> (NIF ····{acceso.nif.slice(-4)}). Pulsa «Actualizar ahora» para traer tus números de SIPRI.
           {auto && <><br /><span className="nota">Última: {new Date(auto.fecha).toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' })} · {textoAuto[auto.resultado] ?? ''}</span></>}
         </div>
       )}
@@ -156,7 +156,7 @@ export function ConectarSipri({ perfil, setPerfil }: { perfil: Perfil; setPerfil
       )}
       {automaticoDisponible() && !acceso && (
         <details className="plegable">
-          <summary>Que se actualice sola al abrir la app</summary>
+          <summary>Guardar mis datos para actualizar con un toque</summary>
           <p className="nota">
             Guarda tu NIF y tu localizador de SIPRI. Se guardan <strong>cifrados solo en este móvil</strong> (llavero del teléfono), no se copian a la nube
             y Bolsa Sur nunca los recibe: solo se escriben en la página oficial de SIPRI para leer tus números. Puedes borrarlos cuando quieras.
