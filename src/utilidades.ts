@@ -82,6 +82,9 @@ export const puestoDe = (bolsaId: string) => bolsaId.replace(/^AND-/, '');
 export const esVariante = (puesto: string) => /^[0-9A-Z]{2}59/.test(puesto) && !puesto.startsWith('00') && !/^1\d/.test(puesto);
 export const baseDe = (puesto: string) => (esVariante(puesto) ? '00' + puesto.slice(2) : puesto);
 /** Puestos que se cubren con la bolsa de una especialidad: ella misma y sus variantes conocidas. */
+/** Puestos de APOYO (área de lengua y CCSS, científica o tecnológica, compensación y sus variantes): no son una
+ *  bolsa, se cubren con varias. Sus plazas salen en convocatorias, pero no hay estadísticas fiables (Nerea, 30-11). */
+export const esApoyo = (puesto: string) => ['00590058', '00590059', '00597APO'].includes(baseDe(puesto));
 export const puestosDeBolsa = (base: string, codigos: string[] = []) => [base, ...codigos.filter((c) => c !== base && baseDe(c) === base)];
 
 export interface EventoCalendario {

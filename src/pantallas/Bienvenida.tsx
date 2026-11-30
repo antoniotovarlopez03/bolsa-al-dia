@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { nombreCuerpo } from '../datos/catalogo';
 import { PROVINCIAS_AND, type Bolsa, type BolsaSeguida, type Perfil, type Provincia } from '../datos/tipos';
-import { baseDe, esVariante, hoyISO, normalizar } from '../utilidades';
+import { baseDe, esApoyo, esVariante, hoyISO, normalizar } from '../utilidades';
 import { Icono } from '../componentes/Iconos';
 import { BarraSuperior } from '../componentes/Comunes';
 
@@ -44,7 +44,7 @@ export default function Bienvenida({ catalogo, cargando, perfilInicial, onTermin
     const f = normalizar(filtro.trim());
     // Las variantes sin bolsa propia (Z.T.S., salud mental, inclusiva, apoyo…) no se ofrecen: se elige la especialidad.
     const codigos = new Set(catalogo.map((b) => b.puesto));
-    const visibles = catalogo.filter((b) => (!(esVariante(b.puesto) && codigos.has(baseDe(b.puesto))) || bolsas.includes(b.id)) && (!f || normalizar(`${b.nombre} ${b.puesto}`).includes(f) || bolsas.includes(b.id)));
+    const visibles = catalogo.filter((b) => (!(esVariante(b.puesto) && codigos.has(baseDe(b.puesto))) || bolsas.includes(b.id)) && (!esApoyo(b.puesto) || bolsas.includes(b.id)) && (!f || normalizar(`${b.nombre} ${b.puesto}`).includes(f) || bolsas.includes(b.id)));
     const mapa = new Map<string, Bolsa[]>();
     for (const b of visibles) mapa.set(b.cuerpo, [...(mapa.get(b.cuerpo) ?? []), b]);
     return [...mapa.entries()].sort(([a], [b]) => nombreCuerpo(a).localeCompare(nombreCuerpo(b), 'es'));

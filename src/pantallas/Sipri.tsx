@@ -9,7 +9,7 @@ import { useDetalle } from '../datos/cargar';
 import { GraficaBarras } from '../componentes/Graficas';
 import { HistoricoBolsa } from '../componentes/HistoricoBolsa';
 import {
-  type Datos, baseDe, esVariante, fechaLarga, num, puestoDe, puestosDeBolsa, sumarPlazas,
+  type Datos, baseDe, esApoyo, esVariante, fechaLarga, num, puestoDe, puestosDeBolsa, sumarPlazas,
 } from '../utilidades';
 
 interface Props {
@@ -160,7 +160,7 @@ function HistorialConvocatorias({ perfil, datos }: { perfil: Perfil; datos: Dato
 
 /** Histórico desde 2018 de cada especialidad seguida (sin las Z.T.S., que van con su especialidad). */
 function Historicos({ perfil, datos }: { perfil: Perfil; datos: Datos }) {
-  const bolsas = perfil.bolsas.filter((b) => !esVariante(puestoDe(b.bolsaId)));
+  const bolsas = perfil.bolsas.filter((b) => !esVariante(puestoDe(b.bolsaId)) && !esApoyo(puestoDe(b.bolsaId)));
   const [abierta, setAbierta] = useState(bolsas[0]?.bolsaId);
   const b = bolsas.find((x) => x.bolsaId === abierta) ?? bolsas[0];
   if (!b) return <p className="vacio">Elige tus especialidades en «Más».</p>;
@@ -278,7 +278,12 @@ function Estadisticas({ perfil, datos }: { perfil: Perfil; datos: Datos }) {
           Aún hay pocos datos: el robot empezó a guardar convocatorias el 24-11-2026. Las estadísticas mejorarán cada semana.
         </Aviso>
       )}
-      {perfil.bolsas.map((s) => {
+      {perfil.bolsas.filter((s) => esApoyo(puestoDe(s.bolsaId))).length > 0 && (
+        <Aviso tipo="info">
+          Los puestos de <strong>apoyo</strong> no tienen bolsa propia (se cubren con varias bolsas), así que no tienen estadísticas. Sus plazas sí salen en «Convocatorias».
+        </Aviso>
+      )}
+      {perfil.bolsas.filter((s) => !esApoyo(puestoDe(s.bolsaId))).map((s) => {
         const p = puestoDe(s.bolsaId);
         const plazas = conPlazas.map((c) => ({ fecha: c.fecha, valor: sumarPlazas(c.secciones.plazas!.filas, [p], prov).plazas }));
         const convocados = conConv.map((c) => ({ fecha: c.fecha, valor: c.secciones.convocados!.porPuesto[p]?.convocados ?? 0 }));
