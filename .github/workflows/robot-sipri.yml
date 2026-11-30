@@ -8,13 +8,15 @@ on:
   schedule:
     # Lectura completa: de lunes a viernes, 4 veces al día (hora UTC; en España +1 en invierno, +2 en verano).
     - cron: '30 7,11,15,19 * * 1-5'
-    # Modo rápido (para avisar enseguida): cada 10 min en las franjas en que SIPRI publica.
-    # Martes y jueves 9:00–14:59 (convocatorias y adjudicación del jueves); lunes 9:00–11:59 (adjudicación).
-    # En modo rápido solo se leen los títulos (5 lecturas); los datos, únicamente si hay algo nuevo.
-    - cron: '*/10 8-13 * * 2,4'
-    - cron: '*/10 8-10 * * 1'
+    # Modo rápido (cada 10 min mar/jue 9–15 h y lun 9–12 h): lo lanza un despertador externo (cron-job.org)
+    # con workflow_dispatch y rapido=true, porque GitHub retrasa o se salta las ejecuciones programadas
+    # (30-11-2026: la adjudicación salió y el robot no corrió en toda la mañana).
   workflow_dispatch: # botón para lanzarlo a mano
     inputs:
+      rapido:
+        description: 'Modo rápido (solo títulos; lo usa el despertador externo)'
+        type: boolean
+        default: false
       aviso_prueba:
         description: 'Enviar un aviso de prueba a todos los suscritos'
         type: boolean
@@ -41,7 +43,7 @@ jobs:
       - name: Leer SIPRI y avisar
         run: node robot/sipri.mjs
         env:
-          RAPIDO: ${{ github.event_name == 'schedule' && github.event.schedule != '30 7,11,15,19 * * 1-5' }}
+          RAPIDO: ${{ github.event.inputs.rapido == 'true' }}
           AVISOS_URL: https://bolsa-al-dia.vercel.app/api/avisar
           AVISOS_SECRET: ${{ secrets.AVISOS_SECRET }} # lo pone Antonio en GitHub → Settings → Secrets
           AVISO_PRUEBA: ${{ github.event.inputs.aviso_prueba == 'true' }}
