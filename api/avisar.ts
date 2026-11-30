@@ -2,7 +2,7 @@
 // Protegido con un secreto compartido (variable AVISOS_SECRET en Vercel y en GitHub).
 // Envía a cada suscripción un único aviso con lo que le interesa (sus especialidades y provincias).
 import {
-  apnsConfigurado, avisosConfigurados, borrarSuscripcion, configurarWebPush, enviarApns, json, todasLasSuscripciones, type Suscripcion,
+  apnsConfigurado, avisosConfigurados, borrarSuscripcion, configurarWebPush, enviarApns, enviarFcm, fcmConfigurado, json, todasLasSuscripciones, type Suscripcion,
 } from './_comun.js';
 
 interface FilaPlazas { puesto: string; provincia: string; plazas: number }
@@ -48,7 +48,7 @@ export function componerAviso(s: Suscripcion, eventos: Evento[]) {
 export async function POST(req: Request) {
   if (!process.env.AVISOS_SECRET || req.headers.get('x-avisos-secreto') !== process.env.AVISOS_SECRET)
     return json({ error: 'No autorizado' }, 401);
-  if (!avisosConfigurados && !apnsConfigurado) return json({ error: 'Avisos no configurados' }, 503);
+  if (!avisosConfigurados && !apnsConfigurado && !fcmConfigurado) return json({ error: 'Avisos no configurados' }, 503);
 
   const { eventos } = (await req.json()) as { eventos: Evento[] };
   if (!Array.isArray(eventos) || !eventos.length) return json({ enviados: 0 });
@@ -69,8 +69,24 @@ export async function POST(req: Request) {
     caducadas.push(...r.caducados.map((t) => `apns:${t}`));
   }
 
+  // App de Android (Firebase)
+  const deAndroid = todas.filter((s) => s.fcm);
+  if (fcmConfigurado && deAndroid.length) {
+    const envios = deAndroid.flatMap((s) => {
+      const aviso = componerAviso(s, eventos);
+      return aviso ? [{ token: s.fcm!, aviso }] : [];
+    });
+    try {
+      const r = await enviarFcm(envios);
+      enviados += r.enviados;
+      caducadas.push(...r.caducados.map((t) => `fcm:${t}`));
+    } catch (e) {
+      console.error(e);
+    }
+  }
+
   // Navegadores (avisos web)
-  const subs = todas.filter((s) => !s.apns);
+  const subs = todas.filter((s) => !s.apns && !s.fcm);
   const webpush = avisosConfigurados ? configurarWebPush() : null;
   for (let i = 0; webpush && i < subs.length; i += POR_LOTE) {
     await Promise.allSettled(
@@ -87,5 +103,5 @@ export async function POST(req: Request) {
     );
   }
   for (const ep of caducadas) await borrarSuscripcion(ep).catch(() => {});
-  return json({ suscripciones: todas.length, app: deApp.length, enviados, caducadas: caducadas.length });
+  return json({ suscripciones: todas.length, app: deApp.length, android: deAndroid.length, enviados, caducadas: caducadas.length });
 }

@@ -13,6 +13,7 @@ export interface Suscripcion {
   provincias: string[];
   tipos: string[];
   apns?: string; // token del iPhone (avisos de Apple) si la suscripción es de la app
+  fcm?: string; // token de Android (Firebase Cloud Messaging) si la suscripción es de la app de Android
 }
 
 // Vercel crea estas variables al conectar Upstash (según la versión, con un nombre u otro).
@@ -82,6 +83,76 @@ export async function enviarApns(envios: Array<{ token: string; aviso: { titulo:
   } finally {
     cliente.close();
   }
+  return { enviados, caducados };
+}
+
+// Avisos de Android (Firebase Cloud Messaging, gratis). Antonio pega en Vercel FCM_SERVICE_ACCOUNT con el
+// JSON entero de la cuenta de servicio de Firebase (Configuración del proyecto → Cuentas de servicio).
+function cuentaFcm(): { project_id: string; client_email: string; private_key: string } | null {
+  try {
+    const c = JSON.parse(process.env.FCM_SERVICE_ACCOUNT ?? '');
+    return c?.project_id && c?.client_email && c?.private_key ? c : null;
+  } catch {
+    return null;
+  }
+}
+export const fcmConfigurado = Boolean(REDIS_URL && REDIS_TOKEN && cuentaFcm());
+let accesoFcm: { token: string; caduca: number } | null = null;
+
+/** Token de acceso de Google (OAuth con JWT RS256 de la cuenta de servicio). Dura 1 h; se renueva a los 50 min. */
+async function tokenFcm() {
+  if (accesoFcm && Date.now() < accesoFcm.caduca) return accesoFcm.token;
+  const c = cuentaFcm()!;
+  const ahora = Math.floor(Date.now() / 1000);
+  const b64 = (o: object) => Buffer.from(JSON.stringify(o)).toString('base64url');
+  const cuerpo = `${b64({ alg: 'RS256', typ: 'JWT' })}.${b64({
+    iss: c.client_email,
+    scope: 'https://www.googleapis.com/auth/firebase.messaging',
+    aud: 'https://oauth2.googleapis.com/token',
+    iat: ahora,
+    exp: ahora + 3600,
+  })}`;
+  const firma = sign('sha256', Buffer.from(cuerpo), createPrivateKey(c.private_key)).toString('base64url');
+  const r = await fetch('https://oauth2.googleapis.com/token', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({ grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', assertion: `${cuerpo}.${firma}` }),
+  });
+  const j = (await r.json()) as { access_token?: string; error?: string };
+  if (!j.access_token) throw new Error(`FCM token: ${j.error ?? r.status}`);
+  accesoFcm = { token: j.access_token, caduca: Date.now() + 50 * 60_000 };
+  return j.access_token;
+}
+
+/** Envía avisos a la app de Android. Devuelve cuántos salieron y los tokens que Firebase da por caducados. */
+export async function enviarFcm(envios: Array<{ token: string; aviso: { titulo: string; cuerpo: string; url: string } }>) {
+  const caducados: string[] = [];
+  let enviados = 0;
+  if (!envios.length) return { enviados, caducados };
+  const acceso = await tokenFcm();
+  const url = `https://fcm.googleapis.com/v1/projects/${cuentaFcm()!.project_id}/messages:send`;
+  await Promise.allSettled(
+    envios.map(async ({ token, aviso }) => {
+      const r = await fetch(url, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${acceso}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          message: {
+            token,
+            notification: { title: aviso.titulo, body: aviso.cuerpo },
+            data: { url: aviso.url },
+            android: { priority: 'HIGH', ttl: '21600s', notification: { sound: 'default' } },
+          },
+        }),
+      });
+      if (r.ok) enviados++;
+      else {
+        const t = await r.text();
+        if (r.status === 404 || /UNREGISTERED|INVALID_ARGUMENT[\s\S]*registration/i.test(t)) caducados.push(token);
+        else console.error('FCM', r.status, t.slice(0, 300));
+      }
+    }),
+  );
   return { enviados, caducados };
 }
 

@@ -3,6 +3,8 @@
 // · Web: notificaciones web (service worker).
 // · App de iPhone: avisos de Apple (Push) con @capacitor/push-notifications.
 import { PushNotifications } from '@capacitor/push-notifications';
+import { App as AppNativa } from '@capacitor/app';
+import { Capacitor } from '@capacitor/core';
 import { esAppNativa, esIOSNativa } from './nativo';
 import type { Perfil } from './datos/tipos';
 
@@ -78,29 +80,47 @@ function pedirTokenApple(): Promise<string> {
   });
 }
 
+// Campo con el que se guarda el token en el servidor: Apple (iPhone) o Firebase (Android).
+const campoToken = () => (esIOSNativa() ? 'apns' : 'fcm');
+
+/** Android: los avisos necesitan la versión de la app con Firebase (versionCode 6 o superior). En versiones
+ *  anteriores, registrarse sin Firebase cerraría la app, así que no se ofrece. */
+async function androidConFirebase() {
+  if (Capacitor.getPlatform() !== 'android') return false;
+  try {
+    return Number((await AppNativa.getInfo()).build) >= 6;
+  } catch {
+    return false;
+  }
+}
+
+async function appSoportada(): Promise<boolean> {
+  const c = await configuracion();
+  if (esIOSNativa()) return Boolean(c.apns);
+  return Boolean(c.fcm) && (await androidConFirebase());
+}
+
 async function estadoApp(): Promise<EstadoAvisos> {
-  if (!esIOSNativa()) return { tipo: 'no-soportado' }; // Android: más adelante (necesita Firebase)
-  const { apns } = await configuracion();
-  if (!apns) return { tipo: 'no-disponible' };
+  if (!esIOSNativa() && !(await androidConFirebase())) return { tipo: 'no-soportado' };
+  if (!(await appSoportada())) return { tipo: 'no-disponible' };
   const p = await PushNotifications.checkPermissions();
   if (p.receive === 'denied') return { tipo: 'bloqueado' };
   return p.receive === 'granted' && leer(CLAVE_TOKEN) ? { tipo: 'activado' } : { tipo: 'desactivado' };
 }
 
 async function activarApp(perfil: Perfil, tipos: TipoAviso[]): Promise<EstadoAvisos> {
-  const { apns } = await configuracion();
-  if (!apns) return { tipo: 'no-disponible' };
+  if (!(await appSoportada())) return { tipo: 'no-disponible' };
   let p = await PushNotifications.checkPermissions();
   if (p.receive !== 'granted') p = await PushNotifications.requestPermissions();
   if (p.receive !== 'granted') return { tipo: p.receive === 'denied' ? 'bloqueado' : 'desactivado' };
   const token = await pedirTokenApple();
-  await enviarDatos({ apns: token }, perfil, tipos);
+  await enviarDatos({ [campoToken()]: token }, perfil, tipos);
   escribir(CLAVE_TOKEN, token);
   guardarTipos(tipos);
   return { tipo: 'activado' };
 }
 
-async function configuracion(): Promise<{ disponible: boolean; clavePublica: string | null; apns?: boolean }> {
+async function configuracion(): Promise<{ disponible: boolean; clavePublica: string | null; apns?: boolean; fcm?: boolean }> {
   try {
     const r = await fetch('/api/suscribir', { cache: 'no-store' });
     if (!r.ok) throw new Error();
@@ -170,7 +190,7 @@ export async function desactivarAvisos(): Promise<EstadoAvisos> {
       await fetch('/api/suscribir', {
         method: 'DELETE',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ apns: token }),
+        body: JSON.stringify({ [campoToken()]: token }),
       }).catch(() => {});
     escribir(CLAVE_TOKEN, null);
     return { tipo: 'desactivado' };
@@ -193,7 +213,7 @@ export async function actualizarAvisos(perfil: Perfil, tipos: TipoAviso[] = tipo
     if (esAppNativa()) {
       const token = leer(CLAVE_TOKEN);
       if (token) {
-        await enviarDatos({ apns: token }, perfil, tipos);
+        await enviarDatos({ [campoToken()]: token }, perfil, tipos);
         guardarTipos(tipos);
       }
       return;

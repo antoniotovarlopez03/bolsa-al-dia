@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "591132808202",
+    "project_id": "bolsa-sur",
+    "storage_bucket": "bolsa-sur.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:591132808202:android:f79000b2ea2516449a3bf3",
+        "android_client_info": {
+          "package_name": "es.bolsasur.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBndnlXb3jnsrYY6pIoB-2s7M9iNo54288"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
