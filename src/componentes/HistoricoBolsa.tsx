@@ -136,22 +136,20 @@ export function EvolucionAdjudicados({ puesto, provincias, ordenPropio, nombre, 
   );
 }
 
-export function HistoricoBolsa({ puesto, provincias, ordenPropio }: { puesto: string; provincias: string[]; ordenPropio?: number }) {
+export function HistoricoBolsa({ puesto, provincias }: { puesto: string; provincias: string[]; ordenPropio?: number }) {
   const datos = useHistorico(puesto);
   const progreso = useProgreso();
   const [soloMias, setSoloMias] = useState(true);
-  const [orden, setOrden] = useState(ordenPropio ? String(ordenPropio) : '');
   const incompleto = (c: string) => {
     const x = progreso?.porCurso[c];
     return x ? x.leidas < x.total : false;
   };
 
   const desdeCurso = progreso ? Object.keys(progreso.porCurso).filter((c) => progreso.porCurso[c].leidas > 0).sort()[0] : undefined;
-  const miOrden = Number(orden) || 0;
   const cursos = useMemo(() => {
     if (!datos) return [];
     const idxProv = new Set(provincias.map((p) => PROVINCIAS.indexOf(p)));
-    const porCurso = new Map<string, { adjudicados: number; maximo: number; llegada?: string; convocatorias: Set<number> }>();
+    const porCurso = new Map<string, { adjudicados: number; maximo: number; convocatorias: Set<number> }>();
     for (const [fi, o, pi] of datos.filas) {
       if (soloMias && provincias.length && !idxProv.has(pi)) continue;
       const fecha = datos.fechas[fi];
@@ -160,11 +158,10 @@ export function HistoricoBolsa({ puesto, provincias, ordenPropio }: { puesto: st
       r.adjudicados++;
       r.maximo = Math.max(r.maximo, o);
       r.convocatorias.add(fi);
-      if (miOrden && o >= miOrden && (!r.llegada || fecha < r.llegada)) r.llegada = fecha;
       porCurso.set(c, r);
     }
     return [...porCurso.entries()].sort((a, b) => b[0].localeCompare(a[0]));
-  }, [datos, soloMias, provincias, miOrden]);
+  }, [datos, soloMias, provincias]);
 
   return (
     <section className="tarjeta">
@@ -177,10 +174,6 @@ export function HistoricoBolsa({ puesto, provincias, ordenPropio }: { puesto: st
       {datos === null && <p className="vacio">Todavía no hay histórico de esta especialidad. Se está recopilando poco a poco: vuelve en unos días.</p>}
       {datos && (
         <>
-          <label className="campo compacto">
-            Tu número de orden
-            <input type="number" inputMode="numeric" min={1} value={orden} onChange={(e) => setOrden(e.target.value)} placeholder="Por ejemplo, 603" />
-          </label>
           {provincias.length > 0 && provincias.length < PROVINCIAS.length && (
             <label className="interruptor">
               <input type="checkbox" checked={soloMias} onChange={(e) => setSoloMias(e.target.checked)} /> Solo mis provincias ({provincias.join(', ')})
@@ -190,7 +183,7 @@ export function HistoricoBolsa({ puesto, provincias, ordenPropio }: { puesto: st
             <div className="tabla-scroll">
               <table className="tabla">
                 <thead>
-                  <tr><th>Curso</th><th>Adjudicadas</th><th>Nº de orden más alto</th>{miOrden > 0 && <th>Se llegó a tu nº</th>}</tr>
+                  <tr><th>Curso</th><th>Adjudicadas</th><th>Nº de orden más alto</th></tr>
                 </thead>
                 <tbody>
                   {cursos.map(([c, r]) => (
@@ -198,7 +191,6 @@ export function HistoricoBolsa({ puesto, provincias, ordenPropio }: { puesto: st
                       <td>{c}{incompleto(c) ? ' *' : ''}</td>
                       <td>{num(r.adjudicados)}</td>
                       <td>{num(r.maximo)}</td>
-                      {miOrden > 0 && <td>{r.llegada ? fechaCorta(r.llegada) : 'No'}</td>}
                     </tr>
                   ))}
                 </tbody>

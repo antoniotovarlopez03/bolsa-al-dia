@@ -30,10 +30,14 @@ export function ResumenBolsa({ s, datos, selector }: { s: BolsaSeguida; datos: D
   const historico = useHistorico(puestoDe(s.bolsaId));
   const curso = cursoDe(hoyISO());
   let alcanzado: number | undefined;
+  // Último adjudicado del curso en CADA provincia (petición de Nerea: no es lo mismo en una provincia que en otra).
+  const porProvincia = new Map<string, number>();
   if (historico) {
     const idx = new Set(s.provincias.map((p) => PROVINCIAS.indexOf(p)));
     for (const [fi, o, pi] of historico.filas) {
       if (cursoDe(historico.fechas[fi]) !== curso) continue;
+      const np = PROVINCIAS[pi];
+      if (np && o > (porProvincia.get(np) ?? 0)) porProvincia.set(np, o);
       if (s.provincias.length && !idx.has(pi)) continue;
       if (alcanzado === undefined || o > alcanzado) alcanzado = o;
     }
@@ -68,22 +72,28 @@ export function ResumenBolsa({ s, datos, selector }: { s: BolsaSeguida; datos: D
       </div>
       {provincias.length > 0 && (
         <div className="resumen-provincias">
-          <h3>Situación por provincias</h3>
+          <h3>Por provincias</h3>
+          <div className="fila-provincia cabecera-provincias">
+            <span>Provincia</span>
+            <span>Tu situación</span>
+            <span>Último adjudicado</span>
+          </div>
           {provincias.map((p) => {
             const v = ultimosDos(regs, valorProvincia(p));
             return (
               <div key={p} className="fila-provincia">
                 <span>{p}</span>
                 <span>
-                  <Cambio actual={v.actual} anterior={v.anterior} /> <strong>{num(v.actual)}</strong>
+                  <strong>{num(v.actual)}</strong> <Cambio actual={v.actual} anterior={v.anterior} />
                 </span>
+                <span className="ultimo-prov">{historico === undefined ? '…' : num(porProvincia.get(p))}</span>
               </div>
             );
           })}
         </div>
       )}
       {!ultimaFecha && <p className="nota">Aún no tienes tus números: pulsa el botón de abajo o ve a «Mis bolsas» → «Actualizar desde SIPRI».</p>}
-      <p className="nota">«Bajas» = puestos que has bajado desde la actualización anterior. «Último alcanzado» = número de orden más alto adjudicado en lo que va de curso.</p>
+      <p className="nota">«Bajas» = puestos que has bajado desde la actualización anterior. «Último alcanzado» y «Último adjudicado» = número de orden más alto adjudicado en lo que va de curso (en cada provincia, en la tabla).</p>
     </section>
   );
 }

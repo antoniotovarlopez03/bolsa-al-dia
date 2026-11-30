@@ -350,3 +350,7 @@ strong .etiqueta.nueva { margin-left: 8px; vertical-align: middle; font-size: .7
 .navegacion button.central .pastilla { background: var(--verde); color: #fff; }
 .navegacion button.central.activa .pastilla { box-shadow: 0 0 0 3px var(--verde-tinte); }
 .navegacion button.central { color: var(--verde); font-weight: 700; }
+.fila-provincia { display: grid; grid-template-columns: 1.1fr 1fr 1fr; }
+.fila-provincia > span:nth-child(n+2) { text-align: right; }
+.cabecera-provincias { color: var(--suave); font-size: .78rem; }
+.ultimo-prov { color: var(--verde); font-weight: 700; }

@@ -175,7 +175,7 @@ function Historicos({ perfil, datos }: { perfil: Perfil; datos: Datos }) {
           ))}
         </div>
       )}
-      <HistoricoBolsa key={b.bolsaId} puesto={puestoDe(b.bolsaId)} provincias={b.provincias} ordenPropio={[...b.registros].reverse().find((r) => r.ordenEnBolsa)?.ordenEnBolsa} />
+      <HistoricoBolsa key={b.bolsaId} puesto={puestoDe(b.bolsaId)} provincias={b.provincias} />
     </>
   );
 }
