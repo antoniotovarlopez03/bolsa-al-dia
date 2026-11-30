@@ -1,10 +1,10 @@
 // POST /api/suscribir   → guarda o actualiza la suscripción a avisos de este navegador.
 // DELETE /api/suscribir → la borra (el usuario desactiva los avisos).
 // GET /api/suscribir    → dice si los avisos están disponibles (sin datos personales).
-import { PROVINCIAS, TIPOS, apnsConfigurado, avisosConfigurados, fcmConfigurado, borrarSuscripcion, esCodigo, guardarSuscripcion, json } from './_comun.js';
+import { PROVINCIAS, TIPOS, apnsConfigurado, avisosConfigurados, fcmConfigurado, motivoFcm, borrarSuscripcion, esCodigo, guardarSuscripcion, json } from './_comun.js';
 
 export function GET() {
-  return json({ disponible: avisosConfigurados, clavePublica: process.env.VAPID_PUBLIC_KEY ?? null, apns: apnsConfigurado, fcm: fcmConfigurado });
+  return json({ disponible: avisosConfigurados, clavePublica: process.env.VAPID_PUBLIC_KEY ?? null, apns: apnsConfigurado, fcm: fcmConfigurado, fcmEstado: motivoFcm() });
 }
 
 export async function POST(req: Request) {

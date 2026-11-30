@@ -90,13 +90,27 @@ export async function enviarApns(envios: Array<{ token: string; aviso: { titulo:
 // JSON entero de la cuenta de servicio de Firebase (Configuración del proyecto → Cuentas de servicio).
 function cuentaFcm(): { project_id: string; client_email: string; private_key: string } | null {
   try {
-    const c = JSON.parse(process.env.FCM_SERVICE_ACCOUNT ?? '');
+    // Quita la marca BOM y espacios que puede añadir el Bloc de notas al copiar.
+    const texto = (process.env.FCM_SERVICE_ACCOUNT ?? '').replace(/^﻿/, '').trim();
+    const c = JSON.parse(texto);
     return c?.project_id && c?.client_email && c?.private_key ? c : null;
   } catch {
     return null;
   }
 }
 export const fcmConfigurado = Boolean(REDIS_URL && REDIS_TOKEN && cuentaFcm());
+/** Motivo (sin datos secretos) por el que los avisos de Android no están listos, para diagnosticar. */
+export function motivoFcm(): string {
+  const v = process.env.FCM_SERVICE_ACCOUNT;
+  if (!v) return 'falta la variable';
+  try {
+    const c = JSON.parse(v.replace(/^﻿/, '').trim());
+    if (!c?.project_id || !c?.client_email || !c?.private_key) return 'faltan campos';
+    return 'ok';
+  } catch {
+    return `no es JSON válido (longitud ${v.length}, empieza por «${v.trim().slice(0, 1)}»)`;
+  }
+}
 let accesoFcm: { token: string; caduca: number } | null = null;
 
 /** Token de acceso de Google (OAuth con JWT RS256 de la cuenta de servicio). Dura 1 h; se renueva a los 50 min. */
