@@ -1,6 +1,10 @@
 import { Component, StrictMode, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import './estilos.css';
+import { iniciarDiagnostico, mostrarCajaDiagnostico, paso } from './diag';
+
+const pasosAnteriores = iniciarDiagnostico();
+paso('arranque');
 
 // Si algo falla al arrancar, se muestra el error en pantalla en lugar de dejarla en blanco
 // (así se puede diagnosticar desde una captura del móvil).
@@ -35,6 +39,7 @@ class Escudo extends Component<{ children: ReactNode }, { error: Error | null }>
     return { error };
   }
   componentDidCatch(error: Error) {
+    paso(`ESCUDO ${error.message}`);
     mostrarError(`${error.message}\n${error.stack ?? ''}`);
   }
   render() {
@@ -67,6 +72,8 @@ import('./App')
         </Escudo>
       </StrictMode>,
     );
+    paso('app pintada');
+    if (pasosAnteriores) mostrarCajaDiagnostico(pasosAnteriores);
   })
   .catch((e: Error) => {
     if (/module script|dynamically imported|Failed to fetch|Load failed/i.test(e.message) && recargarPorVersion()) return;

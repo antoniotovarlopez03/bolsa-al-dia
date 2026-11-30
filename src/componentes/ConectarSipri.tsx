@@ -1,5 +1,6 @@
 // Botón «Actualizar desde SIPRI» (app de iPhone/Android) o «Pegar desde SIPRI» (web).
 import { useEffect, useState } from 'react';
+import { paso } from '../diag';
 import { actualizarAutomatico, automaticoDisponible, borrarAcceso, guardarAcceso, leerAcceso, type Acceso, type ResultadoAuto } from '../sipri/automatico';
 import { CATALOGO_RESPALDO_NOMBRE } from '../datos/catalogo';
 import { PROVINCIAS_AND, type BolsaSeguida, type Perfil, type Provincia, type RegistroPosicion } from '../datos/tipos';
@@ -74,7 +75,13 @@ export function ConectarSipri({ perfil, setPerfil }: { perfil: Perfil; setPerfil
   const [ocupado, setOcupado] = useState(false);
   const [errorAcceso, setErrorAcceso] = useState('');
   useEffect(() => {
-    if (esAppNativa()) leerAcceso().then(setAcceso);
+    if (esAppNativa()) {
+      paso('llavero: leer');
+      leerAcceso().then((a) => {
+        paso(`llavero: ${a ? 'hay datos' : 'vacío'}`);
+        setAcceso(a);
+      });
+    }
   }, []);
   if (!esAppNativa()) return <PegarDesdeSipri perfil={perfil} setPerfil={setPerfil} />;
 

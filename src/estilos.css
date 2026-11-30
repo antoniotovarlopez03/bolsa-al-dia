@@ -22,25 +22,7 @@
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --verde: #3fb979;
-    --verde-oscuro: #2e9b62;
-    --verde-tinte: #17301f;
-    --verde-tinte-2: #142519;
-    --fondo: #0d1410;
-    --superficie: #151e18;
-    --texto: #e6eee8;
-    --suave: #9db1a3;
-    --borde: #263329;
-    --bueno: #5fd394;
-    --malo: #f08a76;
-    --aviso: #2f2a14;
-    --aviso-borde: #7c6a2a;
-    --sombra: none;
-    color-scheme: dark;
-  }
-}
+/* Siempre tema claro (petición de Nerea, 30-11: de noche el oscuro se veía demasiado oscuro). */
 
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--fondo); color: var(--texto); }
@@ -66,7 +48,6 @@ svg { flex: none; }
 .marca { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.05rem; letter-spacing: -.01em; }
 .marca small { display: block; font-weight: 500; font-size: .72rem; opacity: .85; letter-spacing: .02em; }
 .marca-logo { width: 38px; height: 38px; border-radius: 10px; background: rgba(255, 255, 255, .16); display: grid; place-items: center; }
-@media (prefers-color-scheme: dark) { .barra-superior { background: #0f2a1a; } }
 
 .franja {
   display: flex; gap: 8px; align-items: center; justify-content: center;
@@ -302,7 +283,6 @@ svg { flex: none; }
 .etiqueta.obligatoria { background: var(--verde-tinte); border-color: var(--verde); color: var(--verde); }
 .etiqueta.voluntaria { background: #eef2fb; border-color: #9fb3dd; color: #2f4f8f; }
 .etiqueta.info { background: var(--superficie); border-style: dashed; color: var(--texto); white-space: normal; }
-@media (prefers-color-scheme: dark) { .etiqueta.voluntaria { background: #1b2436; border-color: #3d5280; color: #a9bdf0; } }
 .notas ul { list-style: none; padding: 0; margin: 0; }
 .nota-sipri { border-bottom: 1px solid var(--borde); padding: 4px 0; }
 .nota-sipri:last-child { border-bottom: 0; }

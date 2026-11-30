@@ -2,6 +2,7 @@
 // número de orden se adjudicó y cuándo se llegó al número del docente. Solo cifras, sin nombres.
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { BASE_DATOS } from '../nativo';
+import { paso } from '../diag';
 import { fechaCorta, num } from '../utilidades';
 import { GraficaLinea } from './Graficas';
 
@@ -81,6 +82,7 @@ function useProgreso() {
  *  dice por dónde va la bolsa; los convocados van muy por delante porque se convoca a varias personas por plaza). */
 export function EvolucionAdjudicados({ puesto, provincias, ordenPropio, nombre, selector }: { puesto: string; provincias: string[]; ordenPropio?: number; nombre?: string; selector?: ReactNode }) {
   const datos = useHistorico(puesto);
+  useEffect(() => paso(`evolución ${puesto}: ${datos === undefined ? 'cargando' : datos ? datos.fechas.length + ' conv.' : 'sin datos'}`), [puesto, datos]);
   const [soloMias, setSoloMias] = useState(true);
   const puntos = useMemo(() => {
     if (!datos) return [];

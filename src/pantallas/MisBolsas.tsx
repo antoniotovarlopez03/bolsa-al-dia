@@ -1,5 +1,6 @@
 import { ConectarSipri } from '../componentes/ConectarSipri';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
+import { paso } from '../diag';
 import { URL_SIPRI } from '../datos/catalogo';
 import { PROVINCIAS_AND, type BolsaSeguida, type Disponibilidad, type Perfil, type RegistroPosicion } from '../datos/tipos';
 import {
@@ -29,6 +30,7 @@ interface Props {
 }
 
 export default function MisBolsas({ perfil, datos, setPerfil }: Props) {
+  useEffect(() => paso('Mis bolsas: montada'), []);
   const [abierta, setAbierta] = useState(perfil.bolsas[0]?.bolsaId);
 
   const actualizar = (id: string, cambio: (s: BolsaSeguida) => BolsaSeguida) =>
@@ -94,6 +96,7 @@ export default function MisBolsas({ perfil, datos, setPerfil }: Props) {
 
 function DetalleBolsa({ s, datos, actualizar, selector }: { s: BolsaSeguida; datos: Datos; actualizar: (c: (s: BolsaSeguida) => BolsaSeguida) => void; selector?: ReactNode }) {
   const nombreBolsa = datos.bolsa(s.bolsaId)?.nombre ?? s.bolsaId;
+  useEffect(() => paso(`detalle ${s.bolsaId}`), [s.bolsaId]);
   const [orden, setOrden] = useState('');
   const [trasAdj, setTrasAdj] = useState('');
   const [real, setReal] = useState('');

@@ -1,4 +1,5 @@
 import { actualizarAvisos } from './avisos';
+import { paso } from './diag';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { App as AppNativa } from '@capacitor/app';
 import { automaticoDisponible, leerAcceso } from './sipri/automatico';
@@ -48,6 +49,7 @@ export default function App() {
     return () => clearInterval(t);
   }, [carga.tipo]);
 
+  useEffect(() => paso(`datos ${carga.tipo}`), [carga.tipo]);
   const indice = carga.tipo === 'listo' ? carga.indice : undefined;
   const catalogo = useMemo(() => crearCatalogo(indice?.puestos), [indice]);
   const datos: Datos | null = useMemo(() => {
@@ -106,6 +108,7 @@ export default function App() {
   }, []);
 
   const irA = (p: Pestana, s?: SeccionSipri) => {
+    paso(`pestaña ${p}`);
     setPestana(p);
     if (s) setSeccion(s);
     window.scrollTo(0, 0);
