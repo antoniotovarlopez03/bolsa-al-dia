@@ -170,7 +170,7 @@ export function HistoricoBolsa({ puesto, provincias, ordenPropio }: { puesto: st
     <section className="tarjeta">
       <h2>Histórico de adjudicaciones</h2>
       {progreso && progreso.leidas < progreso.total && (
-        <p className="aviso-caja">{desdeCurso ? <>Por ahora solo hay datos desde el curso <strong>{desdeCurso}</strong>.</> : <>Todavía no hay datos.</>} Los cursos anteriores (hasta el 2018/19) se irán añadiendo solos en los próximos días. Los cursos con * aún están incompletos.</p>
+        <p className="aviso-caja"><span>{desdeCurso ? <>Por ahora solo hay datos desde el curso <strong>{desdeCurso}</strong>.</> : <>Todavía no hay datos.</>} Los cursos anteriores (hasta el 2018/19) se irán añadiendo solos en los próximos días. Los cursos con * aún están incompletos.</span></p>
       )}
       <p className="nota">Hasta qué número de orden se adjudicaron plazas en cada curso, según los PDF oficiales de SIPRI. Orientativo: las bolsas cambian de un año a otro.</p>
       {datos === undefined && <p className="nota">Cargando…</p>}

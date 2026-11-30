@@ -171,7 +171,7 @@ function DetalleBolsa({ s, datos, actualizar, selector }: { s: BolsaSeguida; dat
           <summary>Ver avance por meses</summary>
           {mesesGeneral[0].avance > 0 && (
             <p className="destacado-mes">
-              En {nombreMes(mesesGeneral[0].mes).split(' ')[0]} has avanzado <strong>{num(mesesGeneral[0].avance)} {mesesGeneral[0].avance === 1 ? 'puesto' : 'puestos'}</strong>
+              En {nombreMes(mesesGeneral[0].mes).split(' ')[0]} has bajado <strong>{num(mesesGeneral[0].avance)} {mesesGeneral[0].avance === 1 ? 'puesto' : 'puestos'}</strong>
               {provConDatos.length > 0 && (() => {
                 const p = provConDatos.map((pr) => ({ pr, a: avancePorMes(regs, valorProvincia(pr)).find((m) => m.mes === mesesGeneral[0].mes)?.avance ?? 0 }))
                   .filter((x) => x.a > 0).map((x) => `${x.a} en ${x.pr}`);
@@ -198,13 +198,13 @@ function DetalleBolsa({ s, datos, actualizar, selector }: { s: BolsaSeguida; dat
               </tbody>
             </table>
           </div>
-          <p className="nota">Puestos que has subido cada mes según los números que apuntas. Cuantas más veces los apuntes, más exacto.</p>
+          <p className="nota">Puestos que has bajado cada mes (por ejemplo, del 100 al 50 son 50 puestos), según los números que apuntas. Cuantas más veces los apuntes, más exacto.</p>
         </details>
       )}
 
       {regs.length > 0 && (
         <details className="tarjeta plegable-tarjeta">
-          <summary>Ver historial de mis números</summary>
+          <summary>Ver historial de mis posiciones</summary>
           <div className="tabla-scroll">
             <table className="tabla">
               <thead>
@@ -302,13 +302,13 @@ function DetalleBolsa({ s, datos, actualizar, selector }: { s: BolsaSeguida; dat
 }
 
 
-/** "+24 ↑" verde si has avanzado; en rojo si tienes más gente delante. */
+/** «bajas 24 puestos» en verde (mejor: menos gente delante); «subes» en rojo. */
 function CeldaAvance({ a }: { a?: number }) {
   if (a === undefined) return <span className="nota">—</span>;
   if (a === 0) return <span className="nota">sin cambios</span>;
   return (
     <span className={`cambio ${a > 0 ? 'bueno' : 'malo'}`}>
-      {a > 0 ? `${num(a)} puestos más cerca` : `${num(-a)} puestos más lejos`}
+      {a > 0 ? `bajas ${num(a)} ${a === 1 ? 'puesto' : 'puestos'}` : `subes ${num(-a)} ${a === -1 ? 'puesto' : 'puestos'}`}
     </span>
   );
 }

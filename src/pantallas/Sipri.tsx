@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { SeccionSipri } from '../App';
-import type { Convocatoria, FilaPlazas, Perfil } from '../datos/tipos';
+import { PROVINCIAS_AND, type Convocatoria, type FilaPlazas, type Perfil } from '../datos/tipos';
 import { Aviso, Fuente } from '../componentes/Comunes';
 import { Icono } from '../componentes/Iconos';
 import { ListaPlazas } from '../componentes/ListaPlazas';
@@ -95,13 +95,54 @@ function Convocados({ perfil, datos }: { perfil: Perfil; datos: Datos }) {
 }
 
 /** Historial de convocatorias: por fecha, plazas convocadas y adjudicadas en tus especialidades y provincias. */
+// Filtro por especialidad y provincia (petición de Nerea, 30-11): por defecto las tuyas, pero se puede
+// elegir cualquier especialidad del catálogo o todas, y cualquier provincia o todas.
+function useFiltro(perfil: Perfil, datos: Datos) {
+  const primera = perfil.bolsas.find((b) => !esVariante(puestoDe(b.bolsaId)))?.bolsaId ?? 'mias';
+  const [esp, setEsp] = useState<string>(primera);
+  const [pro, setPro] = useState<string>('mias');
+  const todosPuestos = datos.catalogo.map((x) => x.puesto);
+  const puestos =
+    esp === 'todas' ? undefined
+    : esp === 'mias' ? perfil.bolsas.flatMap((b) => puestosDeBolsa(baseDe(puestoDe(b.bolsaId)), todosPuestos))
+    : puestosDeBolsa(baseDe(puestoDe(esp)), todosPuestos);
+  const misProv = perfil.bolsas[0]?.provincias ?? [];
+  const prov = pro === 'todas' ? undefined : pro === 'mias' ? (misProv.length ? misProv : undefined) : [pro];
+  const mias = perfil.bolsas.filter((b) => !esVariante(puestoDe(b.bolsaId)));
+  const otras = datos.catalogo.filter((b) => !esVariante(b.puesto) && !mias.some((m) => m.bolsaId === b.id)).sort((a, b) => a.nombre.localeCompare(b.nombre));
+  const controles = (
+    <div className="filtros">
+      <label className="campo compacto">
+        Especialidad
+        <select value={esp} onChange={(e) => setEsp(e.target.value)}>
+          {mias.length > 1 && <option value="mias">Todas mis especialidades</option>}
+          {mias.map((b) => <option key={b.bolsaId} value={b.bolsaId}>{datos.bolsa(b.bolsaId)?.nombre ?? b.bolsaId}</option>)}
+          <option value="todas">Todas las especialidades</option>
+          <optgroup label="Otras especialidades">
+            {otras.map((b) => <option key={b.id} value={b.id}>{b.nombre}</option>)}
+          </optgroup>
+        </select>
+      </label>
+      <label className="campo compacto">
+        Provincia
+        <select value={pro} onChange={(e) => setPro(e.target.value)}>
+          <option value="mias">Mis provincias</option>
+          <option value="todas">Todas las provincias</option>
+          {PROVINCIAS_AND.map((x) => <option key={x} value={x}>{x}</option>)}
+        </select>
+      </label>
+    </div>
+  );
+  return { puestos, prov, controles };
+}
+
 function HistorialConvocatorias({ perfil, datos }: { perfil: Perfil; datos: Datos }) {
-  const puestos = perfil.bolsas.flatMap((b) => puestosDeBolsa(baseDe(puestoDe(b.bolsaId)), datos.catalogo.map((x) => x.puesto)));
-  const prov = perfil.bolsas[0]?.provincias;
+  const { puestos, prov, controles } = useFiltro(perfil, datos);
   const celda = (c: Convocatoria, k: 'plazas' | 'adjudicados') => (c.secciones[k] ? num(sumarPlazas(c.secciones[k]!.filas, puestos, prov).plazas) : '—');
   return (
     <section className="tarjeta">
       <h2>Historial de convocatorias</h2>
+      {controles}
       <div className="tabla-scroll">
         <table className="tabla">
           <thead><tr><th>Fecha</th><th>Plazas*</th><th>Adjudicadas*</th></tr></thead>
@@ -112,7 +153,7 @@ function HistorialConvocatorias({ perfil, datos }: { perfil: Perfil; datos: Dato
           </tbody>
         </table>
       </div>
-      <p className="nota">* De tus especialidades en tus provincias. «—» = aún no publicado.</p>
+      <p className="nota">* De la especialidad y provincia elegidas. «—» = aún no publicado.</p>
     </section>
   );
 }
@@ -140,22 +181,16 @@ function Historicos({ perfil, datos }: { perfil: Perfil; datos: Datos }) {
 }
 
 function Convocatorias({ perfil, datos, modo }: { perfil: Perfil; datos: Datos; modo: 'convocatorias' }) {
-  const [soloMias, setSoloMias] = useState(true);
+  const { puestos, prov, controles } = useFiltro(perfil, datos);
   const listados: Listado[] = modo === 'convocatorias' ? ['plazas'] : ['adjudicados'];
   const lista = datos.convocatorias.slice().reverse().filter((c) => modo === 'convocatorias' || c.secciones.adjudicados);
   const [abierta, setAbierta] = useState<string | null>(lista[0]?.id ?? null);
-  // Incluye las variantes Z.T.S. de cada especialidad (misma bolsa)
-  const puestos = soloMias ? perfil.bolsas.flatMap((b) => puestosDeBolsa(baseDe(puestoDe(b.bolsaId)), datos.catalogo.map((x) => x.puesto))) : undefined;
-  const prov = soloMias ? perfil.bolsas[0]?.provincias : undefined;
 
   if (!lista.length) return <p className="vacio">{modo === 'convocatorias' ? 'Todavía no hay convocatorias leídas.' : 'Todavía no hay adjudicaciones leídas.'}</p>;
 
   return (
     <>
-      <label className="interruptor">
-        <input type="checkbox" checked={soloMias} onChange={(e) => setSoloMias(e.target.checked)} />
-        Solo mis especialidades y provincias
-      </label>
+      {controles}
       {lista.map((c) => (
         <article key={c.id} className="tarjeta">
           <button className="cabecera-plegable" aria-expanded={abierta === c.id} onClick={() => setAbierta(abierta === c.id ? null : c.id)}>

@@ -111,12 +111,12 @@ svg { flex: none; }
 .icono-boton:hover { color: var(--malo); background: var(--verde-tinte-2); }
 
 .campo { display: block; font-weight: 600; margin-top: 14px; font-size: .95rem; }
-.campo input, .selector {
+.campo input, .campo select, .selector {
   display: block; width: 100%; margin-top: 6px; min-height: 48px; padding: 10px 12px;
   font: inherit; font-weight: 400; border: 1px solid var(--borde); border-radius: var(--radio-s);
   background: var(--superficie); color: var(--texto);
 }
-.campo input:focus, .selector:focus { border-color: var(--verde); outline: 3px solid var(--verde-tinte); }
+.campo input:focus, .campo select:focus, .selector:focus { border-color: var(--verde); outline: 3px solid var(--verde-tinte); }
 .error { color: var(--malo); font-weight: 600; }
 
 .grupo { border: 0; padding: 0; margin: 18px 0 0; }
@@ -322,3 +322,8 @@ strong .etiqueta.nueva { margin-left: 8px; vertical-align: middle; font-size: .7
 .pildoras.apiladas button { white-space: normal; }
 .bolsa-vista { margin: -6px 0 10px; font-weight: 700; color: var(--verde); }
 .titulo-seccion { margin: 6px 4px 8px; font-size: 1rem; }
+
+/* Filtros de especialidad y provincia (Seguimiento) */
+.filtros { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+.filtros select { width: 100%; }
+@media (max-width: 380px) { .filtros { grid-template-columns: 1fr; } }

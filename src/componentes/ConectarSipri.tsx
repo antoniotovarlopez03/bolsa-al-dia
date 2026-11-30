@@ -161,8 +161,7 @@ export function ConectarSipri({ perfil, setPerfil }: { perfil: Perfil; setPerfil
       <h2><Icono nombre="sipri" tam={20} /> Mi situación en bolsa</h2>
       {estado !== 'hecho' && (
         <p>
-          Entra en SIPRI con tu localizador, usuario IdEA o certificado y abre <strong>Consultas → Situación provisional en bolsa</strong>.
-          La app leerá tus números sola. Tu contraseña no sale de tu móvil.
+          Entra en SIPRI y abre <strong>Situación provisional en bolsa</strong>: la app lee tus números sola.
         </p>
       )}
       {estado === 'trabajando' && <p className="aviso-caja bloque">SIPRI indica <strong>«No está activo en ninguna bolsa»</strong>: es lo que muestra cuando <strong>estás trabajando</strong> (ocupando una plaza). Tu número de bolsa volverá a aparecer cuando termine tu nombramiento.</p>}
