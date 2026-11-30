@@ -37,7 +37,7 @@ export default function MisBolsas({ perfil, datos, setPerfil }: Props) {
   // Pestañas para elegir bolsa (se repiten dentro de cada tarjeta para cambiar sin subir).
   const selector =
     perfil.bolsas.length > 1 ? (
-      <div className="pildoras envolver" role="tablist" aria-label="Elegir bolsa">
+      <div className="pildoras apiladas" role="tablist" aria-label="Elegir bolsa">
         {perfil.bolsas.map((s) => (
           <button key={s.bolsaId} role="tab" aria-selected={abierta === s.bolsaId} className={abierta === s.bolsaId ? 'activa' : ''} onClick={() => setAbierta(s.bolsaId)}>
             {datos.bolsa(s.bolsaId)?.nombre ?? s.bolsaId}

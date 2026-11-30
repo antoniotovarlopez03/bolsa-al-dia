@@ -338,7 +338,7 @@ strong .etiqueta.nueva { margin-left: 8px; vertical-align: middle; font-size: .7
 .sello-gratis { display: inline-block; margin: 4px 0 10px; padding: 6px 14px; border-radius: 999px; background: var(--verde); color: #fff; font-weight: 800; letter-spacing: .02em; font-size: .9rem; }
 
 /* Elegir bolsa: las pestañas bajan de línea para que se lea el nombre entero */
-.pildoras.envolver { flex-wrap: wrap; border-radius: 16px; }
-.pildoras.envolver button { flex: 1 1 auto; white-space: normal; }
+.pildoras.apiladas { display: grid; grid-template-columns: 1fr; overflow: visible; border-radius: 16px; }
+.pildoras.apiladas button { white-space: normal; }
 .bolsa-vista { margin: -6px 0 10px; font-weight: 700; color: var(--verde); }
 .titulo-seccion { margin: 6px 4px 8px; font-size: 1rem; }
