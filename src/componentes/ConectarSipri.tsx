@@ -1,5 +1,5 @@
 // Botón «Actualizar desde SIPRI» (app de iPhone/Android) o «Pegar desde SIPRI» (web).
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { paso } from '../diag';
 import { actualizarAutomatico, automaticoDisponible, borrarAcceso, guardarAcceso, leerAcceso, type Acceso, type ResultadoAuto } from '../sipri/automatico';
 import { CATALOGO_RESPALDO_NOMBRE } from '../datos/catalogo';
@@ -56,6 +56,23 @@ const textoAuto: Record<string, string> = {
   'sin-respuesta': 'SIPRI no ha respondido. Se volverá a intentar la próxima vez que abras la app.',
 };
 
+const MARCA = 'bolsa-al-dia:acceso-guardado';
+function leerMarcaAcceso(): string | null {
+  try {
+    return localStorage.getItem(MARCA);
+  } catch {
+    return null;
+  }
+}
+function ponerMarcaAcceso(v: string | null) {
+  try {
+    if (v) localStorage.setItem(MARCA, v);
+    else localStorage.removeItem(MARCA);
+  } catch {
+    /* sin almacenamiento */
+  }
+}
+
 /** Ejecuta la actualización automática y la aplica al perfil. Devuelve el código del resultado. */
 export async function ejecutarAuto(acceso: Acceso, perfil: Perfil, setPerfil: (p: Perfil) => void): Promise<string> {
   const r: ResultadoAuto = await actualizarAutomatico(acceso);
@@ -68,27 +85,34 @@ export async function ejecutarAuto(acceso: Acceso, perfil: Perfil, setPerfil: (p
 export function ConectarSipri({ perfil, setPerfil }: { perfil: Perfil; setPerfil: (p: Perfil) => void }) {
   const [estado, setEstado] = useState<'listo' | 'abierto' | 'hecho' | 'nada' | 'trabajando'>('listo');
   const [leidas, setLeidas] = useState<BolsaLeida[]>([]);
+  // Últimas 4 cifras del NIF guardado (marca local, sin datos sensibles). El llavero NO se lee al abrir la
+  // pantalla: en el iPhone, leerlo al montar «Mis bolsas» reiniciaba la app (diagnóstico del 30-11).
+  // Solo se lee al pulsar «Actualizar ahora».
+  const [guardado, setGuardado] = useState<string | null>(() => leerMarcaAcceso());
   const [acceso, setAcceso] = useState<Acceso | null>(null);
   const [nif, setNif] = useState('');
   const [loc, setLoc] = useState('');
   const [auto, setAuto] = useState(leerEstadoAuto());
   const [ocupado, setOcupado] = useState(false);
   const [errorAcceso, setErrorAcceso] = useState('');
-  useEffect(() => {
-    if (esAppNativa()) {
-      paso('llavero: leer');
-      leerAcceso().then((a) => {
-        paso(`llavero: ${a ? 'hay datos' : 'vacío'}`);
-        setAcceso(a);
-      });
-    }
-  }, []);
   if (!esAppNativa()) return <PegarDesdeSipri perfil={perfil} setPerfil={setPerfil} />;
 
-  const actualizarAhora = async (a: Acceso) => {
+  const actualizarAhora = async (dado?: Acceso) => {
     setOcupado(true);
     setErrorAcceso('');
     try {
+      let a = dado ?? acceso;
+      if (!a) {
+        paso('llavero: leer (botón)');
+        a = await leerAcceso();
+        paso(`llavero: ${a ? 'hay datos' : 'vacío'}`);
+        if (!a) {
+          ponerMarcaAcceso(null);
+          setGuardado(null);
+          throw new Error('no hay datos guardados en este móvil; vuelve a escribirlos');
+        }
+        setAcceso(a);
+      }
       await ejecutarAuto(a, perfil, setPerfil);
     } catch (e) {
       setErrorAcceso(`No se ha podido actualizar: ${(e as Error)?.message ?? e}`);
@@ -109,12 +133,16 @@ export function ConectarSipri({ perfil, setPerfil }: { perfil: Perfil; setPerfil
       return setErrorAcceso(`No se ha podido guardar en el llavero del móvil: ${(e as Error)?.message ?? e}. Haz una captura y envíasela al desarrollador.`);
     }
     setAcceso(a);
+    ponerMarcaAcceso(a.nif.slice(-4));
+    setGuardado(a.nif.slice(-4));
     setNif('');
     setLoc('');
     await actualizarAhora(a);
   };
   const quitar = async () => {
     await borrarAcceso();
+    ponerMarcaAcceso(null);
+    setGuardado(null);
     setAcceso(null);
   };
 
@@ -144,16 +172,16 @@ export function ConectarSipri({ perfil, setPerfil }: { perfil: Perfil; setPerfil
         </p>
       )}
       {estado === 'hecho' && <ListaLeidas leidas={leidas} />}
-      {automaticoDisponible() && acceso && (
+      {automaticoDisponible() && guardado && (
         <div className="aviso-caja info bloque">
-          <strong>Datos de acceso guardados</strong> (NIF ····{acceso.nif.slice(-4)}). Pulsa «Actualizar ahora» para traer tus números de SIPRI.
+          <strong>Datos de acceso guardados</strong> (NIF ····{guardado}). Pulsa «Actualizar ahora» para traer tus números de SIPRI.
           {auto && <><br /><span className="nota">Última: {new Date(auto.fecha).toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' })} · {textoAuto[auto.resultado] ?? ''}</span></>}
         </div>
       )}
-      {automaticoDisponible() && acceso ? (
+      {automaticoDisponible() && guardado ? (
         <>
           {errorAcceso && <p className="error" role="alert">{errorAcceso}</p>}
-          <button className="boton principal" disabled={ocupado} onClick={() => actualizarAhora(acceso)}>{ocupado ? 'Entrando en SIPRI… (hasta 45 s)' : 'Actualizar ahora'}</button>
+          <button className="boton principal" disabled={ocupado} onClick={() => actualizarAhora()}>{ocupado ? 'Entrando en SIPRI… (hasta 45 s)' : 'Actualizar ahora'}</button>
           <button className="boton" onClick={quitar}>Borrar mis datos de acceso</button>
         </>
       ) : (
@@ -161,7 +189,7 @@ export function ConectarSipri({ perfil, setPerfil }: { perfil: Perfil; setPerfil
           {estado === 'abierto' ? 'Esperando a SIPRI…' : estado === 'hecho' ? 'Volver a actualizar' : 'Actualizar desde SIPRI'}
         </button>
       )}
-      {automaticoDisponible() && !acceso && (
+      {automaticoDisponible() && !guardado && (
         <details className="plegable">
           <summary>Guardar mis datos para actualizar con un toque</summary>
           <p className="nota">
