@@ -211,16 +211,16 @@ svg { flex: none; }
 
 /* ── Navegación inferior ── */
 .navegacion {
-  position: fixed; bottom: 0; left: 0; right: 0; display: grid; grid-template-columns: repeat(4, 1fr);
+  position: fixed; bottom: 0; left: 0; right: 0; display: grid; grid-template-columns: repeat(5, 1fr);
   background: color-mix(in srgb, var(--superficie) 94%, transparent); backdrop-filter: blur(10px);
   border-top: 1px solid var(--borde);
   padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); z-index: 10;
 }
 .navegacion button {
   display: flex; flex-direction: column; align-items: center; gap: 3px; min-height: 56px;
-  background: none; border: 0; color: var(--suave); font-size: .74rem; font-weight: 600; border-radius: 12px;
+  background: none; border: 0; color: var(--suave); font-size: .7rem; padding: 0 2px; white-space: nowrap; font-weight: 600; border-radius: 12px;
 }
-.navegacion .pastilla { display: grid; place-items: center; width: 52px; height: 30px; border-radius: 999px; transition: background .15s; }
+.navegacion .pastilla { display: grid; place-items: center; width: 48px; height: 30px; border-radius: 999px; transition: background .15s; }
 .navegacion button.activa { color: var(--verde); }
 .navegacion button.activa .pastilla { background: var(--verde-tinte); }
 
@@ -345,3 +345,8 @@ strong .etiqueta.nueva { margin-left: 8px; vertical-align: middle; font-size: .7
 .fila-provincia { display: flex; justify-content: space-between; align-items: center; padding: 5px 0; gap: 8px; }
 .fila-provincia + .fila-provincia { border-top: 1px solid var(--borde); }
 .fila-provincia strong { font-size: 1.1rem; }
+
+/* Botón central «Mis datos» del menú de abajo */
+.navegacion button.central .pastilla { background: var(--verde); color: #fff; }
+.navegacion button.central.activa .pastilla { box-shadow: 0 0 0 3px var(--verde-tinte); }
+.navegacion button.central { color: var(--verde); font-weight: 700; }

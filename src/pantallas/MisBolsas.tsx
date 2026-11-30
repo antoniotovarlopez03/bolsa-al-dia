@@ -1,5 +1,4 @@
 import { ConectarSipri } from '../componentes/ConectarSipri';
-import { ResumenBolsa } from '../componentes/ResumenBolsa';
 import { useEffect, useState, type ReactNode } from 'react';
 import { paso } from '../diag';
 import { URL_SIPRI } from '../datos/catalogo';
@@ -54,10 +53,6 @@ export default function MisBolsas({ perfil, datos, setPerfil }: Props) {
         <h1>Mis bolsas</h1>
         <p className="sub">Tu posición en cada bolsa y por dónde va.</p>
       </header>
-
-      {perfil.bolsas.filter((s) => s.bolsaId === abierta).map((s) => (
-        <ResumenBolsa key={s.bolsaId} s={s} datos={datos} selector={selector} />
-      ))}
 
 
       <ConectarSipri perfil={perfil} setPerfil={setPerfil} />

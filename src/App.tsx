@@ -15,17 +15,19 @@ import Registro from './pantallas/Registro';
 import { leerRegistro } from './registro';
 import Inicio from './pantallas/Inicio';
 import MisBolsas from './pantallas/MisBolsas';
+import MisDatos from './pantallas/MisDatos';
 import Sipri from './pantallas/Sipri';
 import Mas from './pantallas/Mas';
 import { BarraSuperior, EstadoDatos } from './componentes/Comunes';
 import { Icono, type NombreIcono } from './componentes/Iconos';
 
-export type Pestana = 'inicio' | 'bolsas' | 'sipri' | 'mas';
+export type Pestana = 'inicio' | 'bolsas' | 'datos' | 'sipri' | 'mas';
 export type SeccionSipri = 'convocatorias' | 'convocados' | 'historico' | 'estadisticas';
 
 const PESTANAS: Array<{ id: Pestana; texto: string; icono: NombreIcono }> = [
   { id: 'inicio', texto: 'Inicio', icono: 'inicio' },
   { id: 'bolsas', texto: 'Mis bolsas', icono: 'bolsas' },
+  { id: 'datos', texto: 'Mis datos', icono: 'usuario' },
   { id: 'sipri', texto: 'Seguimiento', icono: 'sipri' },
   { id: 'mas', texto: 'Más', icono: 'mas' },
 ];
@@ -141,6 +143,7 @@ export default function App() {
           <>
             {pestana === 'inicio' && <Inicio perfil={perfil} datos={datos} irA={irA} setPerfil={setPerfil} />}
             {pestana === 'bolsas' && <MisBolsas perfil={perfil} datos={datos} setPerfil={setPerfil} />}
+            {pestana === 'datos' && <MisDatos perfil={perfil} datos={datos} irABolsas={() => irA('bolsas')} />}
             {pestana === 'sipri' && <Sipri perfil={perfil} datos={datos} seccion={seccion} setSeccion={setSeccion} />}
           </>
         ) : (
@@ -158,7 +161,7 @@ export default function App() {
         {PESTANAS.map((p) => (
           <button
             key={p.id}
-            className={pestana === p.id ? 'activa' : ''}
+            className={[pestana === p.id ? 'activa' : '', p.id === 'datos' ? 'central' : ''].join(' ').trim()}
             aria-current={pestana === p.id ? 'page' : undefined}
             onClick={() => irA(p.id)}
           >

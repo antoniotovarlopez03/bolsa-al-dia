@@ -82,7 +82,7 @@ export function ResumenBolsa({ s, datos, selector }: { s: BolsaSeguida; datos: D
           })}
         </div>
       )}
-      {!ultimaFecha && <p className="nota">Aún no tienes tus números: pulsa «Actualizar desde SIPRI» aquí debajo.</p>}
+      {!ultimaFecha && <p className="nota">Aún no tienes tus números: pulsa el botón de abajo o ve a «Mis bolsas» → «Actualizar desde SIPRI».</p>}
       <p className="nota">«Bajas» = puestos que has bajado desde la actualización anterior. «Último alcanzado» = número de orden más alto adjudicado en lo que va de curso.</p>
     </section>
   );
