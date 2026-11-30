@@ -327,3 +327,21 @@ strong .etiqueta.nueva { margin-left: 8px; vertical-align: middle; font-size: .7
 .filtros { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
 .filtros select { width: 100%; }
 @media (max-width: 380px) { .filtros { grid-template-columns: 1fr; } }
+
+/* Cuadro resumen «Mi bolsa» (Mis bolsas) */
+.resumen-bolsa { border: 2px solid var(--verde); }
+.resumen-cabecera { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.resumen-cabecera h2 { margin: 0; font-size: 1.35rem; }
+.etiqueta.fuerte-suave { background: var(--verde-tinte); border-color: transparent; color: var(--verde); font-weight: 700; }
+.resumen-sub { margin: 6px 0 12px; color: var(--suave); letter-spacing: .03em; font-size: .9rem; }
+.resumen-cifras { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0 12px; }
+.cifra { background: var(--fondo); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.cifra strong { font-size: 1.7rem; line-height: 1.1; }
+.cifra.destacada strong { color: var(--verde); }
+.cifra-etiqueta { color: var(--suave); font-size: .82rem; }
+.cifra-nota { color: var(--suave); font-size: .72rem; }
+.resumen-provincias { border: 1px solid var(--borde); border-radius: 12px; padding: 10px 12px; }
+.resumen-provincias h3 { margin: 0 0 6px; font-size: 1rem; }
+.fila-provincia { display: flex; justify-content: space-between; align-items: center; padding: 5px 0; gap: 8px; }
+.fila-provincia + .fila-provincia { border-top: 1px solid var(--borde); }
+.fila-provincia strong { font-size: 1.1rem; }

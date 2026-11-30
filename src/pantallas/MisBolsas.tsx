@@ -1,4 +1,5 @@
 import { ConectarSipri } from '../componentes/ConectarSipri';
+import { ResumenBolsa } from '../componentes/ResumenBolsa';
 import { useEffect, useState, type ReactNode } from 'react';
 import { paso } from '../diag';
 import { URL_SIPRI } from '../datos/catalogo';
@@ -54,6 +55,10 @@ export default function MisBolsas({ perfil, datos, setPerfil }: Props) {
         <p className="sub">Tu posición en cada bolsa y por dónde va.</p>
       </header>
 
+      {perfil.bolsas.filter((s) => s.bolsaId === abierta).map((s) => (
+        <ResumenBolsa key={s.bolsaId} s={s} datos={datos} selector={selector} />
+      ))}
+
 
       <ConectarSipri perfil={perfil} setPerfil={setPerfil} />
 
@@ -84,8 +89,6 @@ export default function MisBolsas({ perfil, datos, setPerfil }: Props) {
         {perfil.bolsas.every((s) => !s.registros.length) && <p className="nota">Aún no tienes tus números: usa el botón de arriba.</p>}
       </section>
 
-      {perfil.bolsas.length > 1 && <h2 className="titulo-seccion">Elige la bolsa que quieres ver</h2>}
-      {selector}
 
       {perfil.bolsas.filter((s) => s.bolsaId === abierta).map((s) => (
         <DetalleBolsa key={s.bolsaId} s={s} datos={datos} actualizar={(c) => actualizar(s.bolsaId, c)} selector={selector} />

@@ -6,7 +6,7 @@ import { paso } from '../diag';
 import { fechaCorta, num } from '../utilidades';
 import { GraficaLinea } from './Graficas';
 
-const PROVINCIAS = ['Almería', 'Cádiz', 'Córdoba', 'Granada', 'Huelva', 'Jaén', 'Málaga', 'Sevilla'];
+export const PROVINCIAS = ['Almería', 'Cádiz', 'Córdoba', 'Granada', 'Huelva', 'Jaén', 'Málaga', 'Sevilla'];
 
 interface Historico {
   puesto: string;
@@ -14,7 +14,7 @@ interface Historico {
   filas: Array<[number, number, number]>; // [índice de fecha, orden, índice de provincia]
 }
 
-const cursoDe = (iso: string) => {
+export const cursoDe = (iso: string) => {
   const [a, m] = iso.split('-').map(Number);
   const ini = m >= 9 ? a : a - 1;
   return `${ini}/${String((ini + 1) % 100).padStart(2, '0')}`;

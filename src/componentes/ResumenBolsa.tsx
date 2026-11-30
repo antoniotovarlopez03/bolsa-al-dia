@@ -1,50 +1,89 @@
-// Dato público de la última convocatoria para una bolsa + comparación ORIENTATIVA con el número del docente.
-import type { Convocatoria } from '../datos/tipos';
-import { Ayuda, TEXTO_RANGO } from './Comunes';
-import { fechaCorta, num } from '../utilidades';
-import { Icono } from './Iconos';
+// Cuadro resumen «Mi bolsa» al inicio de Mis bolsas (petición de Nerea, 30-11-2026): orden general, situación
+// hoy, cuántos puestos has bajado desde la última actualización, último nº alcanzado EN TODO EL CURSO (no en una
+// convocatoria suelta) y situación por provincias.
+import type { ReactNode } from 'react';
+import type { BolsaSeguida } from '../datos/tipos';
+import { type Datos, fechaCorta, hoyISO, num, puestoDe, ultimosDos, valorProvincia, valorSituacion } from '../utilidades';
+import { PROVINCIAS, cursoDe, useHistorico } from './HistoricoBolsa';
 
-export function ResumenConvocados({ conv, puesto, miOrden }: { conv?: Convocatoria; puesto: string; miOrden?: number }) {
-  if (!conv?.secciones.convocados) return <p className="nota">Aún no hay listados de convocados leídos.</p>;
-  const r = conv.secciones.convocados.porPuesto[puesto];
+function Cambio({ actual, anterior }: { actual?: number; anterior?: number }) {
+  if (actual === undefined || anterior === undefined || actual === anterior) return null;
+  const bajas = anterior - actual;
   return (
-    <div className="dato-publico">
-      <p className="etq">Convocatoria del {fechaCorta(conv.fecha)}</p>
-      {r ? (
-        <>
-          <p>
-            <strong>{num(r.convocados)}</strong> {r.convocados === 1 ? 'persona convocada' : 'personas convocadas'} de esta bolsa,
-            con número de orden del <strong>{num(r.ordenMin)}</strong> al <strong>{num(r.ordenMax)}</strong>.
-          </p>
-          {miOrden !== undefined && r.ordenes && (
-            r.ordenes.includes(miOrden) ? (
-              <p className="convocado si">
-                <Icono nombre="check" tam={20} />
+    <span className={`cambio ${bajas > 0 ? 'bueno' : 'malo'}`}>
+      {bajas > 0 ? `bajas ${num(bajas)}` : `subes ${num(-bajas)}`}
+    </span>
+  );
+}
+
+export function ResumenBolsa({ s, datos, selector }: { s: BolsaSeguida; datos: Datos; selector?: ReactNode }) {
+  const regs = [...s.registros].sort((a, b) => a.fecha.localeCompare(b.fecha));
+  const orden = ultimosDos(regs, (r) => r.ordenEnBolsa);
+  const situ = ultimosDos(regs, valorSituacion);
+  const ultimaFecha = regs.at(-1)?.fecha;
+
+  // Provincias: las que tienen número en SIPRI (o, si no, las elegidas por el docente).
+  const conNumero = Object.keys(regs.at(-1)?.porProvincia ?? {});
+  const provincias = conNumero.length ? conNumero : s.provincias;
+
+  // Último número de orden adjudicado en todo el curso actual (en tus provincias, si las tienes elegidas).
+  const historico = useHistorico(puestoDe(s.bolsaId));
+  const curso = cursoDe(hoyISO());
+  let alcanzado: number | undefined;
+  if (historico) {
+    const idx = new Set(s.provincias.map((p) => PROVINCIAS.indexOf(p)));
+    for (const [fi, o, pi] of historico.filas) {
+      if (cursoDe(historico.fechas[fi]) !== curso) continue;
+      if (s.provincias.length && !idx.has(pi)) continue;
+      if (alcanzado === undefined || o > alcanzado) alcanzado = o;
+    }
+  }
+  const [ini] = curso.split('/');
+  const cursoLargo = `${ini}/${Number(ini) + 1}`;
+  const nombre = datos.bolsa(s.bolsaId)?.nombre ?? s.bolsaId;
+
+  return (
+    <section className="tarjeta resumen-bolsa">
+      <div className="resumen-cabecera">
+        <h2>Mi bolsa</h2>
+        {ultimaFecha ? <span className="etiqueta fuerte-suave">Actualizada {fechaCorta(ultimaFecha)}</span> : <span className="etiqueta">Sin datos</span>}
+      </div>
+      <p className="resumen-sub">{nombre.toUpperCase()} · {cursoLargo}</p>
+      {selector}
+      <div className="resumen-cifras">
+        <div className="cifra">
+          <span className="cifra-etiqueta">Orden general</span>
+          <strong>{num(orden.actual)}</strong>
+        </div>
+        <div className="cifra">
+          <span className="cifra-etiqueta">Situación hoy</span>
+          <strong>{num(situ.actual)}</strong>
+          <Cambio actual={situ.actual} anterior={situ.anterior} />
+        </div>
+        <div className="cifra destacada">
+          <span className="cifra-etiqueta">Último alcanzado</span>
+          <strong>{historico === undefined ? '…' : num(alcanzado)}</strong>
+          <span className="cifra-nota">en el curso{s.provincias.length ? ', en tus provincias' : ''}</span>
+        </div>
+      </div>
+      {provincias.length > 0 && (
+        <div className="resumen-provincias">
+          <h3>Situación por provincias</h3>
+          {provincias.map((p) => {
+            const v = ultimosDos(regs, valorProvincia(p));
+            return (
+              <div key={p} className="fila-provincia">
+                <span>{p}</span>
                 <span>
-                  <strong>Tu número ({num(miOrden)}) está entre los convocados.</strong> Revisa SIPRI y presenta tu solicitud en plazo.
+                  <Cambio actual={v.actual} anterior={v.anterior} /> <strong>{num(v.actual)}</strong>
                 </span>
-              </p>
-            ) : (
-              <p className="convocado no">
-                Tu número ({num(miOrden)}) <strong>no aparece</strong> entre los convocados de esta bolsa
-                {r.ordenMax !== null && miOrden > r.ordenMax && ` (el mayor convocado es el ${num(r.ordenMax)})`}.
-              </p>
-            )
-          )}
-          {miOrden !== undefined && !r.ordenes && r.ordenMax !== null && (
-            <p className="comparacion">
-              {miOrden <= r.ordenMax
-                ? `Tu orden en bolsa (${num(miOrden)}) está dentro del rango convocado.`
-                : `Tu orden en bolsa (${num(miOrden)}) está ${num(miOrden - r.ordenMax)} puestos por encima del mayor número convocado.`}
-              <span className="nota"> Orientativo, no oficial.</span>
-            </p>
-          )}
-          {miOrden === undefined && <p className="nota">Apunta tu orden en bolsa en "Mis bolsas" y te diremos si estás convocado.</p>}
-          <Ayuda titulo="¿Por qué hay un rango y no un único número?">{TEXTO_RANGO}</Ayuda>
-        </>
-      ) : (
-        <p>No se convocó a nadie de esta bolsa.</p>
+              </div>
+            );
+          })}
+        </div>
       )}
-    </div>
+      {!ultimaFecha && <p className="nota">Aún no tienes tus números: pulsa «Actualizar desde SIPRI» aquí debajo.</p>}
+      <p className="nota">«Bajas» = puestos que has bajado desde la actualización anterior. «Último alcanzado» = número de orden más alto adjudicado en lo que va de curso.</p>
+    </section>
   );
 }
