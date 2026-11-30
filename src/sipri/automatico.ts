@@ -4,10 +4,10 @@
 // · Al abrir la app: navegador interno OCULTO → acceso con localizador → «Situación provisional en bolsa»
 //   → «Situación tiempo real en bolsa» → se leen los números en el móvil y se cierra.
 import { Capacitor } from '@capacitor/core';
-import { SecureStorage, KeychainAccess } from '@aparajita/capacitor-secure-storage';
+import { SecureStoragePlugin } from 'capacitor-secure-storage-plugin';
 import { EXTRACTOR, leerConsulta, sinBolsaActiva, type BolsaLeida } from './leer';
 
-const CLAVE = 'bolsasur-acceso-sipri';
+const CLAVE = 'bolsasur-acceso-sipri-v2';
 const URL_LOCALIZADOR = 'https://sipri.juntadeandalucia.es/sipri/acceso/localizador';
 const ESPERA_MAX_MS = 45000;
 
@@ -18,36 +18,27 @@ export interface Acceso {
 
 export type ResultadoAuto = BolsaLeida[] | 'trabajando' | 'credenciales' | 'sin-respuesta';
 
-/** El complemento del llavero solo existe desde la versión 1.0 (4) de la app. */
-export const automaticoDisponible = () => Capacitor.isNativePlatform() && Capacitor.isPluginAvailable('SecureStorage');
+/** Complemento del llavero (capacitor-secure-storage-plugin) desde la versión 1.0 (7) de la app. El anterior
+ *  (@aparajita) reiniciaba la app al leer en el iPhone (30-11-2026). Con versiones anteriores, no se ofrece. */
+export const automaticoDisponible = () => Capacitor.isNativePlatform() && Capacitor.isPluginAvailable('SecureStoragePlugin');
 
 export async function guardarAcceso(a: Acceso) {
-  try {
-    await SecureStorage.setSynchronize(false); // no se copia a iCloud
-  } catch {
-    /* si no se puede cambiar, se guarda igualmente en este dispositivo */
-  }
-  try {
-    await SecureStorage.set(CLAVE, JSON.stringify(a), false, false, KeychainAccess.whenUnlockedThisDeviceOnly);
-  } catch {
-    // Segundo intento con las opciones por defecto del llavero
-    await SecureStorage.setItem(CLAVE, JSON.stringify(a));
-  }
+  await SecureStoragePlugin.set({ key: CLAVE, value: JSON.stringify(a) });
 }
 
 export async function leerAcceso(): Promise<Acceso | null> {
   if (!automaticoDisponible()) return null;
   try {
-    const v = (await SecureStorage.get(CLAVE, false, false).catch(() => null)) ?? (await SecureStorage.getItem(CLAVE).catch(() => null));
-    return typeof v === 'string' ? (JSON.parse(v) as Acceso) : null;
+    const { value } = await SecureStoragePlugin.get({ key: CLAVE });
+    return value ? (JSON.parse(value) as Acceso) : null;
   } catch {
-    return null;
+    return null; // no hay nada guardado
   }
 }
 
 export async function borrarAcceso() {
   try {
-    await SecureStorage.remove(CLAVE, false).catch(() => SecureStorage.removeItem(CLAVE));
+    await SecureStoragePlugin.remove({ key: CLAVE });
   } catch {
     /* no había nada */
   }
