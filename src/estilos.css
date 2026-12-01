@@ -355,3 +355,6 @@ strong .etiqueta.nueva { margin-left: 8px; vertical-align: middle; font-size: .7
 .cabecera-provincias { color: var(--suave); font-size: .78rem; }
 .ultimo-prov { color: var(--verde); font-weight: 700; }
 a.boton { text-decoration: none; text-align: center; }
+.boton-app-store { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 20px auto 8px; max-width: 280px; padding: 12px 24px; background: #000; color: #fff; border-radius: 14px; text-decoration: none; }
+.boton-app-store span { display: flex; flex-direction: column; font-size: 1.6rem; font-weight: 600; line-height: 1.05; letter-spacing: -0.02em; text-align: left; }
+.boton-app-store small { font-size: 0.8rem; font-weight: 400; letter-spacing: 0; }
