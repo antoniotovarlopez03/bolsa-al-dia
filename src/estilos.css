@@ -354,3 +354,4 @@ strong .etiqueta.nueva { margin-left: 8px; vertical-align: middle; font-size: .7
 .fila-provincia > span:nth-child(n+2) { text-align: right; }
 .cabecera-provincias { color: var(--suave); font-size: .78rem; }
 .ultimo-prov { color: var(--verde); font-weight: 700; }
+a.boton { text-decoration: none; text-align: center; }

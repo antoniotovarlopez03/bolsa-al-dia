@@ -12,7 +12,7 @@ Contacto: hola@bolsasur.es · Web: https://www.bolsasur.es (mientras: https://bo
 Sigue tus bolsas docentes de Andalucía y las convocatorias de SIPRI. Gratis.
 
 ## Texto promocional (App Store, 170)
-Convocatorias, plazas y adjudicaciones de SIPRI para tus especialidades y provincias, y tu orden en bolsa en el móvil. Gratis y sin anuncios.
+Convocatorias, plazas y adjudicaciones de SIPRI de tus especialidades y provincias, y tu orden en bolsa. Gratis, sin anuncios y con cuenta gratuita que puedes borrar.
 
 ## Palabras clave (App Store, 100)
 sipri,interinos,bolsa,docentes,andalucía,oposiciones,profesores,convocatoria,adjudicación,maestros

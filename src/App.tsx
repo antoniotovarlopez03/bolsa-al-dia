@@ -12,6 +12,7 @@ import type { Perfil } from './datos/tipos';
 import type { Datos } from './utilidades';
 import Bienvenida from './pantallas/Bienvenida';
 import Registro from './pantallas/Registro';
+import SoloAppStore, { debeUsarAppStore } from './pantallas/SoloAppStore';
 import { leerRegistro } from './registro';
 import Inicio from './pantallas/Inicio';
 import MisBolsas from './pantallas/MisBolsas';
@@ -115,6 +116,9 @@ export default function App() {
     if (s) setSeccion(s);
     window.scrollTo(0, 0);
   };
+
+  // En iPhone/iPad (web), solo con la app de App Store (decisión de Antonio, 01-12-2026)
+  if (debeUsarAppStore()) return <SoloAppStore />;
 
   // Registro con correo obligatorio para entrar (decisión de Antonio, 29-11-2026)
   if (!registro) return <Registro onHecho={setRegistro} />;
