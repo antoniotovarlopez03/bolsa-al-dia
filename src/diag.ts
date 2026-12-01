@@ -54,7 +54,10 @@ export function iniciarDiagnostico(): string[] | null {
   document.addEventListener('visibilitychange', () => (document.visibilityState === 'hidden' ? marcarCerrada() : reabrir()));
   window.addEventListener('error', (e) => paso(`ERROR ${e.message}`));
   window.addEventListener('unhandledrejection', (e) => paso(`PROMESA ${(e.reason as Error)?.message ?? String(e.reason)}`));
-  return anterior && !anterior.cerrada && anterior.pasos.length ? [...anterior.pasos, `(siguió viva hasta ${anterior.latido ?? 0}s)`, navigator.userAgent.slice(0, 120)] : null;
+  // Solo si murió en el primer minuto (fallo real al abrir). Si llevaba más tiempo, lo normal es que iOS la cerrara
+  // estando en segundo plano o con el móvil bloqueado: no se avisa (salía la caja amarilla sin motivo, 01-12-2026).
+  const murioPronto = (anterior?.latido ?? 0) < 60;
+  return anterior && !anterior.cerrada && murioPronto && anterior.pasos.length ? [...anterior.pasos, `(siguió viva hasta ${anterior.latido ?? 0}s)`, navigator.userAgent.slice(0, 120)] : null;
 }
 
 /** Caja con los pasos de la sesión que terminó de golpe (se cierra con un toque). */
