@@ -11,7 +11,9 @@ workflows:
       app_store_connect: Repasa App Store
     environment:
       node: 22
-      xcode: latest
+      # Xcode 26 (SDK iOS 26), NO «latest»: con el SDK de iOS 27 y sin ciclo de vida UIScene, la app se cierra
+      # al abrir en iOS 27 (TN3187; usuarias con iOS 27.2.1, 01-12-2026). Volver a latest solo tras adoptar UIScene.
+      xcode: 26.6
       cocoapods: default
       ios_signing:
         distribution_type: app_store
