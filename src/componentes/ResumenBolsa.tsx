@@ -92,6 +92,7 @@ export function ResumenBolsa({ s, datos, selector }: { s: BolsaSeguida; datos: D
           })}
         </div>
       )}
+      <p className="aviso-caja bloque">Estos números pueden no ser exactos en función de la adjudicación de los puestos voluntarios.</p>
       {!ultimaFecha && <p className="nota">Aún no tienes tus números: pulsa el botón de abajo o ve a «Mis bolsas» → «Actualizar desde SIPRI».</p>}
       <p className="nota">«Bajas» = puestos que has bajado desde la actualización anterior. «Último alcanzado» y «Último adjudicado» = número de orden más alto adjudicado en lo que va de curso (en cada provincia, en la tabla).</p>
     </section>

@@ -71,7 +71,12 @@ async function convocatoriasDelCurso(curso) {
 
 /** Puestos Z.T.S. (ZT590018…) no tienen bolsa propia: se cubren con la bolsa de la especialidad (00590018…). */
 // Variantes sin bolsa propia (todo lo que no es 00… ni bilingüe 1x…): se suman a su especialidad.
-const baseDeZTS = (p) => (/^[0-9A-Z]{2}59/.test(p) && !p.startsWith('00') && !/^1\d/.test(p) ? '00' + p.slice(2) : null);
+// Puestos con código «00…» que tampoco tienen bolsa propia: tiran de otra (Nerea, 01-12-2026). Igual en src/utilidades.ts.
+const MISMA_BOLSA = { '00597060': '00597036', '00597061': '00597037', '00597027': '00597034' };
+const baseDeZTS = (p) => {
+  const b = /^[0-9A-Z]{2}59/.test(p) && !p.startsWith('00') && !/^1\d/.test(p) ? '00' + p.slice(2) : p;
+  return MISMA_BOLSA[b] ?? (b === p ? null : b);
+};
 
 /** Reescribe los ficheros por especialidad { puesto, fechas: [...], filas: [[iFecha, orden, iProv], …] }.
  *  El de cada especialidad incluye también sus plazas Z.T.S. (misma bolsa). */

@@ -79,8 +79,15 @@ export const puestoDe = (bolsaId: string) => bolsaId.replace(/^AND-/, '');
 /** Variantes SIN bolsa propia (Z.T.S., salud mental, ed. inclusiva, acompañamiento, PROA, apoyo, FP dual…):
  *  se cubren con la bolsa de su especialidad (ZT590018 → 00590018). Solo las bilingües (10…, 11…, 12…, 13…, 15…)
  *  tienen bolsa propia. Información de la clienta (docente interina). */
-export const esVariante = (puesto: string) => /^[0-9A-Z]{2}59/.test(puesto) && !puesto.startsWith('00') && !/^1\d/.test(puesto);
-export const baseDe = (puesto: string) => (esVariante(puesto) ? '00' + puesto.slice(2) : puesto);
+const esPrefijoVariante = (puesto: string) => /^[0-9A-Z]{2}59/.test(puesto) && !puesto.startsWith('00') && !/^1\d/.test(puesto);
+/** Puestos «00…» que tampoco tienen bolsa propia: tiran de otra (Nerea, 01-12-2026): PT ESO → Pedagogía Terapéutica,
+ *  AL ESO → Audición y Lenguaje, E. Física (secundaria, cuerpo 597) → E. Física. Igual en robot/historico.mjs. */
+const MISMA_BOLSA: Record<string, string> = { '00597060': '00597036', '00597061': '00597037', '00597027': '00597034' };
+export const baseDe = (puesto: string) => {
+  const b = esPrefijoVariante(puesto) ? '00' + puesto.slice(2) : puesto;
+  return MISMA_BOLSA[b] ?? b;
+};
+export const esVariante = (puesto: string) => baseDe(puesto) !== puesto;
 /** Puestos que se cubren con la bolsa de una especialidad: ella misma y sus variantes conocidas. */
 /** Puestos de APOYO (área de lengua y CCSS, científica o tecnológica, compensación y sus variantes): no son una
  *  bolsa, se cubren con varias. Sus plazas salen en convocatorias, pero no hay estadísticas fiables (Nerea, 30-11). */
