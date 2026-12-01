@@ -5,8 +5,11 @@ import { esAppNativa } from '../nativo';
 
 export const ENLACE_APP_STORE = 'https://apps.apple.com/es/app/bolsa-sur/id6840082105';
 
+// DESACTIVADO (01-12-2026): la app de App Store se cierra al abrir en algunos iPhone. Volver a true cuando se arregle.
+const OBLIGAR_APP_STORE = false as boolean;
+
 export const debeUsarAppStore = () => {
-  if (esAppNativa()) return false;
+  if (!OBLIGAR_APP_STORE || esAppNativa()) return false;
   const ua = navigator.userAgent;
   return /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 };
