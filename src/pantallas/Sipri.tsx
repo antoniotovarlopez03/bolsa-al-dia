@@ -195,7 +195,7 @@ function Convocatorias({ perfil, datos, modo }: { perfil: Perfil; datos: Datos; 
         <article key={c.id} className="tarjeta">
           <button className="cabecera-plegable" aria-expanded={abierta === c.id} onClick={() => setAbierta(abierta === c.id ? null : c.id)}>
             <span>
-              <strong>{modo === 'convocatorias' ? 'Convocatoria' : 'Adjudicación'} del {fechaLarga(c.fecha)}{modo === 'convocatorias' && esNueva(c.id) && <span className="etiqueta nueva">Nueva</span>}</strong>
+              <strong className="titulo-conv">{modo === 'convocatorias' ? 'Convocatoria' : 'Adjudicación'} del {fechaLarga(c.fecha)}{modo === 'convocatorias' && esNueva(c.id) && <span className="etiqueta nueva">Nueva</span>}</strong>
               <small>{resumenLinea(c, listados, puestos, prov)}</small>
             </span>
             <Icono nombre="abajo" />

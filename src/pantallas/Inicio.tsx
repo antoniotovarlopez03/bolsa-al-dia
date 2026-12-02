@@ -32,7 +32,7 @@ export default function Inicio({ perfil, datos, irA }: Props) {
 
       {datos.novedades.length > 0 && (
         <section aria-labelledby="t-notas">
-          <h2 id="t-notas">Avisos de SIPRI</h2>
+          <h2 id="t-notas" className="titulo-inicio">Avisos de SIPRI</h2>
           <div className="tarjeta"><NotasSipri notas={datos.novedades} /></div>
         </section>
       )}
@@ -40,7 +40,7 @@ export default function Inicio({ perfil, datos, irA }: Props) {
 
 
       <section aria-labelledby="t-nov">
-        <h2 id="t-nov">Últimas convocatorias</h2>
+        <h2 id="t-nov" className="titulo-inicio">Últimas convocatorias</h2>
         <ul className="novedades">
           {datos.convocatorias.slice(-4).reverse().map((c) => {
             const s = c.secciones;
