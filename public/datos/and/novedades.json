@@ -1,7 +1,14 @@
 {
- "actualizado": "2026-12-01T12:20:31.620Z",
+ "actualizado": "2026-12-02T04:51:33.203Z",
  "fuente": "https://sipri.juntadeandalucia.es/sipri/",
  "notas": [
+  {
+   "id": "2026-12-02T00:00:00|AVISO: ÚNICA WEB OFICIAL DE SIPRI",
+   "fecha": "2026-12-02T00:00:00",
+   "titulo": "AVISO: ÚNICA WEB OFICIAL DE SIPRI",
+   "texto": "Recuerde que la única dirección oficial del Sistema SIPRI es:\nhttps://sipri.juntadeandalucia.es\nRealice todas sus gestiones con total garantía jurídica únicamente a través de este portal web oficial y siga la información en los canales oficiales de la Consejería de Educación de la Junta de Andalucía. Cualquier otro canal, por similar que sea el nombre, no es oficial ni depende de la Junta de Andalucía por lo que no tiene ninguna validez oficial.",
+   "enlaces": []
+  },
   {
    "id": "2026-12-01T13:15:07|NOTA INFORMATIVA SOBRE EL PROCEDIMIENTO DE RECONOCIMIENTO DE",
    "fecha": "2026-12-01T13:15:07",
