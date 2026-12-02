@@ -7,7 +7,7 @@ import { PROVINCIAS_AND, type BolsaSeguida, type Perfil, type Provincia, type Re
 import { esAppNativa } from '../nativo';
 import { conectarConSipri } from '../sipri/conectar';
 import { leerTextoPegado, sinBolsaActiva, type BolsaLeida } from '../sipri/leer';
-import { hoyISO, num } from '../utilidades';
+import { fusionarRegistro, hoyISO, num } from '../utilidades';
 import { Icono } from './Iconos';
 
 /** Pasa lo leído de SIPRI al perfil: actualiza las bolsas seguidas y añade las nuevas. */
@@ -25,7 +25,7 @@ export function aplicarLectura(perfil: Perfil, leidas: BolsaLeida[]): Perfil {
     };
     const i = bolsas.findIndex((s) => s.bolsaId === id);
     if (i >= 0) {
-      bolsas[i] = { ...bolsas[i], registros: [...bolsas[i].registros.filter((r) => r.fecha !== fecha), registro] };
+      bolsas[i] = { ...bolsas[i], registros: fusionarRegistro(bolsas[i].registros, registro) };
     } else {
       const provincias = (Object.keys(b.porProvincia) as Provincia[]).filter((p) => PROVINCIAS_AND.includes(p));
       bolsas.push({ bolsaId: id, provincias: provincias.length ? provincias : perfil.bolsas[0]?.provincias ?? [], disponibilidad: 'activo', registros: [registro] });

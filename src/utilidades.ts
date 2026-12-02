@@ -48,6 +48,17 @@ export const valorSituacion: LectorValor = (r) => r.situacionTiempoReal ?? r.sit
 export const valorProvincia = (p: string): LectorValor => (r) => r.porProvincia?.[p as keyof typeof r.porProvincia];
 
 /** Último y penúltimo valor apuntados (y la fecha del último). */
+/** Añade un registro: si ya hay uno del mismo día, lo COMPLETA (los números que no traiga el nuevo se conservan).
+ *  Antes se sustituía entero y se perdía, p. ej., el orden en bolsa al leer después la situación (01-12-2026). */
+export function fusionarRegistro(regs: RegistroPosicion[], nuevo: RegistroPosicion): RegistroPosicion[] {
+  const previo = regs.find((r) => r.fecha === nuevo.fecha);
+  const definidos = Object.fromEntries(Object.entries(nuevo).filter(([, v]) => v !== undefined)) as RegistroPosicion;
+  const fusion: RegistroPosicion = previo
+    ? { ...previo, ...definidos, ...(previo.porProvincia || nuevo.porProvincia ? { porProvincia: { ...previo.porProvincia, ...nuevo.porProvincia } } : {}) }
+    : nuevo;
+  return [...regs.filter((r) => r.fecha !== nuevo.fecha), fusion];
+}
+
 export function ultimosDos(regs: RegistroPosicion[], valor: LectorValor) {
   const v = regs.filter((r) => valor(r) !== undefined).sort((a, b) => a.fecha.localeCompare(b.fecha));
   const a = v.at(-1), b = v.at(-2);

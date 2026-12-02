@@ -10,7 +10,7 @@ import { GraficaLinea } from '../componentes/Graficas';
 import { Icono } from '../componentes/Iconos';
 import { EvolucionAdjudicados } from '../componentes/HistoricoBolsa';
 import {
-  type Datos, avancePorMes, fechaCorta, hoyISO, nombreMes, num, puestoDe, serie, ultimosDos, valorOrden,
+  type Datos, avancePorMes, fechaCorta, hoyISO, nombreMes, num, puestoDe, serie, ultimosDos, valorOrden, fusionarRegistro,
   valorProvincia,
   valorSituacion, baseDe, esVariante,
 } from '../utilidades';
@@ -121,7 +121,7 @@ function DetalleBolsa({ s, datos, actualizar, selector }: { s: BolsaSeguida; dat
     setError('');
     const nuevo: RegistroPosicion = { fecha, ordenEnBolsa: o, situacionTrasAdjudicacion: t, situacionTiempoReal: r };
     if (Object.keys(porProvincia ?? {}).length) nuevo.porProvincia = porProvincia;
-    actualizar((x) => ({ ...x, registros: [...x.registros.filter((g) => g.fecha !== fecha), nuevo] }));
+    actualizar((x) => ({ ...x, registros: fusionarRegistro(x.registros, nuevo) }));
     setOrden('');
     setTrasAdj('');
     setReal('');
