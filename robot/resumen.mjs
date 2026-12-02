@@ -133,7 +133,7 @@ async function google() {
     } catch (e) {
       r.errorDescargas = e.message;
     }
-  } else r.errorDescargas = 'falta PLAY_BUCKET';
+  } else r.errorDescargas = 'Google aún no da este dato en prueba cerrada';
   return r;
 }
 
@@ -194,10 +194,28 @@ function enviar({ para, asunto, texto }) {
   });
 }
 
-const [a, g] = await Promise.all([apple().catch((e) => ({ nota: `error: ${e.message}` })), google().catch((e) => ({ nota: `error: ${e.message}` }))]);
+// Cuentas registradas (solo cifras, de la API pública de la web).
+async function cuentas() {
+  const res = await fetch('https://www.bolsasur.es/api/registro');
+  if (!res.ok) throw new Error(`error ${res.status}`);
+  return res.json();
+}
+
+const [a, g, c] = await Promise.all([
+  apple().catch((e) => ({ nota: `error: ${e.message}` })),
+  google().catch((e) => ({ nota: `error: ${e.message}` })),
+  cuentas().catch((e) => ({ error: e.message })),
+]);
+const bloqueCuentas = c.error
+  ? `Cuentas registradas: — (${c.error})\n`
+  : [
+      `Cuentas registradas: ${c.total}`,
+      ...(c.porPlataforma ? [`  Desde iPhone: ${c.porPlataforma.ios} · Android: ${c.porPlataforma.android} · Web: ${c.porPlataforma.web}`] : []),
+      ...(c.avisos ? [`  Móviles con avisos activos: iPhone ${c.avisos.iphone} · Android ${c.avisos.android} · Web ${c.avisos.web}`] : []),
+    ].join('\n') + '\n';
 const total = (a.resenas?.length ?? 0) + (g.resenas?.length ?? 0);
-const asunto = `Bolsa Sur · ${fechaISO(ayer)} · ${a.descargas ?? '–'} descargas iPhone${a.total !== undefined ? ` (${a.total} en total)` : ''} · ${g.descargas ?? '–'} Android${total ? ` · ${total} reseñas nuevas` : ''}`;
-const texto = `Resumen diario de Bolsa Sur\nEste correo te llegará cada día a las 8:30 con las descargas y reseñas del día anterior.\n\n${bloque('iPhone (App Store)', a)}\n${bloque('Android (Google Play)', g)}\nApple y Google publican las cifras con 1-2 días de retraso.\n`;
+const asunto = `Bolsa Sur · ${fechaISO(ayer)}${c.total !== undefined ? ` · ${c.total} cuentas` : ''} · ${a.descargas ?? '–'} descargas iPhone${a.total !== undefined ? ` (${a.total} en total)` : ''} · ${g.descargas ?? '–'} Android${total ? ` · ${total} reseñas nuevas` : ''}`;
+const texto = `Resumen diario de Bolsa Sur\nEste correo te llegará cada día a las 8:30 con las descargas y reseñas del día anterior.\n\n${bloqueCuentas}\n${bloque('iPhone (App Store)', a)}\n${bloque('Android (Google Play)', g)}  (Mientras la app de Android esté en prueba cerrada, Google no da descargas: la cifra orientativa son las cuentas creadas desde Android.)\n\nApple y Google publican las cifras con 1-2 días de retraso.\n`;
 console.log(asunto + '\n\n' + texto);
 
 const para = (env.RESUMEN_PARA ?? '').split(',').map((x) => x.trim()).filter(Boolean);

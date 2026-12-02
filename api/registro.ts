@@ -4,14 +4,18 @@
 // DELETE /api/registro  { correo, contrasena }                                           → borra la cuenta
 // GET    /api/registro  → solo el número total de cuentas (sin correos), para que Antonio vea cuántas hay.
 import {
-  anotarFallo, borrarCorreo, comprobarCuenta, contrasenaValida, correoValido, crearCuenta, demasiadosIntentos, json,
-  registroConfigurado, totalRegistros,
+  anotarFallo, borrarCorreo, comprobarCuenta, contarAvisos, contrasenaValida, correoValido, crearCuenta, demasiadosIntentos, json,
+  listarCuentas, registroConfigurado, totalRegistros,
 } from './_comun.js';
 
 export async function GET() {
   if (!registroConfigurado) return json({ total: 0 });
   try {
-    return json({ total: await totalRegistros() });
+    // Solo cifras (nunca correos): cuentas por plataforma y móviles con avisos activos (para el resumen diario).
+    const [cuentas, avisos] = await Promise.all([listarCuentas(), contarAvisos()]);
+    const porPlataforma = { ios: 0, android: 0, web: 0 } as Record<string, number>;
+    for (const c of cuentas) porPlataforma[c.plataforma in porPlataforma ? c.plataforma : 'web']++;
+    return json({ total: await totalRegistros(), porPlataforma, avisos });
   } catch {
     return json({ error: 'No disponible' }, 500);
   }

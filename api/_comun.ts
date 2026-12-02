@@ -288,6 +288,40 @@ export async function anotarFallo(correo: string) {
   await redis('EXPIRE', k, '3600');
 }
 
+// ── Administración privada (/admin): solo Antonio, con la clave ADMIN_CLAVE que pone él en Vercel ──
+export const adminConfigurado = Boolean(process.env.ADMIN_CLAVE && process.env.ADMIN_CLAVE.length >= 12);
+export function claveAdminCorrecta(clave: unknown): boolean {
+  const buena = process.env.ADMIN_CLAVE ?? '';
+  if (typeof clave !== 'string' || !buena) return false;
+  const a = scryptSync(clave, 'bolsasur-admin', 32);
+  const b = scryptSync(buena, 'bolsasur-admin', 32);
+  return timingSafeEqual(a, b);
+}
+
+/** Lista de cuentas SIN contraseña ni huella: correo, fecha de alta y plataforma. */
+export async function listarCuentas(): Promise<Array<{ correo: string; alta: string; plataforma: string }>> {
+  const plano = ((await redis('HGETALL', CLAVE_REGISTROS)) as string[] | null) ?? [];
+  const lista: Array<{ correo: string; alta: string; plataforma: string }> = [];
+  for (let i = 0; i < plano.length; i += 2) {
+    let c: Partial<Cuenta> = {};
+    try {
+      c = JSON.parse(plano[i + 1]);
+    } catch {
+      /* fila rara: se muestra sin datos */
+    }
+    lista.push({ correo: plano[i], alta: c.alta ?? '', plataforma: c.plataforma ?? '' });
+  }
+  return lista.sort((x, y) => y.alta.localeCompare(x.alta));
+}
+
+/** Cuántos móviles/navegadores tienen avisos activos, por tipo. */
+export async function contarAvisos(): Promise<{ total: number; iphone: number; android: number; web: number }> {
+  const claves = ((await redis('HKEYS', CLAVE)) as string[] | null) ?? [];
+  const iphone = claves.filter((k) => k.startsWith('apns:')).length;
+  const android = claves.filter((k) => k.startsWith('fcm:')).length;
+  return { total: claves.length, iphone, android, web: claves.length - iphone - android };
+}
+
 export async function borrarCorreo(correo: string) {
   await redis('HDEL', CLAVE_REGISTROS, correo);
 }
