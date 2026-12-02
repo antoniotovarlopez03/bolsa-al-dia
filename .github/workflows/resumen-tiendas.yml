@@ -1,0 +1,33 @@
+# Resumen diario por correo: descargas y reseñas de Bolsa Sur en App Store y Google Play.
+# Todos los datos sensibles van en Secretos de GitHub (Settings → Secrets and variables → Actions). Coste: 0 €.
+name: Resumen de tiendas
+
+on:
+  schedule:
+    - cron: '30 7 * * *' # 8:30 en invierno (hora de España)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  resumen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Preparar y enviar el resumen
+        run: node robot/resumen.mjs
+        env:
+          RESUMEN_PARA: ${{ secrets.RESUMEN_PARA }}
+          SMTP_USUARIO: ${{ secrets.SMTP_USUARIO }}
+          SMTP_CLAVE: ${{ secrets.SMTP_CLAVE }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_VENDOR: ${{ secrets.ASC_VENDOR }}
+          GOOGLE_SA_JSON: ${{ secrets.GOOGLE_SA_JSON }}
+          PLAY_BUCKET: ${{ secrets.PLAY_BUCKET }}
