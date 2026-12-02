@@ -15,6 +15,7 @@ import zlib from 'node:zlib';
 
 const APP_APPLE = '6840082105';
 const PAQUETE = 'es.bolsasur.app';
+const LANZAMIENTO_APPLE = '2026-11-29';
 const env = process.env;
 
 const b64url = (b) => Buffer.from(b).toString('base64url');
@@ -38,26 +39,34 @@ async function apple() {
   const cab = { Authorization: `Bearer ${tokenApple()}` };
   const r = { descargas: null, actualizaciones: null, resenas: [] };
 
-  // Descargas de ayer (informe de ventas diario; Apple lo publica con 1 día de retraso).
-  if (env.ASC_VENDOR) {
-    const url = `https://api.appstoreconnect.apple.com/v1/salesReports?filter[frequency]=DAILY&filter[reportType]=SALES&filter[reportSubType]=SUMMARY&filter[vendorNumber]=${env.ASC_VENDOR}&filter[reportDate]=${fechaISO(ayer)}`;
+  // Descargas de un día (informe de ventas diario; Apple lo publica con 1 día de retraso).
+  const delDia = async (fecha) => {
+    const url = `https://api.appstoreconnect.apple.com/v1/salesReports?filter[frequency]=DAILY&filter[reportType]=SALES&filter[reportSubType]=SUMMARY&filter[vendorNumber]=${env.ASC_VENDOR}&filter[reportDate]=${fechaISO(fecha)}`;
     const res = await fetch(url, { headers: { ...cab, Accept: 'application/a-gzip' } });
-    if (res.ok) {
-      const tsv = zlib.gunzipSync(Buffer.from(await res.arrayBuffer())).toString('utf8').trim().split('\n');
-      const cols = tsv[0].split('\t');
-      const iId = cols.indexOf('Apple Identifier'), iTipo = cols.indexOf('Product Type Identifier'), iUds = cols.indexOf('Units');
-      r.descargas = 0;
-      r.actualizaciones = 0;
-      for (const fila of tsv.slice(1).map((l) => l.split('\t'))) {
-        if (fila[iId] !== APP_APPLE) continue;
-        const uds = Number(fila[iUds]) || 0;
-        if (/^7/.test(fila[iTipo])) r.actualizaciones += uds; // 7, 7F, 7T = actualizaciones
-        else r.descargas += uds; // 1, 1F, 1T… = descargas nuevas
-      }
-    } else if (res.status === 404) {
-      r.descargas = 0; // sin informe = 0 descargas ese día (o aún no publicado)
-      r.actualizaciones = 0;
-    } else r.errorDescargas = `error ${res.status}`;
+    if (res.status === 404) return { descargas: 0, actualizaciones: 0 }; // sin informe = 0 ese día
+    if (!res.ok) throw new Error(`error ${res.status}`);
+    const tsv = zlib.gunzipSync(Buffer.from(await res.arrayBuffer())).toString('utf8').trim().split('\n');
+    const cols = tsv[0].split('\t');
+    const iId = cols.indexOf('Apple Identifier'), iTipo = cols.indexOf('Product Type Identifier'), iUds = cols.indexOf('Units');
+    const d = { descargas: 0, actualizaciones: 0 };
+    for (const fila of tsv.slice(1).map((l) => l.split('\t'))) {
+      if (fila[iId] !== APP_APPLE) continue;
+      const uds = Number(fila[iUds]) || 0;
+      if (/^7/.test(fila[iTipo])) d.actualizaciones += uds; // 7, 7F, 7T = actualizaciones
+      else d.descargas += uds; // 1, 1F, 1T… = descargas nuevas
+    }
+    return d;
+  };
+  if (env.ASC_VENDOR) {
+    try {
+      Object.assign(r, await delDia(ayer));
+      // Total desde el lanzamiento en la App Store (29-11-2026): suma de los informes diarios.
+      let total = 0;
+      for (let f = new Date(LANZAMIENTO_APPLE); f <= ayer; f = new Date(f.getTime() + 864e5)) total += (await delDia(f)).descargas;
+      r.total = total;
+    } catch (e) {
+      r.errorDescargas = e.message;
+    }
   } else r.errorDescargas = 'falta ASC_VENDOR';
 
   // Reseñas de las últimas 24 h.
@@ -134,6 +143,7 @@ function bloque(nombre, d) {
   const l = [`${nombre}`];
   l.push(`  Descargas${d.fechaDescargas ? ` (${d.fechaDescargas})` : ' de ayer'}: ${d.descargas ?? `— (${d.errorDescargas})`}`);
   if (d.actualizaciones !== undefined && d.actualizaciones !== null) l.push(`  Actualizaciones de ayer: ${d.actualizaciones}`);
+  if (d.total !== undefined) l.push(`  Descargas totales hasta ahora: ${d.total}`);
   if (d.errorResenas) l.push(`  Reseñas: — (${d.errorResenas})`);
   else if (!d.resenas.length) l.push('  Reseñas nuevas: ninguna');
   else {
@@ -186,8 +196,8 @@ function enviar({ para, asunto, texto }) {
 
 const [a, g] = await Promise.all([apple().catch((e) => ({ nota: `error: ${e.message}` })), google().catch((e) => ({ nota: `error: ${e.message}` }))]);
 const total = (a.resenas?.length ?? 0) + (g.resenas?.length ?? 0);
-const asunto = `Bolsa Sur · ${fechaISO(ayer)} · ${a.descargas ?? '–'} descargas iPhone · ${g.descargas ?? '–'} Android${total ? ` · ${total} reseñas nuevas` : ''}`;
-const texto = `Resumen diario de Bolsa Sur\n\n${bloque('iPhone (App Store)', a)}\n${bloque('Android (Google Play)', g)}\nApple y Google publican las cifras con 1-2 días de retraso.\n`;
+const asunto = `Bolsa Sur · ${fechaISO(ayer)} · ${a.descargas ?? '–'} descargas iPhone${a.total !== undefined ? ` (${a.total} en total)` : ''} · ${g.descargas ?? '–'} Android${total ? ` · ${total} reseñas nuevas` : ''}`;
+const texto = `Resumen diario de Bolsa Sur\nEste correo te llegará cada día a las 8:30 con las descargas y reseñas del día anterior.\n\n${bloque('iPhone (App Store)', a)}\n${bloque('Android (Google Play)', g)}\nApple y Google publican las cifras con 1-2 días de retraso.\n`;
 console.log(asunto + '\n\n' + texto);
 
 const para = (env.RESUMEN_PARA ?? '').split(',').map((x) => x.trim()).filter(Boolean);
