@@ -6,7 +6,7 @@ import { Icono } from '../componentes/Iconos';
 import { ListaPlazas } from '../componentes/ListaPlazas';
 import { esNueva } from '../vistos';
 import { useDetalle } from '../datos/cargar';
-import { GraficaBarras } from '../componentes/Graficas';
+import { GraficaBarras, GraficaHorizontal } from '../componentes/Graficas';
 import { HistoricoBolsa } from '../componentes/HistoricoBolsa';
 import {
   type Datos, baseDe, esApoyo, esVariante, fechaLarga, num, puestoDe, puestosDeBolsa, sumarPlazas,
@@ -286,13 +286,17 @@ function Estadisticas({ perfil, datos }: { perfil: Perfil; datos: Datos }) {
       {perfil.bolsas.filter((s) => !esApoyo(puestoDe(s.bolsaId))).map((s) => {
         const p = puestoDe(s.bolsaId);
         const plazas = conPlazas.map((c) => ({ fecha: c.fecha, valor: sumarPlazas(c.secciones.plazas!.filas, [p], prov).plazas }));
-        const convocados = conConv.map((c) => ({ fecha: c.fecha, valor: c.secciones.convocados!.porPuesto[p]?.convocados ?? 0 }));
+        // Dónde han salido las plazas, por provincia (petición de Nerea, 30-11); sin la barra de personas convocadas.
+        const porProvincia = PROVINCIAS_AND.map((pr) => ({
+          etiqueta: pr,
+          valor: conPlazas.reduce((a, c) => a + sumarPlazas(c.secciones.plazas!.filas, [p], [pr]).plazas, 0),
+        })).sort((a, b) => b.valor - a.valor);
         const total = plazas.reduce((a, b) => a + b.valor, 0);
         return (
           <section key={s.bolsaId} className="tarjeta">
             <h2>{datos.bolsa(s.bolsaId)?.nombre ?? p}</h2>
             <GraficaBarras titulo="Plazas por convocatoria en tus provincias" datos={plazas} />
-            <GraficaBarras titulo="Personas convocadas de esta bolsa" datos={convocados} />
+            <GraficaHorizontal titulo="Plazas por provincia (todas las convocatorias)" datos={porProvincia} marcadas={prov ?? []} />
             <div className="cifras">
               <div><span className="etq">Plazas en el periodo</span><span className="valor">{total}</span></div>
               <div>

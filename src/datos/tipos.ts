@@ -48,6 +48,16 @@ export interface Perfil {
   comunidad: CodigoComunidad;
   bolsas: BolsaSeguida[];
   creado: string;
+  /** Periodos trabajando / parada en bolsa que apunta el docente (petición de Nerea, 01-12). Solo en el dispositivo. */
+  periodos?: Periodo[];
+}
+
+export interface Periodo {
+  id: string;
+  tipo: 'trabajando' | 'parada';
+  desde: string; // AAAA-MM-DD
+  hasta?: string; // vacío = hasta hoy
+  nota?: string; // p. ej. centro o especialidad
 }
 
 // ───────── Datos públicos generados por el robot (robot/sipri.mjs) ─────────

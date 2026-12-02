@@ -3,8 +3,9 @@
 import type { Perfil } from '../datos/tipos';
 import type { Datos } from '../utilidades';
 import { ResumenBolsa } from '../componentes/ResumenBolsa';
+import { MisPeriodos } from '../componentes/MisPeriodos';
 
-export default function MisDatos({ perfil, datos, irABolsas }: { perfil: Perfil; datos: Datos; irABolsas: () => void }) {
+export default function MisDatos({ perfil, datos, irABolsas, setPerfil }: { perfil: Perfil; datos: Datos; irABolsas: () => void; setPerfil: (p: Perfil) => void }) {
   const sinNumeros = perfil.bolsas.every((s) => !s.registros.length);
   return (
     <>
@@ -18,6 +19,7 @@ export default function MisDatos({ perfil, datos, irABolsas }: { perfil: Perfil;
       <button className="boton principal" onClick={irABolsas}>
         {sinNumeros ? 'Traer mis números desde SIPRI' : 'Actualizar mis números y ver la evolución'}
       </button>
+      <MisPeriodos perfil={perfil} setPerfil={setPerfil} />
     </>
   );
 }

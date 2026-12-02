@@ -147,7 +147,7 @@ export default function App() {
           <>
             {pestana === 'inicio' && <Inicio perfil={perfil} datos={datos} irA={irA} setPerfil={setPerfil} />}
             {pestana === 'bolsas' && <MisBolsas perfil={perfil} datos={datos} setPerfil={setPerfil} />}
-            {pestana === 'datos' && <MisDatos perfil={perfil} datos={datos} irABolsas={() => irA('bolsas')} />}
+            {pestana === 'datos' && <MisDatos perfil={perfil} datos={datos} irABolsas={() => irA('bolsas')} setPerfil={setPerfil} />}
             {pestana === 'sipri' && <Sipri perfil={perfil} datos={datos} seccion={seccion} setSeccion={setSeccion} />}
           </>
         ) : (

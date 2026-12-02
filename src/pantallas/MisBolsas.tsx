@@ -10,7 +10,7 @@ import { GraficaLinea } from '../componentes/Graficas';
 import { Icono } from '../componentes/Iconos';
 import { EvolucionAdjudicados } from '../componentes/HistoricoBolsa';
 import {
-  type Datos, avancePorMes, fechaCorta, hoyISO, nombreMes, num, puestoDe, serie, ultimosDos, valorOrden, fusionarRegistro,
+  type Datos, avancePorMes, fechaCorta, hoyISO, nombreMes, num, puestoDe, serie, fusionarRegistro,
   valorProvincia,
   valorSituacion, baseDe, esVariante,
 } from '../utilidades';
@@ -57,33 +57,8 @@ export default function MisBolsas({ perfil, datos, setPerfil }: Props) {
 
       <ConectarSipri perfil={perfil} setPerfil={setPerfil} />
 
-      <section className="tarjeta">
-        <h2>Situación actual</h2>
-        <div className="tabla-scroll">
-          <table className="tabla">
-            <thead><tr><th>Especialidad</th><th>Orden</th><th>Situación hoy</th><th>Provincias</th></tr></thead>
-            <tbody>
-              {perfil.bolsas.map((s) => {
-                const o = ultimosDos(s.registros, valorOrden);
-                const t = ultimosDos(s.registros, valorSituacion);
-                const ult = [...s.registros].reverse().find((r) => r.porProvincia && Object.keys(r.porProvincia).length);
-                const provs = ult ? Object.entries(ult.porProvincia!).map(([k, v]) => `${k} ${num(v)}`).join(' · ') : '—';
-                return (
-                  <tr key={s.bolsaId} onClick={() => setAbierta(s.bolsaId)} style={{ cursor: 'pointer' }}>
-                    <td>{datos.bolsa(s.bolsaId)?.nombre ?? s.bolsaId}</td>
-                    <td>{num(o.actual)}</td>
-                    <td>{num(t.actual)} <Cambio actual={t.actual} anterior={t.anterior} /></td>
-                    <td className="celda-provincias">{provs}</td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-        <p className="nota">«Situación hoy» es tu situación en tiempo real (o, si no la tienes, la de la última adjudicación).</p>
-        {perfil.bolsas.every((s) => !s.registros.length) && <p className="nota">Aún no tienes tus números: usa el botón de arriba.</p>}
-      </section>
-
+      {/* «Situación actual» quitada (petición de Nerea, 01-12): ya está en «Mis datos». */}
+      {perfil.bolsas.every((s) => !s.registros.length) && <p className="nota">Aún no tienes tus números: usa el botón de arriba.</p>}
 
       {perfil.bolsas.filter((s) => s.bolsaId === abierta).map((s) => (
         <DetalleBolsa key={s.bolsaId} s={s} datos={datos} actualizar={(c) => actualizar(s.bolsaId, c)} selector={selector} />
@@ -146,7 +121,16 @@ function DetalleBolsa({ s, datos, actualizar, selector }: { s: BolsaSeguida; dat
 
 
       <section className="tarjeta">
-        <h2>Evolución de mi situación</h2>
+        <h2>Mi disponibilidad</h2>
+        <select className="selector" value={s.disponibilidad} onChange={(e) => actualizar((x) => ({ ...x, disponibilidad: e.target.value as Disponibilidad }))}>
+          {Object.entries(DISPONIBILIDAD).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+        </select>
+        <p className="nota">Solo para tu referencia. Los cambios oficiales se solicitan en SIPRI.</p>
+      </section>
+
+      {/* Todo agrupado en «Evolución de mi situación» (petición de Nerea, 01-12): gráfica, meses y posiciones. */}
+      <section className="tarjeta">
+        <h2 className="titulo-grande">Evolución de mi situación</h2>
         <p className="bolsa-vista">{nombreBolsa}</p>
         {selector}
         {provConDatos.length > 0 && (
@@ -159,14 +143,14 @@ function DetalleBolsa({ s, datos, actualizar, selector }: { s: BolsaSeguida; dat
           </div>
         )}
         <GraficaLinea
-          titulo={`Personas por delante${serieVista === 'general' ? '' : ` en ${serieVista}`} (cuanto más bajo, más cerca)`}
+          titulo={`Evolución en bolsa por fecha desde que hay registros${serieVista === 'general' ? '' : ` (${serieVista})`}`}
           puntos={serie(regs, lectorSerie)}
+          invertida={false}
         />
-      </section>
 
       {mesesGeneral.length > 0 && (
-        <details className="tarjeta plegable-tarjeta">
-          <summary>Ver avance por meses</summary>
+        <details className="plegable">
+          <summary>Avance por meses</summary>
           {mesesGeneral[0].avance > 0 && (
             <p className="destacado-mes">
               En {nombreMes(mesesGeneral[0].mes).split(' ')[0]} has bajado <strong>{num(mesesGeneral[0].avance)} {mesesGeneral[0].avance === 1 ? 'puesto' : 'puestos'}</strong>
@@ -201,8 +185,8 @@ function DetalleBolsa({ s, datos, actualizar, selector }: { s: BolsaSeguida; dat
       )}
 
       {regs.length > 0 && (
-        <details className="tarjeta plegable-tarjeta">
-          <summary>Ver historial de mis posiciones</summary>
+        <details className="plegable">
+          <summary>Historial de mis posiciones</summary>
           <div className="tabla-scroll">
             <table className="tabla">
               <thead>
@@ -229,13 +213,6 @@ function DetalleBolsa({ s, datos, actualizar, selector }: { s: BolsaSeguida; dat
           </div>
         </details>
       )}
-
-      <section className="tarjeta">
-        <h2>Mi disponibilidad</h2>
-        <select className="selector" value={s.disponibilidad} onChange={(e) => actualizar((x) => ({ ...x, disponibilidad: e.target.value as Disponibilidad }))}>
-          {Object.entries(DISPONIBILIDAD).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-        </select>
-        <p className="nota">Solo para tu referencia. Los cambios oficiales se solicitan en SIPRI.</p>
       </section>
 
       <EvolucionAdjudicados nombre={nombreBolsa} selector={selector} puesto={puesto} provincias={s.provincias} ordenPropio={[...s.registros].reverse().find((r) => r.ordenEnBolsa)?.ordenEnBolsa} />

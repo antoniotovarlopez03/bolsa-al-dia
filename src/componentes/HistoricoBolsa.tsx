@@ -199,7 +199,7 @@ export function HistoricoBolsa({ puesto, provincias }: { puesto: string; provinc
           ) : (
             <p className="vacio">Sin adjudicaciones registradas{soloMias ? ' en tus provincias' : ''}.</p>
           )}
-          <p className="nota">{datos.fechas.length} convocatorias con adjudicaciones de esta especialidad. Fuente: SIPRI (Junta de Andalucía), sin nombres.</p>
+          <p className="nota">Fuente: SIPRI (Junta de Andalucía).</p>
         </>
       )}
     </section>

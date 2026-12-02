@@ -42,6 +42,25 @@ export function GraficaLinea({ puntos, titulo, invertida = true, textoVacio, ref
   );
 }
 
+/** Barras horizontales (p. ej. plazas por provincia). Las marcadas salen en verde fuerte. */
+export function GraficaHorizontal({ datos, titulo, marcadas = [] }: { datos: Array<{ etiqueta: string; valor: number }>; titulo: string; marcadas?: string[] }) {
+  const max = Math.max(...datos.map((d) => d.valor), 1);
+  return (
+    <figure className="grafica">
+      <div className="barras-h" role="img" aria-label={`${titulo}: ${datos.map((d) => `${d.etiqueta} ${d.valor}`).join(', ')}`}>
+        {datos.map((d) => (
+          <div key={d.etiqueta} className={`barra-h-fila${marcadas.includes(d.etiqueta) ? ' marcada' : ''}`}>
+            <span className="barra-h-etq">{d.etiqueta}</span>
+            <span className="barra-h-pista"><span className="barra-h" style={{ width: `${(d.valor / max) * 100}%` }} /></span>
+            <span className="barra-h-num">{d.valor}</span>
+          </div>
+        ))}
+      </div>
+      <figcaption>{titulo}</figcaption>
+    </figure>
+  );
+}
+
 export function GraficaBarras({ datos, titulo }: { datos: Array<{ fecha: string; valor: number }>; titulo: string }) {
   if (!datos.length) return <p className="vacio">Sin datos.</p>;
   const max = Math.max(...datos.map((d) => d.valor), 1);
