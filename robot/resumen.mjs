@@ -153,17 +153,93 @@ function bloque(nombre, d) {
   return l.join('\n') + '\n';
 }
 
-function enviar({ para, asunto, texto }) {
+// ───────── Correo en HTML (tablas y estilos en línea: así se ve bien en Gmail, Outlook y móviles) ─────────
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]);
+const VERDE = '#0b7a35';
+
+function cifra(valor, etiqueta, sub = '') {
+  return `<td width="33%" style="padding:6px" valign="top"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f8f5;border:1px solid #dbe7df;border-radius:12px">
+<tr><td style="padding:14px 12px;text-align:center;font-family:Arial,Helvetica,sans-serif">
+<div style="font-size:28px;font-weight:700;color:${VERDE};line-height:1.1">${esc(valor)}</div>
+<div style="font-size:13px;color:#1c2620;margin-top:4px">${esc(etiqueta)}</div>
+${sub ? `<div style="font-size:11px;color:#6b7a70;margin-top:2px">${esc(sub)}</div>` : ''}
+</td></tr></table></td>`;
+}
+
+function seccion(titulo, contenido) {
+  return `<tr><td style="padding:22px 24px 6px;font-family:Arial,Helvetica,sans-serif">
+<div style="font-size:15px;font-weight:700;color:#1c2620;border-bottom:2px solid #e3ece6;padding-bottom:6px">${titulo}</div></td></tr>
+<tr><td style="padding:6px 18px">${contenido}</td></tr>`;
+}
+
+function filaCifras(...celdas) {
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>${celdas.join('')}</tr></table>`;
+}
+
+function htmlResenas(d) {
+  if (d.nota) return `<p style="margin:6px 6px;font:13px Arial,Helvetica,sans-serif;color:#6b7a70">${esc(d.nota)}</p>`;
+  if (d.errorResenas) return `<p style="margin:6px 6px;font:13px Arial,Helvetica,sans-serif;color:#6b7a70">Reseñas: no disponibles (${esc(d.errorResenas)})</p>`;
+  if (!d.resenas.length) return `<p style="margin:6px 6px;font:13px Arial,Helvetica,sans-serif;color:#6b7a70">Sin reseñas nuevas.</p>`;
+  return d.resenas.map((v) => `<div style="margin:8px 6px;padding:10px 12px;border-left:3px solid #e0a800;background:#fffaf0;border-radius:6px;font:13px Arial,Helvetica,sans-serif;color:#1c2620">
+<div style="color:#e0a800;font-size:15px">${estrellas(v.nota)}</div>${v.titulo ? `<div style="font-weight:700;margin-top:2px">${esc(v.titulo)}</div>` : ''}<div style="margin-top:2px">${esc(v.texto)}</div></div>`).join('');
+}
+
+function html({ a, g, c, fecha }) {
+  const pp = c.porPlataforma ?? {};
+  const cuentasHtml = c.error
+    ? `<p style="margin:6px;font:13px Arial,Helvetica,sans-serif;color:#6b7a70">No disponible (${esc(c.error)})</p>`
+    : filaCifras(cifra(c.total, 'Cuentas en total'), cifra(pp.ios ?? '–', 'Desde iPhone'), cifra(pp.android ?? '–', 'Desde Android', `Web: ${pp.web ?? '–'}`));
+  const iphone = a.nota
+    ? `<p style="margin:6px;font:13px Arial,Helvetica,sans-serif;color:#6b7a70">${esc(a.nota)}</p>`
+    : filaCifras(cifra(a.descargas ?? '–', 'Descargas ayer'), cifra(a.total ?? '–', 'Descargas en total'), cifra(a.actualizaciones ?? '–', 'Actualizaciones ayer')) + htmlResenas(a);
+  const android = g.nota
+    ? `<p style="margin:6px;font:13px Arial,Helvetica,sans-serif;color:#6b7a70">${esc(g.nota)}</p>`
+    : filaCifras(
+        cifra(g.descargas ?? '–', 'Descargas ayer', g.descargas == null ? 'En prueba cerrada' : ''),
+        cifra(pp.android ?? '–', 'Cuentas desde Android', 'Cifra orientativa'),
+        cifra(c.avisos?.android ?? '–', 'Con avisos activos'),
+      ) + htmlResenas(g);
+  return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Resumen diario de Bolsa Sur</title></head>
+<body style="margin:0;padding:0;background:#eef3ef">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eef3ef"><tr><td align="center" style="padding:24px 12px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;border-radius:16px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.06)">
+<tr><td style="background:${VERDE};padding:22px 24px;font-family:Arial,Helvetica,sans-serif">
+<div style="font-size:22px;font-weight:700;color:#ffffff">Bolsa Sur</div>
+<div style="font-size:14px;color:#d6efdf;margin-top:4px">Resumen diario · ${esc(fecha)}</div></td></tr>
+<tr><td style="padding:18px 24px 0;font:14px Arial,Helvetica,sans-serif;color:#3c4a41;line-height:1.5">Este resumen te llega cada día a las <strong>8:30</strong> con las cuentas, descargas y reseñas del día anterior.</td></tr>
+${seccion('👥 Cuentas registradas', cuentasHtml)}
+${seccion(' iPhone · App Store', iphone)}
+${seccion('🤖 Android · Google Play', android)}
+<tr><td style="padding:20px 24px 24px;font:12px Arial,Helvetica,sans-serif;color:#6b7a70;line-height:1.5;border-top:1px solid #eef3ef">
+Apple y Google publican las cifras con 1-2 días de retraso. Mientras la app de Android esté en prueba cerrada, Google no da descargas: la cifra orientativa son las cuentas creadas desde Android.<br><br>
+<a href="https://www.bolsasur.es" style="color:${VERDE};text-decoration:none;font-weight:700">www.bolsasur.es</a> · Correo automático de Bolsa Sur</td></tr>
+</table></td></tr></table></body></html>`;
+}
+
+function enviar({ para, asunto, texto, html: cuerpoHtml }) {
   const desde = env.SMTP_USUARIO;
+  const b64 = (s) => Buffer.from(s).toString('base64').replace(/.{76}/g, '$&\r\n');
+  const limite = `bs-${crypto.randomBytes(8).toString('hex')}`;
   const lineas = [
     `From: Bolsa Sur <${desde}>`,
     `To: ${para.join(', ')}`,
     `Subject: =?UTF-8?B?${Buffer.from(asunto).toString('base64')}?=`,
+    `Date: ${new Date().toUTCString()}`,
+    `Message-ID: <${crypto.randomUUID()}@bolsasur.es>`,
     'MIME-Version: 1.0',
+    `Content-Type: multipart/alternative; boundary="${limite}"`,
+    '',
+    `--${limite}`,
     'Content-Type: text/plain; charset=UTF-8',
     'Content-Transfer-Encoding: base64',
     '',
-    Buffer.from(texto).toString('base64').replace(/.{76}/g, '$&\r\n'),
+    b64(texto),
+    `--${limite}`,
+    'Content-Type: text/html; charset=UTF-8',
+    'Content-Transfer-Encoding: base64',
+    '',
+    b64(cuerpoHtml),
+    `--${limite}--`,
   ].join('\r\n');
   const pasos = [
     'EHLO bolsasur.es',
@@ -218,10 +294,11 @@ const asunto = `Bolsa Sur · ${fechaISO(ayer)}${c.total !== undefined ? ` · ${c
 const texto = `Resumen diario de Bolsa Sur\nEste correo te llegará cada día a las 8:30 con las descargas y reseñas del día anterior.\n\n${bloqueCuentas}\n${bloque('iPhone (App Store)', a)}\n${bloque('Android (Google Play)', g)}  (Mientras la app de Android esté en prueba cerrada, Google no da descargas: la cifra orientativa son las cuentas creadas desde Android.)\n\nApple y Google publican las cifras con 1-2 días de retraso.\n`;
 console.log(asunto + '\n\n' + texto);
 
+if (env.RESUMEN_VISTA) (await import('node:fs')).writeFileSync(env.RESUMEN_VISTA, html({ a, g, c, fecha: fechaISO(ayer).split('-').reverse().join('/') })); // vista previa local
 const para = (env.RESUMEN_PARA ?? '').split(',').map((x) => x.trim()).filter(Boolean);
 if (!para.length || !env.SMTP_USUARIO || !env.SMTP_CLAVE) {
   console.log('Sin correo configurado (RESUMEN_PARA, SMTP_USUARIO, SMTP_CLAVE): solo se muestra aquí.');
 } else {
-  await enviar({ para, asunto, texto });
+  await enviar({ para, asunto, texto, html: html({ a, g, c, fecha: fechaISO(ayer).split('-').reverse().join('/') }) });
   console.log(`Enviado a ${para.length} destinatarios.`);
 }
