@@ -3,8 +3,7 @@
 name: Resumen de tiendas
 
 on:
-  schedule:
-    - cron: '30 7 * * *' # 8:30 en invierno (hora de España)
+  # Lo lanza cron-job.org cada día a las 8:30 (hora de España): GitHub se saltaba la hora programada (03-12-2026).
   workflow_dispatch:
 
 permissions:
