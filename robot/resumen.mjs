@@ -34,40 +34,126 @@ function tokenApple() {
   return `${cab}.${cuerpo}.${b64url(firma)}`;
 }
 
+// Analítica de la App Store: impresiones (veces que se ve la app en la tienda) y visitas a la ficha.
+// La primera vez se pide a Apple un informe continuo; Apple tarda 1-2 días en dar los primeros datos.
+async function analiticaApple(cab) {
+  const API = 'https://api.appstoreconnect.apple.com/v1';
+  const get = async (ruta) => {
+    const res = await fetch(API + ruta, { headers: cab });
+    if (!res.ok) throw new Error(`error ${res.status}`);
+    return res.json();
+  };
+  const peticiones = (await get(`/apps/${APP_APPLE}/analyticsReportRequests?filter[accessType]=ONGOING`)).data;
+  if (!peticiones.length) {
+    const res = await fetch(`${API}/analyticsReportRequests`, {
+      method: 'POST',
+      headers: { ...cab, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ data: { type: 'analyticsReportRequests', attributes: { accessType: 'ONGOING' }, relationships: { app: { data: { type: 'apps', id: APP_APPLE } } } } }),
+    });
+    if (!res.ok) throw new Error(`no se pudo pedir el informe a Apple (error ${res.status})`);
+    return { nota: 'Pedidas hoy a Apple: empezarán a salir en 1-2 días.' };
+  }
+  const informes = (await get(`/analyticsReportRequests/${peticiones[0].id}/reports?filter[category]=APP_STORE_ENGAGEMENT&limit=50`)).data;
+  const inf = informes.find((x) => /discovery and engagement/i.test(x.attributes.name) && /standard/i.test(x.attributes.name));
+  if (!inf) return { nota: 'Apple aún está preparando el informe (1-2 días).' };
+  const instancias = (await get(`/analyticsReports/${inf.id}/instances?filter[granularity]=DAILY&limit=200`)).data
+    .sort((x, y) => y.attributes.processingDate.localeCompare(x.attributes.processingDate))
+    .slice(0, 7);
+  if (!instancias.length) return { nota: 'Apple aún no ha generado datos (1-2 días).' };
+  const porDia = {}; // fecha → { impresiones, visitas }
+  const limpio = (x) => String(x ?? '').replace(/^"|"$/g, '').trim();
+  for (const ins of instancias) {
+    for (const seg of (await get(`/analyticsReportInstances/${ins.id}/segments`)).data) {
+      const buf = Buffer.from(await (await fetch(seg.attributes.url)).arrayBuffer());
+      let txt;
+      try { txt = zlib.gunzipSync(buf).toString('utf8'); } catch { txt = buf.toString('utf8'); }
+      const filas = txt.trim().split('\n').map((l) => l.split('\t').map(limpio));
+      const cols = filas[0];
+      const iF = cols.indexOf('Date'), iE = cols.indexOf('Event'), iC = cols.indexOf('Counts'), iA = cols.indexOf('App Apple Identifier');
+      for (const f of filas.slice(1)) {
+        if (iA >= 0 && f[iA] !== APP_APPLE) continue;
+        const dia = (porDia[f[iF]] ??= { impresiones: 0, visitas: 0 });
+        const n = Number(f[iC]) || 0;
+        if (/impression/i.test(f[iE])) dia.impresiones += n;
+        else if (/page view/i.test(f[iE])) dia.visitas += n;
+      }
+    }
+  }
+  const fechas = Object.keys(porDia).sort();
+  if (!fechas.length) return { nota: 'Apple aún no ha generado datos (1-2 días).' };
+  const ult = fechas.at(-1);
+  return {
+    fecha: ult,
+    impresiones: porDia[ult].impresiones,
+    visitas: porDia[ult].visitas,
+    impresiones7: fechas.reduce((a, f) => a + porDia[f].impresiones, 0),
+    visitas7: fechas.reduce((a, f) => a + porDia[f].visitas, 0),
+    dias: fechas.length,
+  };
+}
+
 async function apple() {
   if (!env.ASC_ISSUER_ID || !env.ASC_KEY_ID || !env.ASC_KEY_P8) return { nota: 'sin configurar (faltan las claves de App Store Connect)' };
   const cab = { Authorization: `Bearer ${tokenApple()}` };
   const r = { descargas: null, actualizaciones: null, resenas: [] };
 
-  // Descargas de un día (informe de ventas diario; Apple lo publica con 1 día de retraso).
+  // Informe de ventas diario de un día (Apple lo publica al día siguiente por la tarde, hora de España).
+  // Devuelve null si ese día aún no está publicado.
   const delDia = async (fecha) => {
     const url = `https://api.appstoreconnect.apple.com/v1/salesReports?filter[frequency]=DAILY&filter[reportType]=SALES&filter[reportSubType]=SUMMARY&filter[vendorNumber]=${env.ASC_VENDOR}&filter[reportDate]=${fechaISO(fecha)}`;
     const res = await fetch(url, { headers: { ...cab, Accept: 'application/a-gzip' } });
-    if (res.status === 404) return { descargas: 0, actualizaciones: 0 }; // sin informe = 0 ese día
-    if (!res.ok) throw new Error(`error ${res.status}`);
+    const d = { descargas: 0, redescargas: 0, actualizaciones: 0, paises: {}, dispositivos: {} };
+    if (res.status === 404) {
+      // 404 = sin ventas ese día… o aún no publicado. Si es el último día, se trata como «aún no publicado».
+      const txt = await res.text();
+      return /not available|no está disponible|isn't available|not yet/i.test(txt) ? null : d;
+    }
+    if (!res.ok) return null;
     const tsv = zlib.gunzipSync(Buffer.from(await res.arrayBuffer())).toString('utf8').trim().split('\n');
     const cols = tsv[0].split('\t');
-    const iId = cols.indexOf('Apple Identifier'), iTipo = cols.indexOf('Product Type Identifier'), iUds = cols.indexOf('Units');
-    const d = { descargas: 0, actualizaciones: 0 };
+    const i = (n) => cols.indexOf(n);
+    const iId = i('Apple Identifier'), iTipo = i('Product Type Identifier'), iUds = i('Units'), iPais = i('Country Code'), iDisp = i('Device');
     for (const fila of tsv.slice(1).map((l) => l.split('\t'))) {
       if (fila[iId] !== APP_APPLE) continue;
       const uds = Number(fila[iUds]) || 0;
-      if (/^7/.test(fila[iTipo])) d.actualizaciones += uds; // 7, 7F, 7T = actualizaciones
+      if (/^7/.test(fila[iTipo])) { d.actualizaciones += uds; continue; } // 7, 7F, 7T = actualizaciones
+      if (/^3/.test(fila[iTipo])) d.redescargas += uds; // 3, 3F, 3T = vuelve a descargarla
       else d.descargas += uds; // 1, 1F, 1T… = descargas nuevas
+      if (iPais >= 0) d.paises[fila[iPais]] = (d.paises[fila[iPais]] ?? 0) + uds;
+      if (iDisp >= 0) d.dispositivos[fila[iDisp]] = (d.dispositivos[fila[iDisp]] ?? 0) + uds;
     }
     return d;
   };
   if (env.ASC_VENDOR) {
     try {
-      Object.assign(r, await delDia(ayer));
-      // Total desde el lanzamiento en la App Store (29-11-2026): suma de los informes diarios.
-      let total = 0;
-      for (let f = new Date(LANZAMIENTO_APPLE); f <= ayer; f = new Date(f.getTime() + 864e5)) total += (await delDia(f)).descargas;
-      r.total = total;
+      // Todos los días desde el lanzamiento (29-11-2026) hasta ayer.
+      const dias = [];
+      for (let f = new Date(LANZAMIENTO_APPLE); fechaISO(f) <= fechaISO(ayer); f = new Date(f.getTime() + 864e5)) dias.push(fechaISO(f));
+      const informes = await Promise.all(dias.map(async (f) => [f, await delDia(new Date(f))]));
+      const publicados = informes.filter(([, d]) => d);
+      if (!publicados.length) throw new Error('Apple aún no ha publicado ningún informe');
+      const [ultFecha, ult] = publicados.at(-1);
+      Object.assign(r, { descargas: ult.descargas, actualizaciones: ult.actualizaciones, redescargasDia: ult.redescargas });
+      if (ultFecha !== fechaISO(ayer)) r.fechaDescargas = ultFecha;
+      const suma = (lista, k) => lista.reduce((a, [, d]) => a + d[k], 0);
+      r.total = suma(publicados, 'descargas');
+      r.redescargas = suma(publicados, 'redescargas');
+      r.semana = suma(publicados.slice(-7), 'descargas');
+      r.serie = publicados.slice(-7).map(([f, d]) => ({ fecha: f, descargas: d.descargas }));
+      const juntar = (k) => publicados.reduce((a, [, d]) => { for (const [x, n] of Object.entries(d[k])) a[x] = (a[x] ?? 0) + n; return a; }, {});
+      r.paises = Object.entries(juntar('paises')).sort((x, y) => y[1] - x[1]);
+      r.dispositivos = Object.entries(juntar('dispositivos')).sort((x, y) => y[1] - x[1]);
     } catch (e) {
       r.errorDescargas = e.message;
     }
   } else r.errorDescargas = 'falta ASC_VENDOR';
+
+  // Visualizaciones de la ficha (impresiones y visitas a la página) del informe de analítica de Apple.
+  try {
+    r.vistas = await analiticaApple(cab);
+  } catch (e) {
+    r.vistas = { nota: `no disponibles (${e.message})` };
+  }
 
   // Reseñas de las últimas 24 h.
   const res = await fetch(`https://api.appstoreconnect.apple.com/v1/apps/${APP_APPLE}/customerReviews?sort=-createdDate&limit=20`, { headers: cab });
@@ -144,6 +230,11 @@ function bloque(nombre, d) {
   l.push(`  Descargas${d.fechaDescargas ? ` (${d.fechaDescargas})` : ' de ayer'}: ${d.descargas ?? `— (${d.errorDescargas})`}`);
   if (d.actualizaciones !== undefined && d.actualizaciones !== null) l.push(`  Actualizaciones de ayer: ${d.actualizaciones}`);
   if (d.total !== undefined) l.push(`  Descargas totales hasta ahora: ${d.total}`);
+  if (d.semana !== undefined) l.push(`  Descargas últimos 7 días: ${d.semana}`);
+  if (d.redescargas) l.push(`  La volvieron a descargar: ${d.redescargas}`);
+  if (d.paises?.length) l.push(`  Países: ${d.paises.map(([x, n]) => `${PAISES[x] ?? x} ${n}`).join(' · ')}`);
+  if (d.dispositivos?.length) l.push(`  Dispositivos: ${d.dispositivos.map(([x, n]) => `${x} ${n}`).join(' · ')}`);
+  if (d.vistas) l.push(d.vistas.nota ? `  Visualizaciones: ${d.vistas.nota}` : `  Veces vista en la tienda (${d.vistas.fecha}): ${d.vistas.impresiones} (7 días: ${d.vistas.impresiones7}) · Visitas a la ficha: ${d.vistas.visitas} (7 días: ${d.vistas.visitas7})`);
   if (d.errorResenas) l.push(`  Reseñas: — (${d.errorResenas})`);
   else if (!d.resenas.length) l.push('  Reseñas nuevas: ninguna');
   else {
@@ -156,6 +247,8 @@ function bloque(nombre, d) {
 // ───────── Correo en HTML (tablas y estilos en línea: así se ve bien en Gmail, Outlook y móviles) ─────────
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]);
 const VERDE = '#0b7a35';
+const ddmm = (f) => (f ? f.slice(0, 10).split('-').reverse().slice(0, 2).join('/') : '');
+const PAISES = { ES: 'España', PT: 'Portugal', FR: 'Francia', GB: 'Reino Unido', DE: 'Alemania', IT: 'Italia', US: 'EE. UU.', MX: 'México', AR: 'Argentina', AD: 'Andorra', MA: 'Marruecos' };
 
 function cifra(valor, etiqueta, sub = '') {
   return `<td width="33%" style="padding:6px" valign="top"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f8f5;border:1px solid #dbe7df;border-radius:12px">
@@ -189,9 +282,30 @@ function html({ a, g, c, fecha }) {
   const cuentasHtml = c.error
     ? `<p style="margin:6px;font:13px Arial,Helvetica,sans-serif;color:#6b7a70">No disponible (${esc(c.error)})</p>`
     : filaCifras(cifra(c.total, 'Cuentas en total'), cifra(pp.ios ?? '–', 'Desde iPhone'), cifra(pp.android ?? '–', 'Desde Android', `Web: ${pp.web ?? '–'}`));
+  const v = a.vistas ?? {};
+  const diaDesc = a.fechaDescargas ? `Descargas del ${ddmm(a.fechaDescargas)}` : 'Descargas ayer';
+  const detalle = [
+    a.paises?.length ? `<strong>Países:</strong> ${a.paises.map(([x, n]) => `${esc(PAISES[x] ?? x)} ${n}`).join(' · ')}` : '',
+    a.dispositivos?.length ? `<strong>Dispositivos:</strong> ${a.dispositivos.map(([x, n]) => `${esc(x)} ${n}`).join(' · ')}` : '',
+    a.redescargas ? `<strong>La volvieron a descargar:</strong> ${a.redescargas}` : '',
+    a.serie?.length ? `<strong>Por días:</strong> ${a.serie.map((d) => `${ddmm(d.fecha)}: ${d.descargas}`).join(' · ')}` : '',
+  ].filter(Boolean).map((t) => `<div style="margin:3px 0">${t}</div>`).join('');
   const iphone = a.nota
     ? `<p style="margin:6px;font:13px Arial,Helvetica,sans-serif;color:#6b7a70">${esc(a.nota)}</p>`
-    : filaCifras(cifra(a.descargas ?? '–', 'Descargas ayer'), cifra(a.total ?? '–', 'Descargas en total'), cifra(a.actualizaciones ?? '–', 'Actualizaciones ayer')) + htmlResenas(a);
+    : filaCifras(
+        cifra(a.total ?? '–', 'Descargas en total', 'Desde el 29/11'),
+        cifra(a.descargas ?? '–', diaDesc, a.fechaDescargas ? 'Apple aún no ha publicado ayer' : a.descargas == null ? (a.errorDescargas ?? '') : ''),
+        cifra(a.semana ?? '–', 'Últimos 7 días'),
+      ) + (v.nota
+        ? `<p style="margin:8px 6px 0;font:13px Arial,Helvetica,sans-serif;color:#6b7a70">👁️ Visualizaciones en la App Store: ${esc(v.nota)}</p>`
+        : filaCifras(
+            cifra(v.impresiones ?? '–', 'Veces vista en la tienda', `${ddmm(v.fecha)} · 7 días: ${v.impresiones7}`),
+            cifra(v.visitas ?? '–', 'Visitas a la ficha', `${ddmm(v.fecha)} · 7 días: ${v.visitas7}`),
+            cifra(v.visitas7 ? `${Math.round((100 * (a.semana ?? 0)) / v.visitas7)} %` : '–', 'Visitas que descargan', 'Últimos 7 días'),
+          ))
+      + filaCifras(cifra(a.actualizaciones ?? '–', a.fechaDescargas ? 'Actualizaciones ese día' : 'Actualizaciones ayer'))
+      + (detalle ? `<div style="margin:10px 6px 0;font:13px Arial,Helvetica,sans-serif;color:#3c4a41;line-height:1.5">${detalle}</div>` : '')
+      + htmlResenas(a);
   const android = g.nota
     ? `<p style="margin:6px;font:13px Arial,Helvetica,sans-serif;color:#6b7a70">${esc(g.nota)}</p>`
     : filaCifras(
@@ -290,7 +404,7 @@ const bloqueCuentas = c.error
       ...(c.avisos ? [`  Móviles con avisos activos: iPhone ${c.avisos.iphone} · Android ${c.avisos.android} · Web ${c.avisos.web}`] : []),
     ].join('\n') + '\n';
 const total = (a.resenas?.length ?? 0) + (g.resenas?.length ?? 0);
-const asunto = `Bolsa Sur · ${fechaISO(ayer)}${c.total !== undefined ? ` · ${c.total} cuentas` : ''} · ${a.descargas ?? '–'} descargas iPhone${a.total !== undefined ? ` (${a.total} en total)` : ''} · ${g.descargas ?? '–'} Android${total ? ` · ${total} reseñas nuevas` : ''}`;
+const asunto = `Bolsa Sur · ${fechaISO(ayer)}${c.total !== undefined ? ` · ${c.total} cuentas` : ''} · ${a.total ?? '–'} descargas iPhone en total (${a.descargas ?? '–'} ${a.fechaDescargas ? `el ${ddmm(a.fechaDescargas)}` : 'ayer'}) · ${g.descargas ?? '–'} Android${total ? ` · ${total} reseñas nuevas` : ''}`;
 const texto = `Resumen diario de Bolsa Sur\nEste correo te llegará cada día a las 8:30 con las descargas y reseñas del día anterior.\n\n${bloqueCuentas}\n${bloque('iPhone (App Store)', a)}\n${bloque('Android (Google Play)', g)}  (Mientras la app de Android esté en prueba cerrada, Google no da descargas: la cifra orientativa son las cuentas creadas desde Android.)\n\nApple y Google publican las cifras con 1-2 días de retraso.\n`;
 console.log(asunto + '\n\n' + texto);
 
