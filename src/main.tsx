@@ -3,6 +3,17 @@ import { createRoot } from 'react-dom/client';
 import './estilos.css';
 import { iniciarDiagnostico, mostrarCajaDiagnostico, paso } from './diag';
 
+// Visitas de la web con Vercel Web Analytics (sin cookies ni datos personales). Solo en el navegador:
+// dentro de las apps de iPhone y Android no se carga (así no cambian sus fichas de privacidad).
+if (!(window as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor?.isNativePlatform?.() && location.hostname.endsWith('bolsasur.es')) {
+  const w = window as unknown as { va?: (...a: unknown[]) => void; vaq?: unknown[] };
+  w.va = w.va || ((...a: unknown[]) => { (w.vaq = w.vaq || []).push(a); });
+  const sc = document.createElement('script');
+  sc.defer = true;
+  sc.src = '/_vercel/insights/script.js';
+  document.head.append(sc);
+}
+
 const pasosAnteriores = iniciarDiagnostico();
 paso('arranque');
 

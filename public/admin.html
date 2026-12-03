@@ -26,6 +26,18 @@
   th { color: var(--suave); font-weight: 600; }
   .aviso { color: var(--suave); font-size: .85rem; }
   [hidden] { display: none !important; }
+  h2 { font-size: 1.05rem; margin: 0 0 12px; }
+  .barras { display: flex; align-items: flex-end; gap: 4px; height: 150px; }
+  .barra { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; min-width: 0; }
+  .barra b { font-size: .75rem; margin-bottom: 2px; }
+  .barra i { display: block; width: 100%; background: var(--verde); border-radius: 4px 4px 0 0; min-height: 2px; }
+  .barra small { font-size: .65rem; color: var(--suave); margin-top: 4px; white-space: nowrap; }
+  .fila-pl { display: flex; align-items: center; gap: 8px; margin: 6px 0; font-size: .9rem; }
+  .fila-pl span { width: 70px; }
+  .fila-pl div { flex: 1; background: #eef3ef; border-radius: 6px; height: 18px; overflow: hidden; }
+  .fila-pl div i { display: block; height: 100%; background: var(--verde); }
+  .fila-pl b { width: 70px; text-align: right; }
+  .enlace { display: inline-block; margin-top: 4px; color: var(--verde); font-weight: 600; text-decoration: none; }
 </style>
 </head>
 <body>
@@ -48,6 +60,20 @@
       <div class="cifra"><span>iPhone · Android · Web</span><strong id="nTipos" style="font-size:1.1rem">0 · 0 · 0</strong></div>
     </div>
     <div class="caja" style="margin-top:16px">
+      <h2>Cuentas nuevas por día (últimos 14 días)</h2>
+      <div class="barras" id="barras"></div>
+    </div>
+    <div class="caja">
+      <h2>Cuentas por plataforma</h2>
+      <div id="plataformas"></div>
+    </div>
+    <div class="caja">
+      <h2>Visitas a la web</h2>
+      <p class="aviso" style="margin:0 0 6px">Visitas anónimas de www.bolsasur.es (sin cookies). Las apps de iPhone y Android no se cuentan aquí.</p>
+      <a class="enlace" href="https://vercel.com/antonio-4cd8/bolsa-al-dia/analytics" target="_blank" rel="noopener">Ver visitas en Vercel Analytics →</a>
+    </div>
+    <div class="caja">
+      <h2>Lista de cuentas</h2>
       <table>
         <thead><tr><th>Correo</th><th>Alta</th><th>Desde</th></tr></thead>
         <tbody id="filas"></tbody>
@@ -66,6 +92,39 @@
     $('nSemana').textContent = d.cuentas.filter((c) => c.alta && Date.parse(c.alta) >= semana).length;
     $('nAvisos').textContent = d.avisos.total;
     $('nTipos').textContent = `${d.avisos.iphone} · ${d.avisos.android} · ${d.avisos.web}`;
+    // Cuentas nuevas por día (hora de España), últimos 14 días.
+    const dia = (t) => new Date(t).toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' });
+    const cuenta = {};
+    for (const c of d.cuentas) if (c.alta) cuenta[dia(c.alta)] = (cuenta[dia(c.alta)] ?? 0) + 1;
+    const dias = Array.from({ length: 14 }, (_, i) => dia(Date.now() - (13 - i) * 864e5));
+    const max = Math.max(1, ...dias.map((x) => cuenta[x] ?? 0));
+    $('barras').textContent = '';
+    for (const x of dias) {
+      const n = cuenta[x] ?? 0;
+      const b = document.createElement('div');
+      b.className = 'barra';
+      b.title = `${x}: ${n}`;
+      const num = document.createElement('b'); num.textContent = n || '';
+      const barra = document.createElement('i'); barra.style.height = `${(n / max) * 100}%`;
+      const et = document.createElement('small'); et.textContent = x.slice(8, 10);
+      b.append(num, barra, et);
+      $('barras').append(b);
+    }
+    // Por plataforma.
+    const nombres = { ios: 'iPhone', android: 'Android', web: 'Web' };
+    const pl = { ios: 0, android: 0, web: 0 };
+    for (const c of d.cuentas) pl[c.plataforma in pl ? c.plataforma : 'web']++;
+    const total = Math.max(1, d.cuentas.length);
+    $('plataformas').textContent = '';
+    for (const [k, n] of Object.entries(pl).sort((x, y) => y[1] - x[1])) {
+      const f = document.createElement('div');
+      f.className = 'fila-pl';
+      const a = document.createElement('span'); a.textContent = nombres[k];
+      const bar = document.createElement('div'); const i = document.createElement('i'); i.style.width = `${(n / total) * 100}%`; bar.append(i);
+      const b = document.createElement('b'); b.textContent = `${n} (${Math.round((n / total) * 100)} %)`;
+      f.append(a, bar, b);
+      $('plataformas').append(f);
+    }
     const tb = $('filas');
     tb.textContent = '';
     for (const c of d.cuentas) {
