@@ -51,7 +51,7 @@ function leerEstadoAuto(): { fecha: string; resultado: string } | null {
 }
 const textoAuto: Record<string, string> = {
   ok: 'Números actualizados.',
-  trabajando: 'SIPRI indica «No está activo en ninguna bolsa»: lo normal cuando estás trabajando.',
+  trabajando: 'SIPRI indica «No está activo en ninguna bolsa»: lo normal cuando estás trabajando o en situación de inactivo.',
   credenciales: 'SIPRI no ha aceptado tu NIF o localizador. Revísalos.',
   'sin-respuesta': 'SIPRI no ha respondido. Se volverá a intentar la próxima vez que abras la app.',
 };
@@ -164,10 +164,10 @@ export function ConectarSipri({ perfil, setPerfil }: { perfil: Perfil; setPerfil
           Entra en SIPRI y abre <strong>Situación provisional en bolsa</strong>: la app lee tus números sola.
         </p>
       )}
-      {estado === 'trabajando' && <p className="aviso-caja bloque">SIPRI indica <strong>«No está activo en ninguna bolsa»</strong>: es lo que muestra cuando <strong>estás trabajando</strong> (ocupando una plaza). Tu número de bolsa volverá a aparecer cuando termine tu nombramiento.</p>}
+      {estado === 'trabajando' && <p className="aviso-caja bloque">SIPRI indica <strong>«No está activo en ninguna bolsa»</strong>: es lo que muestra cuando <strong>estás trabajando</strong> (ocupando una plaza) o <strong>en situación de inactivo</strong> (por ejemplo, inactivo voluntario). Tu número de bolsa volverá a aparecer cuando termine tu nombramiento o vuelvas a estar activo.</p>}
       {estado === 'nada' && (
         <p className="aviso-caja bloque">
-          No se han leído números. Si abriste tu consulta y no aparece tu número de bolsa, lo más probable es que <strong>estés trabajando ahora</strong>: SIPRI no muestra el número de bolsa mientras ocupas un puesto por alguna bolsa, y volverá a aparecer al terminar el nombramiento. Si no es tu caso, abre <strong>Consultas → Situación provisional en bolsa</strong> antes de cerrar.
+          No se han leído números. Si abriste tu consulta y no aparece tu número de bolsa, lo más probable es que <strong>estés trabajando ahora o en situación de inactivo</strong> (por ejemplo, inactivo voluntario): SIPRI no muestra el número de bolsa en esos casos, y volverá a aparecer al terminar el nombramiento o al volver a estar activo. Si no es tu caso, abre <strong>Consultas → Situación provisional en bolsa</strong> antes de cerrar.
         </p>
       )}
       {estado === 'hecho' && <ListaLeidas leidas={leidas} />}
@@ -279,8 +279,8 @@ function PegarDesdeSipri({ perfil, setPerfil }: { perfil: Perfil; setPerfil: (p:
           {estado === 'sinNumeros' && (
             <p className="nota">Se ve tu bolsa, pero no tus números (algunos navegadores no copian las casillas). Apúntalos a mano en «Mis bolsas».</p>
           )}
-          {estado === 'trabajando' && <p className="aviso-caja bloque">SIPRI indica <strong>«No está activo en ninguna bolsa»</strong>: es lo que muestra cuando <strong>estás trabajando</strong> (ocupando una plaza). Tu número de bolsa volverá a aparecer cuando termine tu nombramiento.</p>}
-          {estado === 'nada' && <p className="nota">No encuentro tu número de bolsa en lo pegado. Comprueba que copias la página «Situación provisional en bolsa». Si la copiaste y no sale tu número, lo más probable es que estés trabajando ahora: SIPRI no lo muestra mientras ocupas un puesto.</p>}
+          {estado === 'trabajando' && <p className="aviso-caja bloque">SIPRI indica <strong>«No está activo en ninguna bolsa»</strong>: es lo que muestra cuando <strong>estás trabajando</strong> (ocupando una plaza) o <strong>en situación de inactivo</strong> (por ejemplo, inactivo voluntario). Tu número de bolsa volverá a aparecer cuando termine tu nombramiento o vuelvas a estar activo.</p>}
+          {estado === 'nada' && <p className="nota">No encuentro tu número de bolsa en lo pegado. Comprueba que copias la página «Situación provisional en bolsa». Si la copiaste y no sale tu número, lo más probable es que estés trabajando ahora o en situación de inactivo: SIPRI no lo muestra en esos casos.</p>}
         </>
       )}
       {!(abierto && estado !== 'hecho') && (
