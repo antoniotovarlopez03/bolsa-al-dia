@@ -196,9 +196,8 @@ export function HistoricoBolsa({ puesto, provincias }: { puesto: string; provinc
             <p className="vacio">Sin adjudicaciones registradas{soloMias ? ' en tus provincias' : ''}.</p>
           )}
           {cursos.some(([c]) => incompleto(c)) && <p className="nota">* Curso incompleto: todavía no están leídas todas sus adjudicaciones.</p>}
-          {/* Petición de Nerea (03-12): aclarar que las plazas adjudicadas no son lo que avanza la bolsa. */}
-          <p className="nota">** Solo sustituciones y vacantes sobrevenidas a partir de septiembre (convocatorias de SIPRI). No se tienen en cuenta las vacantes informatizadas de agosto, porque no son un dato público.</p>
-          <p className="nota">Que se adjudiquen, por ejemplo, 500 plazas no significa que la bolsa haya avanzado 500 puestos: a lo largo del curso mucha gente vuelve a la bolsa y una misma persona puede coger varias plazas.</p>
+          {/* Petición de Nerea (03-12): solo esta nota, sin más explicaciones. */}
+          <p className="nota">** No se tienen en cuenta las vacantes informatizadas de agosto.</p>
           <p className="nota">Fuente: SIPRI (Junta de Andalucía).</p>
         </>
       )}
