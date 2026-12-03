@@ -1,7 +1,21 @@
 {
- "actualizado": "2026-12-02T04:51:33.203Z",
+ "actualizado": "2026-12-03T07:25:35.461Z",
  "fuente": "https://sipri.juntadeandalucia.es/sipri/",
  "notas": [
+  {
+   "id": "2026-12-03T00:00:00|FECHA LÍMITE PARA DECLARARSE EN SITUACIÓN DE INACTIVO.",
+   "fecha": "2026-12-03T00:00:00",
+   "titulo": "FECHA LÍMITE PARA DECLARARSE EN SITUACIÓN DE INACTIVO.",
+   "texto": "Se establece el jueves 3 de diciembre de 2026 , inclusive, como el último día para solicitar de forma voluntaria el pase a la situación de inactivo en las bolsas de trabajo docente para el presente curso 2026/2027. Superada dicha fecha, ya no será posible tramitar esta solicitud.",
+   "enlaces": []
+  },
+  {
+   "id": "2026-12-03T00:00:00|NOTA INFORMATIVA PRÓXIMAS CONVOCATORIAS",
+   "fecha": "2026-12-03T00:00:00",
+   "titulo": "NOTA INFORMATIVA PRÓXIMAS CONVOCATORIAS",
+   "texto": "Se informa que, debido a la festividad de los días 7 y 8 de diciembre de 2026, esa semana se efectuará una única convocatoria el miércoles, día 9 de diciembre , con toma de posesión del puesto adjudicado el lunes 14 de diciembre de 2026 .\nEsta convocatoria será la última correspondiente al año 2026 .\nLas convocatorias SIPRI se retomarán después de las vacaciones de Navidad.",
+   "enlaces": []
+  },
   {
    "id": "2026-12-02T00:00:00|AVISO: ÚNICA WEB OFICIAL DE SIPRI",
    "fecha": "2026-12-02T00:00:00",
