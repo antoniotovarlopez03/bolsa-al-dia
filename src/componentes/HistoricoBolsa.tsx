@@ -145,7 +145,6 @@ export function HistoricoBolsa({ puesto, provincias }: { puesto: string; provinc
     return x ? x.leidas < x.total : false;
   };
 
-  const desdeCurso = progreso ? Object.keys(progreso.porCurso).filter((c) => progreso.porCurso[c].leidas > 0).sort()[0] : undefined;
   const cursos = useMemo(() => {
     if (!datos) return [];
     const idxProv = new Set(provincias.map((p) => PROVINCIAS.indexOf(p)));
@@ -166,9 +165,6 @@ export function HistoricoBolsa({ puesto, provincias }: { puesto: string; provinc
   return (
     <section className="tarjeta">
       <h2>Histórico de adjudicaciones</h2>
-      {progreso && progreso.leidas < progreso.total && (
-        <p className="aviso-caja"><span>{desdeCurso ? <>Por ahora solo hay datos desde el curso <strong>{desdeCurso}</strong>.</> : <>Todavía no hay datos.</>} Los cursos anteriores (hasta el 2018/19) se irán añadiendo solos en los próximos días. Los cursos con * aún están incompletos.</span></p>
-      )}
       <p className="nota">Hasta qué número de orden se adjudicaron plazas en cada curso, según los PDF oficiales de SIPRI. Orientativo: las bolsas cambian de un año a otro.</p>
       {datos === undefined && <p className="nota">Cargando…</p>}
       {datos === null && <p className="vacio">Todavía no hay histórico de esta especialidad. Se está recopilando poco a poco: vuelve en unos días.</p>}
@@ -183,7 +179,7 @@ export function HistoricoBolsa({ puesto, provincias }: { puesto: string; provinc
             <div className="tabla-scroll">
               <table className="tabla">
                 <thead>
-                  <tr><th>Curso</th><th>Adjudicadas</th><th>Nº de orden más alto</th></tr>
+                  <tr><th>Curso</th><th>Plazas adjudicadas</th><th>Nº de orden más alto</th></tr>
                 </thead>
                 <tbody>
                   {cursos.map(([c, r]) => (
@@ -199,6 +195,9 @@ export function HistoricoBolsa({ puesto, provincias }: { puesto: string; provinc
           ) : (
             <p className="vacio">Sin adjudicaciones registradas{soloMias ? ' en tus provincias' : ''}.</p>
           )}
+          {cursos.some(([c]) => incompleto(c)) && <p className="nota">* Curso incompleto: todavía no están leídas todas sus adjudicaciones.</p>}
+          {/* Petición de Nerea (03-12): aclarar que las plazas adjudicadas no son lo que avanza la bolsa. */}
+          <p className="nota">Que se adjudiquen, por ejemplo, 500 plazas no significa que la bolsa haya avanzado 500 puestos: a lo largo del curso mucha gente vuelve a la bolsa y una misma persona puede coger varias plazas. Tampoco se cuentan las vacantes de la adjudicación informatizada de agosto, que no salen en las convocatorias de SIPRI.</p>
           <p className="nota">Fuente: SIPRI (Junta de Andalucía).</p>
         </>
       )}
