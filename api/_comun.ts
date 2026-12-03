@@ -290,9 +290,10 @@ export async function anotarFallo(correo: string) {
 
 // ── Administración privada (/admin): solo Antonio, con la clave ADMIN_CLAVE que pone él en Vercel ──
 export const adminConfigurado = Boolean(process.env.ADMIN_CLAVE && process.env.ADMIN_CLAVE.length >= 12);
-export function claveAdminCorrecta(clave: unknown): boolean {
-  const buena = process.env.ADMIN_CLAVE ?? '';
-  if (typeof clave !== 'string' || !buena) return false;
+// ADMIN_CLAVE_2 (opcional, mínimo 12 caracteres): segunda clave con el mismo acceso, para dársela a otra persona y poder quitársela sin cambiar la tuya.
+export function claveAdminCorrecta(clave: unknown, variable: 'ADMIN_CLAVE' | 'ADMIN_CLAVE_2' = 'ADMIN_CLAVE'): boolean {
+  const buena = process.env[variable] ?? '';
+  if (typeof clave !== 'string' || buena.length < 12) return false;
   const a = scryptSync(clave, 'bolsasur-admin', 32);
   const b = scryptSync(buena, 'bolsasur-admin', 32);
   return timingSafeEqual(a, b);

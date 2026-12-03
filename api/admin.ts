@@ -1,5 +1,5 @@
 // POST /api/admin { clave } → lista privada de cuentas (correo, fecha de alta, plataforma) y avisos activos.
-// Solo para Antonio: la clave es ADMIN_CLAVE (variable de Vercel, mínimo 12 caracteres). Sin ella, no hay datos.
+// Clave completa: ADMIN_CLAVE. Segunda clave con el mismo acceso: ADMIN_CLAVE_2. Variables de Vercel, mínimo 12 caracteres.
 // Como mucho 10 intentos fallidos por hora. Nunca devuelve contraseñas ni huellas.
 import {
   adminConfigurado, anotarFallo, claveAdminCorrecta, contarAvisos, demasiadosIntentos, guardarTiendas, json, leerTiendas,
@@ -30,7 +30,7 @@ export async function POST(req: Request) {
   }
   try {
     if (await demasiadosIntentos(INTENTOS)) return json({ error: 'Demasiados intentos. Prueba dentro de una hora.' }, 429);
-    if (!claveAdminCorrecta(clave)) {
+    if (!claveAdminCorrecta(clave) && !claveAdminCorrecta(clave, 'ADMIN_CLAVE_2')) {
       await anotarFallo(INTENTOS);
       return json({ error: 'Clave incorrecta' }, 401);
     }
