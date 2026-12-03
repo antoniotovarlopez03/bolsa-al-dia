@@ -428,6 +428,17 @@ const asunto = `Bolsa Sur · ${fechaISO(ayer)}${c.total !== undefined ? ` · ${c
 const texto = `Resumen diario de Bolsa Sur\nEste correo te llegará cada día a las 8:30 con las descargas y reseñas del día anterior.\n\n${bloqueCuentas}\n${bloque('iPhone (App Store)', a)}\n${bloque('Android (Google Play)', g)}  (Mientras la app de Android esté en prueba cerrada, Google no da descargas: la cifra orientativa son las cuentas creadas desde Android.)\n\nApple y Google publican las cifras con 1-2 días de retraso.\n`;
 console.log(asunto + '\n\n' + texto);
 
+// Guarda las cifras de las tiendas (sin reseñas con texto ni datos de personas) para el panel privado /admin.
+if (env.AVISOS_SECRET) {
+  const sinTexto = (d) => ({ ...d, resenas: (d.resenas ?? []).map((v) => ({ nota: v.nota })) });
+  try {
+    const r = await fetch('https://www.bolsasur.es/api/admin', { method: 'PUT', headers: { 'Content-Type': 'application/json', 'x-avisos-secreto': env.AVISOS_SECRET }, body: JSON.stringify({ apple: sinTexto(a), google: sinTexto(g) }) });
+    console.log(`Cifras para el panel: ${r.status}`);
+  } catch (e) {
+    console.warn(`No se pudieron guardar las cifras para el panel: ${e.message}`);
+  }
+}
+
 if (env.RESUMEN_VISTA) (await import('node:fs')).writeFileSync(env.RESUMEN_VISTA, html({ a, g, c, fecha: fechaISO(ayer).split('-').reverse().join('/') })); // vista previa local
 const para = (env.RESUMEN_PARA ?? '').split(',').map((x) => x.trim()).filter(Boolean);
 if (!para.length || !env.SMTP_USUARIO || !env.SMTP_CLAVE) {

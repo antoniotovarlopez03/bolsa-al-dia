@@ -60,6 +60,15 @@
       <div class="cifra"><span>iPhone · Android · Web</span><strong id="nTipos" style="font-size:1.1rem">0 · 0 · 0</strong></div>
     </div>
     <div class="caja" style="margin-top:16px">
+      <h2>iPhone · App Store</h2>
+      <div class="cifras" id="apple"></div>
+      <p class="aviso" id="appleNota" style="margin:10px 0 0"></p>
+    </div>
+    <div class="caja">
+      <h2>Android · Google Play</h2>
+      <p class="aviso" id="googleNota" style="margin:0"></p>
+    </div>
+    <div class="caja">
       <h2>Cuentas nuevas por día (últimos 14 días)</h2>
       <div class="barras" id="barras"></div>
     </div>
@@ -125,6 +134,37 @@
       f.append(a, bar, b);
       $('plataformas').append(f);
     }
+    // Tiendas: cifras que deja el resumen diario de las 8:30 (Apple las publica con 1 día de retraso).
+    const t = d.tiendas || {};
+    const a = t.apple || {}, v = a.vistas || {};
+    const ddmm = (f) => (f ? f.slice(8, 10) + '/' + f.slice(5, 7) : '');
+    const tarjetas = [
+      ['Descargas en total', a.total],
+      [a.fechaDescargas ? 'Descargas del ' + ddmm(a.fechaDescargas) : 'Descargas ayer', a.descargas],
+      ['Últimos 7 días', a.semana],
+      ['Veces vista en la tienda', v.impresiones],
+      ['Visitas a la ficha', v.visitas],
+      ['Actualizaciones', a.actualizaciones],
+    ];
+    $('apple').textContent = '';
+    for (const [et, n] of tarjetas) {
+      const c = document.createElement('div'); c.className = 'cifra';
+      const sp = document.createElement('span'); sp.textContent = et;
+      const st = document.createElement('strong'); st.textContent = n ?? '–';
+      c.append(sp, st); $('apple').append(c);
+    }
+    const notas = [];
+    if (!t.guardado) notas.push('Aún no hay cifras: llegan con el resumen de las 8:30.');
+    else notas.push('Datos del resumen de las ' + fecha(t.guardado) + '. Apple publica las descargas con un día de retraso.');
+    if (a.paises?.length) notas.push('Países: ' + a.paises.map(([x, n]) => x + ' ' + n).join(' · '));
+    if (v.nota) notas.push('Visualizaciones: ' + v.nota);
+    if (a.errorDescargas) notas.push('Descargas: ' + a.errorDescargas);
+    if (a.resenas) notas.push('Reseñas nuevas: ' + a.resenas.length);
+    $('appleNota').textContent = notas.join(' — ');
+    const g = t.google || {};
+    $('googleNota').textContent = t.guardado
+      ? (g.descargas != null ? 'Descargas: ' + g.descargas : 'Mientras la app esté en prueba cerrada, Google no da descargas ni visualizaciones.') + ' Reseñas nuevas: ' + (g.resenas?.length ?? 0) + '.'
+      : 'Aún no hay cifras: llegan con el resumen de las 8:30.';
     const tb = $('filas');
     tb.textContent = '';
     for (const c of d.cuentas) {

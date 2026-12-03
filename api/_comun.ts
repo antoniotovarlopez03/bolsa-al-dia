@@ -328,3 +328,18 @@ export async function borrarCorreo(correo: string) {
 export async function totalRegistros(): Promise<number> {
   return Number(await redis('HLEN', CLAVE_REGISTROS)) || 0;
 }
+
+// ── Cifras de las tiendas (descargas, visualizaciones, reseñas) que deja el resumen diario cada mañana ──
+// Solo cifras agregadas de Apple y Google, nunca datos de personas. Las lee el panel privado /admin.
+const CLAVE_TIENDAS = 'bolsasur:tiendas';
+export async function guardarTiendas(datos: unknown) {
+  await redis('SET', CLAVE_TIENDAS, JSON.stringify({ ...(datos as object), guardado: new Date().toISOString() }));
+}
+export async function leerTiendas(): Promise<unknown> {
+  const v = (await redis('GET', CLAVE_TIENDAS)) as string | null;
+  try {
+    return v ? JSON.parse(v) : null;
+  } catch {
+    return null;
+  }
+}
