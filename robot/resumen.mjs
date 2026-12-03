@@ -402,7 +402,7 @@ function enviar({ para, asunto, texto, html: cuerpoHtml }) {
 
 // Cuentas registradas (solo cifras, de la API pública de la web).
 async function cuentas() {
-  const res = await fetch('https://www.bolsasur.es/api/registro');
+  const res = await fetch('https://www.bolsasur.es/api/registro', { headers: { 'x-avisos-secreto': env.AVISOS_SECRET ?? '' } });
   if (!res.ok) throw new Error(`error ${res.status}`);
   const c = await res.json();
   const dia = (n) => new Date(Date.now() - n * 864e5).toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' });

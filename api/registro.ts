@@ -2,13 +2,15 @@
 // POST   /api/registro  { accion: 'alta', correo, contrasena, acepta: true, plataforma } → crea la cuenta
 // POST   /api/registro  { accion: 'entrar', correo, contrasena }                         → comprueba los datos
 // DELETE /api/registro  { correo, contrasena }                                           → borra la cuenta
-// GET    /api/registro  → solo el número total de cuentas (sin correos), para que Antonio vea cuántas hay.
+// GET    /api/registro  → solo cifras (sin correos), para el resumen diario; pide la cabecera x-avisos-secreto.
 import {
   anotarFallo, borrarCorreo, comprobarCuenta, contarAvisos, contrasenaValida, correoValido, crearCuenta, demasiadosIntentos, json,
   listarCuentas, registroConfigurado, totalRegistros,
 } from './_comun.js';
 
-export async function GET() {
+export async function GET(req: Request) {
+  // Solo para el resumen diario: pide la misma clave que los avisos (AVISOS_SECRET), para que nadie gaste operaciones de la base de datos.
+  if (!process.env.AVISOS_SECRET || req.headers.get('x-avisos-secreto') !== process.env.AVISOS_SECRET) return json({ error: 'No autorizado' }, 401);
   if (!registroConfigurado) return json({ total: 0 });
   try {
     // Solo cifras (nunca correos): cuentas por plataforma y móviles con avisos activos (para el resumen diario).

@@ -30,3 +30,4 @@ jobs:
           ASC_VENDOR: ${{ secrets.ASC_VENDOR }}
           GOOGLE_SA_JSON: ${{ secrets.GOOGLE_SA_JSON }}
           PLAY_BUCKET: ${{ secrets.PLAY_BUCKET }}
+          AVISOS_SECRET: ${{ secrets.AVISOS_SECRET }} # la misma clave que los avisos: la pide /api/registro
