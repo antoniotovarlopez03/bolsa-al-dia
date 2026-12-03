@@ -3,8 +3,10 @@ import { fechaCorta } from '../utilidades';
 
 interface Punto { etiqueta: string; valor: number }
 
-export function GraficaLinea({ puntos, titulo, invertida = true, textoVacio, referencia }: {
+export function GraficaLinea({ puntos, titulo, invertida = true, textoVacio, referencia, desdeCero = false }: {
   puntos: Punto[]; titulo: string; invertida?: boolean; textoVacio?: string;
+  /** El eje de abajo es el 0: al acercarse al nº 1 de la bolsa, la línea baja hasta el eje (petición de Nerea, 03-12). */
+  desdeCero?: boolean;
   /** Línea horizontal discontinua (p. ej. «Tu nº»). */
   referencia?: { valor: number; etiqueta: string };
 }) {
@@ -13,7 +15,7 @@ export function GraficaLinea({ puntos, titulo, invertida = true, textoVacio, ref
   const W = 320, H = 160, M = { i: 44, d: 12, a: 12, b: 28 };
   const vals = puntos.map((p) => p.valor);
   const todos = referencia ? [...vals, referencia.valor] : vals;
-  const min = Math.min(...todos), max = Math.max(...todos);
+  const min = desdeCero ? 0 : Math.min(...todos), max = Math.max(...todos);
   const rango = max - min || 1;
   const x = (i: number) => M.i + (i * (W - M.i - M.d)) / (puntos.length - 1);
   // Invertida: los números más bajos (mejor posición) aparecen más arriba.

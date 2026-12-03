@@ -146,6 +146,7 @@ function DetalleBolsa({ s, datos, actualizar, selector }: { s: BolsaSeguida; dat
           titulo={`Evolución en bolsa por fecha desde que hay registros${serieVista === 'general' ? '' : ` (${serieVista})`}`}
           puntos={serie(regs, lectorSerie)}
           invertida={false}
+          desdeCero
         />
 
       {mesesGeneral.length > 0 && (
