@@ -81,9 +81,11 @@ async function analiticaApple(cab) {
   }
   const fechas = Object.keys(porDia).sort();
   if (!fechas.length) return { nota: 'Apple aún no ha generado datos (1-2 días).' };
-  const ult = fechas.at(-1);
+  const ult = fechas.at(-1), ant = fechas.at(-2);
   return {
     fecha: ult,
+    impresionesAnt: ant ? porDia[ant].impresiones : null,
+    visitasAnt: ant ? porDia[ant].visitas : null,
     impresiones: porDia[ult].impresiones,
     visitas: porDia[ult].visitas,
     impresiones7: fechas.reduce((a, f) => a + porDia[f].impresiones, 0),
@@ -139,6 +141,8 @@ async function apple() {
       r.total = suma(publicados, 'descargas');
       r.redescargas = suma(publicados, 'redescargas');
       r.semana = suma(publicados.slice(-7), 'descargas');
+      r.descargasAnt = publicados.at(-2)?.[1].descargas ?? null;
+      r.semanaAnt = publicados.length >= 14 ? suma(publicados.slice(-14, -7), 'descargas') : null;
       r.serie = publicados.slice(-7).map(([f, d]) => ({ fecha: f, descargas: d.descargas }));
       const juntar = (k) => publicados.reduce((a, [, d]) => { for (const [x, n] of Object.entries(d[k])) a[x] = (a[x] ?? 0) + n; return a; }, {});
       r.paises = Object.entries(juntar('paises')).sort((x, y) => y[1] - x[1]);
@@ -227,10 +231,10 @@ async function google() {
 function bloque(nombre, d) {
   if (d.nota) return `${nombre}: ${d.nota}\n`;
   const l = [`${nombre}`];
-  l.push(`  Descargas${d.fechaDescargas ? ` (${d.fechaDescargas})` : ' de ayer'}: ${d.descargas ?? `— (${d.errorDescargas})`}`);
+  l.push(`  Descargas${d.fechaDescargas ? ` (${d.fechaDescargas})` : ' de ayer'}: ${d.descargas ?? `— (${d.errorDescargas})`}${textoTend(tendencia(d.descargas, d.descargasAnt))}`);
   if (d.actualizaciones !== undefined && d.actualizaciones !== null) l.push(`  Actualizaciones de ayer: ${d.actualizaciones}`);
   if (d.total !== undefined) l.push(`  Descargas totales hasta ahora: ${d.total}`);
-  if (d.semana !== undefined) l.push(`  Descargas últimos 7 días: ${d.semana}`);
+  if (d.semana !== undefined) l.push(`  Descargas últimos 7 días: ${d.semana}${textoTend(tendencia(d.semana, d.semanaAnt, 'los 7 anteriores'))}`);
   if (d.redescargas) l.push(`  La volvieron a descargar: ${d.redescargas}`);
   if (d.paises?.length) l.push(`  Países: ${d.paises.map(([x, n]) => `${PAISES[x] ?? x} ${n}`).join(' · ')}`);
   if (d.dispositivos?.length) l.push(`  Dispositivos: ${d.dispositivos.map(([x, n]) => `${x} ${n}`).join(' · ')}`);
@@ -250,12 +254,24 @@ const VERDE = '#0b7a35';
 const ddmm = (f) => (f ? f.slice(0, 10).split('-').reverse().slice(0, 2).join('/') : '');
 const PAISES = { ES: 'España', PT: 'Portugal', FR: 'Francia', GB: 'Reino Unido', DE: 'Alemania', IT: 'Italia', US: 'EE. UU.', MX: 'México', AR: 'Argentina', AD: 'Andorra', MA: 'Marruecos' };
 
-function cifra(valor, etiqueta, sub = '') {
-  return `<td width="33%" style="padding:6px" valign="top"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f8f5;border:1px solid #dbe7df;border-radius:12px">
+// Tendencia frente al periodo anterior: verde ▲ mejor, rojo ▼ peor, amarillo = igual.
+const COLORES = { sube: ['▲', '#0b7a35', '#e8f5ec', '#9fd3b0'], baja: ['▼', '#c62828', '#fdecec', '#f2b3b3'], igual: ['=', '#b58900', '#fff8e1', '#ecd68a'] };
+function tendencia(actual, anterior, frente = 'el día anterior') {
+  if (actual == null || anterior == null || Number.isNaN(Number(actual)) || Number.isNaN(Number(anterior))) return null;
+  const dif = Number(actual) - Number(anterior);
+  const tipo = dif > 0 ? 'sube' : dif < 0 ? 'baja' : 'igual';
+  return { tipo, texto: `${COLORES[tipo][0]} ${dif === 0 ? 'Igual' : (dif > 0 ? '+' : '−') + Math.abs(dif)} que ${frente}` };
+}
+const textoTend = (t) => (t ? ` (${t.texto})` : '');
+
+function cifra(valor, etiqueta, sub = '', tend = null) {
+  const [, color, fondo, borde] = tend ? COLORES[tend.tipo] : [null, VERDE, '#f4f8f5', '#dbe7df'];
+  return `<td width="33%" style="padding:6px" valign="top"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${fondo};border:1px solid ${borde};border-radius:12px">
 <tr><td style="padding:14px 12px;text-align:center;font-family:Arial,Helvetica,sans-serif">
-<div style="font-size:28px;font-weight:700;color:${VERDE};line-height:1.1">${esc(valor)}</div>
+<div style="font-size:28px;font-weight:700;color:${color};line-height:1.1">${esc(valor)}</div>
 <div style="font-size:13px;color:#1c2620;margin-top:4px">${esc(etiqueta)}</div>
 ${sub ? `<div style="font-size:11px;color:#6b7a70;margin-top:2px">${esc(sub)}</div>` : ''}
+${tend ? `<div style="font-size:12px;font-weight:700;color:${color};margin-top:4px">${esc(tend.texto)}</div>` : ''}
 </td></tr></table></td>`;
 }
 
@@ -281,7 +297,7 @@ function html({ a, g, c, fecha }) {
   const pp = c.porPlataforma ?? {};
   const cuentasHtml = c.error
     ? `<p style="margin:6px;font:13px Arial,Helvetica,sans-serif;color:#6b7a70">No disponible (${esc(c.error)})</p>`
-    : filaCifras(cifra(c.total, 'Cuentas en total'), cifra(pp.ios ?? '–', 'Desde iPhone'), cifra(pp.android ?? '–', 'Desde Android', `Web: ${pp.web ?? '–'}`));
+    : filaCifras(cifra(c.total, 'Cuentas en total'), cifra(c.altasAyer ?? '–', 'Nuevas ayer', '', tendencia(c.altasAyer, c.altasAnteayer, 'anteayer')), cifra(pp.ios ?? '–', 'Desde iPhone', `Android: ${pp.android ?? '–'} · Web: ${pp.web ?? '–'}`));
   const v = a.vistas ?? {};
   const diaDesc = a.fechaDescargas ? `Descargas del ${ddmm(a.fechaDescargas)}` : 'Descargas ayer';
   const detalle = [
@@ -294,13 +310,13 @@ function html({ a, g, c, fecha }) {
     ? `<p style="margin:6px;font:13px Arial,Helvetica,sans-serif;color:#6b7a70">${esc(a.nota)}</p>`
     : filaCifras(
         cifra(a.total ?? '–', 'Descargas en total', 'Desde el 29/11'),
-        cifra(a.descargas ?? '–', diaDesc, a.fechaDescargas ? 'Apple aún no ha publicado ayer' : a.descargas == null ? (a.errorDescargas ?? '') : ''),
-        cifra(a.semana ?? '–', 'Últimos 7 días'),
+        cifra(a.descargas ?? '–', diaDesc, a.fechaDescargas ? 'Apple aún no ha publicado ayer' : a.descargas == null ? (a.errorDescargas ?? '') : '', tendencia(a.descargas, a.descargasAnt)),
+        cifra(a.semana ?? '–', 'Últimos 7 días', '', tendencia(a.semana, a.semanaAnt, 'los 7 anteriores')),
       ) + (v.nota
         ? `<p style="margin:8px 6px 0;font:13px Arial,Helvetica,sans-serif;color:#6b7a70">👁️ Visualizaciones en la App Store: ${esc(v.nota)}</p>`
         : filaCifras(
-            cifra(v.impresiones ?? '–', 'Veces vista en la tienda', `${ddmm(v.fecha)} · 7 días: ${v.impresiones7}`),
-            cifra(v.visitas ?? '–', 'Visitas a la ficha', `${ddmm(v.fecha)} · 7 días: ${v.visitas7}`),
+            cifra(v.impresiones ?? '–', 'Veces vista en la tienda', `${ddmm(v.fecha)} · 7 días: ${v.impresiones7}`, tendencia(v.impresiones, v.impresionesAnt)),
+            cifra(v.visitas ?? '–', 'Visitas a la ficha', `${ddmm(v.fecha)} · 7 días: ${v.visitas7}`, tendencia(v.visitas, v.visitasAnt)),
             cifra(v.visitas7 ? `${Math.round((100 * (a.semana ?? 0)) / v.visitas7)} %` : '–', 'Visitas que descargan', 'Últimos 7 días'),
           ))
       + filaCifras(cifra(a.actualizaciones ?? '–', a.fechaDescargas ? 'Actualizaciones ese día' : 'Actualizaciones ayer'))
@@ -388,7 +404,10 @@ function enviar({ para, asunto, texto, html: cuerpoHtml }) {
 async function cuentas() {
   const res = await fetch('https://www.bolsasur.es/api/registro');
   if (!res.ok) throw new Error(`error ${res.status}`);
-  return res.json();
+  const c = await res.json();
+  const dia = (n) => new Date(Date.now() - n * 864e5).toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' });
+  if (c.altasPorDia) Object.assign(c, { altasAyer: c.altasPorDia[dia(1)] ?? 0, altasAnteayer: c.altasPorDia[dia(2)] ?? 0 });
+  return c;
 }
 
 const [a, g, c] = await Promise.all([
@@ -400,6 +419,7 @@ const bloqueCuentas = c.error
   ? `Cuentas registradas: — (${c.error})\n`
   : [
       `Cuentas registradas: ${c.total}`,
+      ...(c.altasAyer !== undefined ? [`  Nuevas ayer: ${c.altasAyer}${textoTend(tendencia(c.altasAyer, c.altasAnteayer, 'anteayer'))}`] : []),
       ...(c.porPlataforma ? [`  Desde iPhone: ${c.porPlataforma.ios} · Android: ${c.porPlataforma.android} · Web: ${c.porPlataforma.web}`] : []),
       ...(c.avisos ? [`  Móviles con avisos activos: iPhone ${c.avisos.iphone} · Android ${c.avisos.android} · Web ${c.avisos.web}`] : []),
     ].join('\n') + '\n';

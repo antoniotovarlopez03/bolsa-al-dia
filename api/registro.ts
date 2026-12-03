@@ -15,7 +15,16 @@ export async function GET() {
     const [cuentas, avisos] = await Promise.all([listarCuentas(), contarAvisos()]);
     const porPlataforma = { ios: 0, android: 0, web: 0 } as Record<string, number>;
     for (const c of cuentas) porPlataforma[c.plataforma in porPlataforma ? c.plataforma : 'web']++;
-    return json({ total: await totalRegistros(), porPlataforma, avisos });
+    // Altas de cada día (hora de España), para comparar en el resumen diario. Solo cifras.
+    const diaMadrid = (d: Date) => d.toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' });
+    const desde = diaMadrid(new Date(Date.now() - 14 * 864e5));
+    const altasPorDia: Record<string, number> = {};
+    for (const c of cuentas) {
+      if (!c.alta) continue;
+      const dia = diaMadrid(new Date(c.alta));
+      if (dia >= desde) altasPorDia[dia] = (altasPorDia[dia] ?? 0) + 1;
+    }
+    return json({ total: await totalRegistros(), porPlataforma, avisos, altasPorDia });
   } catch {
     return json({ error: 'No disponible' }, 500);
   }
