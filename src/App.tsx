@@ -20,6 +20,7 @@ import MisDatos from './pantallas/MisDatos';
 import Sipri from './pantallas/Sipri';
 import Mas from './pantallas/Mas';
 import { BarraSuperior, EstadoDatos } from './componentes/Comunes';
+import { apuntarUsoYQuizaValorar } from './valorar';
 import { Icono, type NombreIcono } from './componentes/Iconos';
 
 export type Pestana = 'inicio' | 'bolsas' | 'datos' | 'sipri' | 'mas';
@@ -66,6 +67,12 @@ export default function App() {
     };
   }, [carga, catalogo]);
   useEffect(() => recordarVista(datos?.convocatorias.at(-1)?.id), [datos]);
+  // Ventana de «Valora esta app» (solo app nativa 1.2+, en un buen momento): una vez por apertura con datos y perfil.
+  const tieneDatos = Boolean(datos);
+  const tienePerfil = Boolean(perfil);
+  useEffect(() => {
+    if (tieneDatos && tienePerfil) apuntarUsoYQuizaValorar();
+  }, [tieneDatos, tienePerfil]);
 
   const setPerfil = (p: Perfil | null) => {
     setPerfilEstado(p);
