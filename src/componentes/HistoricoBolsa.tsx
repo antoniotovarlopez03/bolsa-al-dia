@@ -131,7 +131,7 @@ export function EvolucionAdjudicados({ puesto, provincias, ordenPropio, nombre, 
           {ultimo.valor >= ordenPropio ? 'Ya se ha llegado a tu número.' : `Faltan ${num(ordenPropio - ultimo.valor)} puestos hasta tu número.`}
         </p>
       ) : null}
-      <p className="nota">Orientativo: entre medias hay personas trabajando, no disponibles o inactivas. Fuente: PDF oficiales de SIPRI, sin nombres.</p>
+      <p className="nota">Orientativo: entre medias hay personas trabajando, inactivas o no adjudicadas aún. Fuente: PDF oficiales de SIPRI, sin nombres.</p>
     </section>
   );
 }
