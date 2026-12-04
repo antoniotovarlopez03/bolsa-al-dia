@@ -5,6 +5,7 @@ import { borrarAcceso } from '../sipri/automatico';
 import { borrarCuenta, leerRegistro, salir } from '../registro';
 import { useState as useEstado } from 'react';
 import { URL_SIPRI } from '../datos/catalogo';
+import { Capacitor } from '@capacitor/core';
 import type { Bolsa, Perfil } from '../datos/tipos';
 
 interface Props {
@@ -43,6 +44,8 @@ export default function Mas({ perfil, catalogo, setPerfil, editarPerfil }: Props
       <header className="cabecera"><h1>Más</h1></header>
 
       <MiCuenta />
+
+      <Valorar />
 
       <section className="tarjeta">
         <h2>Mi perfil</h2>
@@ -135,6 +138,22 @@ function MiCuenta() {
         </>
       )}
       <p className="nota">Tu correo solo se usa para tu cuenta de Bolsa Sur. Tus números de bolsa están solo en este dispositivo.</p>
+    </section>
+  );
+}
+
+// Botón para dejar una reseña (petición de Antonio, 04-12-2026): lleva directo a escribir la reseña en la tienda.
+const RESENA_APP_STORE = 'https://apps.apple.com/es/app/bolsa-sur/id6840082105?action=write-review';
+const RESENA_PLAY = 'https://play.google.com/store/apps/details?id=es.bolsasur.app';
+function Valorar() {
+  const plataforma = Capacitor.getPlatform();
+  const enlace = plataforma === 'android' ? RESENA_PLAY : RESENA_APP_STORE;
+  const tienda = plataforma === 'android' ? 'Google Play' : 'la App Store';
+  return (
+    <section className="tarjeta">
+      <h2>¿Te gusta Bolsa Sur?</h2>
+      <p className="nota">Tu valoración ayuda a que más docentes la encuentren. Es gratis y solo lleva un momento.</p>
+      <a className="boton principal" style={{ textDecoration: 'none', boxSizing: 'border-box' }} href={enlace} target="_blank" rel="noopener noreferrer">⭐ Valorar en {tienda}</a>
     </section>
   );
 }
