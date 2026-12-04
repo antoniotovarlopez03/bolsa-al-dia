@@ -1,4 +1,5 @@
 // Gráficas sencillas en SVG (sin librerías: menos peso y más rápido en móviles).
+import { useState } from 'react';
 import { fechaCorta } from '../utilidades';
 
 interface Punto { etiqueta: string; valor: number }
@@ -10,6 +11,8 @@ export function GraficaLinea({ puntos, titulo, invertida = true, textoVacio, ref
   /** Línea horizontal discontinua (p. ej. «Tu nº»). */
   referencia?: { valor: number; etiqueta: string };
 }) {
+  // Al tocar un punto se ve su número y su fecha (petición de Nerea, 04-12).
+  const [elegido, setElegido] = useState<number | null>(null);
   if (puntos.length < 2)
     return <p className="vacio">{textoVacio ?? 'Apunta tu número al menos dos días distintos para ver la gráfica.'}</p>;
   const W = 320, H = 160, M = { i: 44, d: 12, a: 12, b: 28 };
@@ -35,7 +38,28 @@ export function GraficaLinea({ puntos, titulo, invertida = true, textoVacio, ref
           </>
         )}
         <path d={d} className="linea" />
-        {puntos.map((p, i) => <circle key={i} cx={x(i)} cy={y(p.valor)} r={4} className="punto" />)}
+        {puntos.map((p, i) => <circle key={i} cx={x(i)} cy={y(p.valor)} r={elegido === i ? 6 : 4} className={elegido === i ? 'punto elegido' : 'punto'} />)}
+        {/* Zonas táctiles grandes e invisibles sobre cada punto. */}
+        {puntos.map((p, i) => (
+          <circle key={'t' + i} cx={x(i)} cy={y(p.valor)} r={12} fill="transparent" style={{ cursor: 'pointer' }}
+            onClick={() => setElegido(elegido === i ? null : i)}>
+            <title>{`${p.etiqueta}: ${p.valor.toLocaleString('es-ES')}`}</title>
+          </circle>
+        ))}
+        {elegido !== null && puntos[elegido] && (() => {
+          const p = puntos[elegido];
+          const texto = `${p.etiqueta} · nº ${p.valor.toLocaleString('es-ES')}`;
+          const ancho = texto.length * 6.2 + 14;
+          const cx = Math.min(Math.max(x(elegido), M.i + ancho / 2), W - M.d - ancho / 2 + 10);
+          const arriba = y(p.valor) - 30 >= 0;
+          const cy = arriba ? y(p.valor) - 28 : y(p.valor) + 10;
+          return (
+            <g className="globo" pointerEvents="none">
+              <rect x={cx - ancho / 2} y={cy} width={ancho} height={20} rx={6} />
+              <text x={cx} y={cy + 14} textAnchor="middle">{texto}</text>
+            </g>
+          );
+        })()}
         <text x={x(0)} y={H - 8} textAnchor="start" className="txt">{puntos[0].etiqueta}</text>
         <text x={x(puntos.length - 1)} y={H - 8} textAnchor="end" className="txt">{puntos.at(-1)!.etiqueta}</text>
       </svg>
