@@ -3,26 +3,6 @@
  "fuente": "https://sipri.juntadeandalucia.es/sipri/",
  "convocatorias": [
   {
-   "id": "2026-09-03",
-   "fecha": "2026-09-03",
-   "totales": {
-    "convocados": 4676,
-    "plazas": 1135,
-    "adjudicados": 1138,
-    "noCubiertas": null
-   }
-  },
-  {
-   "id": "2026-09-10",
-   "fecha": "2026-09-10",
-   "totales": {
-    "convocados": 12481,
-    "plazas": 3488,
-    "adjudicados": 3439,
-    "noCubiertas": null
-   }
-  },
-  {
    "id": "2026-11-19",
    "fecha": "2026-11-19",
    "totales": {

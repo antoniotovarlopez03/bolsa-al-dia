@@ -6,6 +6,8 @@
 //   · Adjudicados: ya están en historico/conv (los lee historico.mjs).
 // NUNCA guarda nombres ni NIF. Poco a poco para no cargar SIPRI (3 lecturas por convocatoria, 5 s entre cada una).
 // Uso: node robot/historico-convocatorias.mjs [--max 8]   (necesita pdfjs-dist, igual que historico.mjs)
+// OCULTAS hasta que Antonio diga (06-12-2026): el robot guarda los ficheros pero NO las añade a indice.json.
+// Para que aparezcan en la app: node robot/historico-convocatorias.mjs --publicar   (sin red, solo rehace el índice)
 import { readFile, readdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import {
@@ -79,7 +81,34 @@ function adjudicadosDeHistorico(conv, leido) {
   return { leido, total: filas.reduce((a, f) => a + f.plazas, 0), filas };
 }
 
+/** Añade al índice todas las convocatorias recuperadas del histórico (sin red). */
+async function publicar() {
+  const indice = await leerJSON(join(DATOS, 'indice.json'), null);
+  if (!indice) throw new Error('No está indice.json');
+  let n = 0;
+  for (const f of (await readdir(DIR_CONV)).filter((x) => /^\d{4}-\d{2}-\d{2}\.json$/.test(x))) {
+    const doc = await leerJSON(join(DIR_CONV, f), null);
+    if (!doc?.desdeHistorico) continue;
+    const s = doc.secciones;
+    const entrada = {
+      id: doc.id, fecha: doc.fecha,
+      totales: {
+        convocados: s.convocados?.total ?? null,
+        plazas: s.plazas?.filas.reduce((a, x) => a + x.plazas, 0) ?? null,
+        adjudicados: s.adjudicados?.total ?? null,
+        noCubiertas: s.noCubiertas?.filas.reduce((a, x) => a + x.plazas, 0) ?? null,
+      },
+    };
+    indice.convocatorias = [...indice.convocatorias.filter((x) => x.id !== doc.id), entrada].sort((a, b) => a.fecha.localeCompare(b.fecha));
+    n++;
+  }
+  comprobarSinDatosPersonales(indice);
+  await writeFile(join(DATOS, 'indice.json'), JSON.stringify(indice, null, 1) + '\n');
+  console.log(`✔ ${n} convocatorias del histórico añadidas al índice.`);
+}
+
 async function main() {
+  if (args.includes('--publicar')) return publicar();
   const estado = await leerJSON(join(DIR_HIST, 'estado.json'), { convocatorias: [] });
   const rutaEstado = join(DIR_HIST, 'convocatorias-estado.json');
   const propio = await leerJSON(rutaEstado, { hechas: [], sinDatos: [], fallos: {} });
@@ -100,8 +129,6 @@ async function main() {
   if (!pendientes.length) return;
 
   await pedir(BASE + 'historico'); // cookie de sesión
-  const indice = await leerJSON(join(DATOS, 'indice.json'), null);
-  if (!indice) throw new Error('No está indice.json');
   let cambios = 0;
 
   for (const c of pendientes.slice(0, MAX_CONV)) {
@@ -144,20 +171,10 @@ async function main() {
 
       comprobarSinDatosPersonales(doc);
       await writeFile(ruta, JSON.stringify(doc, null, 1) + '\n');
-      const s = doc.secciones;
-      const entrada = {
-        id: doc.id, fecha: doc.fecha,
-        totales: {
-          convocados: s.convocados?.total ?? null,
-          plazas: s.plazas?.filas.reduce((a, f) => a + f.plazas, 0) ?? null,
-          adjudicados: s.adjudicados?.total ?? null,
-          noCubiertas: s.noCubiertas?.filas.reduce((a, f) => a + f.plazas, 0) ?? null,
-        },
-      };
-      indice.convocatorias = [...indice.convocatorias.filter((x) => x.id !== doc.id), entrada].sort((a, b) => a.fecha.localeCompare(b.fecha));
       propio.hechas.push(c.n);
       cambios++;
-      console.log(`✔ ${c.n} (${c.fecha}): ${entrada.totales.plazas} plazas · ${entrada.totales.convocados} convocados · ${entrada.totales.adjudicados ?? '—'} adjudicados`);
+      const s = doc.secciones;
+      console.log(`✔ ${c.n} (${c.fecha}): ${s.plazas.filas.reduce((a, x) => a + x.plazas, 0)} plazas · ${s.convocados.total} convocados · ${s.adjudicados?.total ?? '—'} adjudicados (oculta hasta --publicar)`);
     } catch (e) {
       if (/máximo/.test(e.message)) break;
       propio.fallos[c.n] = (propio.fallos[c.n] ?? 0) + 1;
@@ -166,10 +183,6 @@ async function main() {
     }
   }
 
-  if (cambios) {
-    comprobarSinDatosPersonales(indice);
-    await writeFile(join(DATOS, 'indice.json'), JSON.stringify(indice, null, 1) + '\n');
-  }
   propio.actualizado = new Date().toISOString();
   await writeFile(rutaEstado, JSON.stringify(propio) + '\n');
   console.log(`Peticiones a SIPRI: ${peticiones}. Convocatorias recuperadas: ${cambios}.`);
