@@ -51,3 +51,37 @@ test('nombres de especialidades del PDF (sin personas)', async () => {
   ]);
   assert.deepEqual(n, { SM590018: 'ORIENT. EDUCATIVA PES (SALUD MENTAL)', '00590108': 'INTERVENCION SOCIOCOMUNITARIA P.E.S.' });
 });
+
+// ── Convocatorias antiguas del curso (Anexo I y II) ──
+import { contarConvocados, enlaceAnexoConvocatoria, filasPlazas, tituloConvocatoria } from './historico-procesar.mjs';
+
+test('Anexo II: plazas por puesto y provincia (filas partidas en dos líneas)', () => {
+  const lineas = [
+    'Centro Localidad Provincia Puesto Tipo Nº Plazas Voluntaria F. Prev. Cese',
+    '04002052 - I.E.S. Ejemplo 305 - Cuevas del 4 - Almería 00590011 - INGLES P.E.S. Sustitución 1 N',
+    'Almanzora',
+    '04700326 - I.E.S. Ejemplo 1 - Almería 4 - Almería 00590011 - INGLES P.E.S. Vacante 2 S 22/12/26',
+    '11000150 - C.E.I.P. Ejemplo 1 - Algeciras 11 - Cádiz 00597038 - EDUCACIÓN PRIMARIA Sustitución 1 S/N',
+  ];
+  const { filas, leidas } = filasPlazas(lineas);
+  assert.equal(leidas, 3);
+  assert.deepEqual(filas[0], { puesto: '00590011', provincia: 'Almería', plazas: 3, porTipo: { Sustitución: 1, Vacante: 2 }, porParticipacion: { O: 1, V: 2 } });
+  assert.equal(filas[1].provincia, 'Cádiz');
+});
+
+test('Anexo I: cuenta convocados por puesto sin leer nombres (también con el NIF en otra línea)', () => {
+  const lineas = [
+    'PERSONA UNO, EJEMPLO (***1234**) N 00590011 - INGLES P.E.S.',
+    'PERSONA CON NOMBRE MUY LARGO, EJEMPLO N 00590011 - INGLES P.E.S.',
+    '(***5678**)',
+    'PERSONA DOS, EJEMPLO (***9999**) S 00597038 - EDUCACIÓN PRIMARIA',
+  ];
+  assert.deepEqual(contarConvocados(lineas), { '00590011': 2, '00597038': 1 });
+});
+
+test('Enlaces a los anexos I y II de la convocatoria y título', () => {
+  const html = '<a href="./descarga/456/C/1">Anexo I Convocatoria</a><a href="./descarga/456/C/2">Anexo II Convocatoria</a>';
+  assert.equal(enlaceAnexoConvocatoria(html, 456, 1), 'descarga/456/C/1');
+  assert.equal(enlaceAnexoConvocatoria(html, 456, 2), 'descarga/456/C/2');
+  assert.equal(tituloConvocatoria('2026-10-29'), 'CONVOCATORIA DE PROVISIÓN DE VACANTES Y SUSTITUCIONES DE 29 DE OCTUBRE DE 2026');
+});

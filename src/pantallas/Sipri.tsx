@@ -79,12 +79,26 @@ function Convocados({ perfil, datos }: { perfil: Perfil; datos: Datos }) {
         {filas.length ? (
           <div className="tabla-scroll">
             <table className="tabla">
+              {/* Convocatorias recuperadas del histórico: el PDF no trae el nº de orden, solo cuántas personas. */}
+              {filas.every(([, f]) => f.ordenMin == null) ? (
+                <>
+                  <thead><tr><th>Especialidad</th><th>Convocados</th></tr></thead>
+                  <tbody>
+                    {filas.map(([p, f]) => (
+                      <tr key={p}><td>{datos.bolsa(`AND-${p}`)?.nombre ?? p}</td><td>{num(f.convocados)}</td></tr>
+                    ))}
+                  </tbody>
+                </>
+              ) : (
+              <>
               <thead><tr><th>Especialidad</th><th>Del nº</th><th>Al nº</th></tr></thead>
               <tbody>
                 {filas.map(([p, f]) => (
                   <tr key={p}><td>{datos.bolsa(`AND-${p}`)?.nombre ?? p}</td><td>{num(f.ordenMin)}</td><td>{num(f.ordenMax)}</td></tr>
                 ))}
               </tbody>
+              </>
+              )}
             </table>
           </div>
         ) : <p className="vacio">No se convocó a nadie de tus especialidades.</p>}

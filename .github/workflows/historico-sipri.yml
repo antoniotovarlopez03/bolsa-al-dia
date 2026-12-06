@@ -32,6 +32,9 @@ jobs:
         run: node --test robot/historico.test.mjs
       - name: Leer histórico
         run: node robot/historico.mjs --max 25
+      - name: Convocatorias antiguas del curso (plazas y convocados)
+        # ≤ 8 convocatorias por ejecución (3 lecturas cada una). Si falla, no impide guardar lo demás.
+        run: node robot/historico-convocatorias.mjs --max 8 || true
       - name: Guardar datos si han cambiado
         run: |
           if [ -n "$(git status --porcelain public/datos)" ]; then

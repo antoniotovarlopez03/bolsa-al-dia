@@ -82,3 +82,64 @@ export function enlacePuntuacion(html, id) {
   for (const m of html.matchAll(re)) if (/puntuaci/i.test(m[2])) return m[1];
   return null;
 }
+
+// ── Convocatorias antiguas del curso (Anexo I y II de la convocatoria) ──
+// Anexo II «Centro · Localidad · Provincia · Puesto · Tipo · Nº Plazas · Voluntaria»: SOLO se guardan
+// puesto, provincia (de los 2 primeros dígitos del centro), tipo y número de plazas.
+// Anexo I «Personal convocado»: trae nombres y NIF enmascarado, SIN número de orden. Solo se CUENTA
+// cuántas personas hay por puesto (la expresión empieza en el NIF enmascarado, nunca lee el nombre).
+
+/** Enlace a un anexo de la convocatoria: «Anexo I Convocatoria» (k=1) o «Anexo II Convocatoria» (k=2). */
+export function enlaceAnexoConvocatoria(html, id, k) {
+  const re = new RegExp(`href=['"]\\.?/?(descarga/${id}/C/\\d+)['"][^>]*>([\\s\\S]*?)</a>`, 'gi');
+  const romano = k === 1 ? 'I' : 'II';
+  const texto = new RegExp(`anexo\\s+${romano}\\s+convocatoria`, 'i');
+  for (const m of html.matchAll(re)) if (texto.test(m[2].replace(/<[^>]+>/g, ' '))) return m[1];
+  return null;
+}
+
+export const esAnexoPlazas = (lineas) => lineas.some((l) => /centro.*provincia.*puesto.*tipo/i.test(l) && /plazas/i.test(l));
+export const esAnexoConvocados = (lineas) => lineas.some((l) => /personal convocado/i.test(l));
+
+const FILA_PLAZA = /^(\d{8})\s*-\s.*?\s([0-9A-Z]{2}59[0-9A-Z]{4})\s*-\s.*?\s(\S+)\s+(\d{1,3})\s+(S\/N|S|N)(?:\s+\d{2}\/\d{2}\/\d{2,4})?$/;
+
+/** Filas resumidas como las del robot normal: [{ puesto, provincia, plazas, porTipo, porParticipacion }]. */
+export function filasPlazas(lineas) {
+  const mapa = new Map();
+  let leidas = 0;
+  for (const l of lineas) {
+    const m = FILA_PLAZA.exec(l.trim());
+    if (!m) continue;
+    const provincia = PROVINCIA_POR_CODIGO[m[1].slice(0, 2)];
+    if (!provincia) continue;
+    leidas++;
+    const [, , puesto, tipo, n, vol] = m;
+    const num = Number(n);
+    const clave = `${puesto}|${provincia}`;
+    const r = mapa.get(clave) ?? { puesto, provincia, plazas: 0, porTipo: {}, porParticipacion: {} };
+    r.plazas += num;
+    r.porTipo[tipo] = (r.porTipo[tipo] ?? 0) + num;
+    const part = vol === 'N' ? 'O' : 'V'; // N = no voluntaria (obligatoria) · S o S/N = voluntaria
+    r.porParticipacion[part] = (r.porParticipacion[part] ?? 0) + num;
+    mapa.set(clave, r);
+  }
+  const filas = [...mapa.values()].sort((a, b) => a.puesto.localeCompare(b.puesto) || a.provincia.localeCompare(b.provincia));
+  return { filas, leidas };
+}
+
+/** Cuántas personas convocadas hay por puesto: { "00590011": 12, … }. Nunca guarda nombres. */
+export function contarConvocados(lineas) {
+  const res = {};
+  // Cada persona es una línea «… N 00590011 - PUESTO». Si el nombre es largo, el NIF enmascarado
+  // queda solo en la línea siguiente: por eso se cuenta por «S|N|S/N + código de puesto», no por el NIF.
+  const RE = /(?:^|\s)(?:S\/N|S|N)\s+([0-9A-Z]{2}59[0-9A-Z]{4})\s*-/g;
+  for (const l of lineas) for (const m of l.matchAll(RE)) res[m[1]] = (res[m[1]] ?? 0) + 1;
+  return res;
+}
+
+const MESES = ['ENERO', 'FEBRERO', 'MARZO', 'ABRIL', 'MAYO', 'JUNIO', 'JULIO', 'AGOSTO', 'SEPTIEMBRE', 'OCTUBRE', 'NOVIEMBRE', 'DICIEMBRE'];
+/** «CONVOCATORIA DE PROVISIÓN DE VACANTES Y SUSTITUCIONES DE 29 DE OCTUBRE DE 2026» a partir de la fecha ISO. */
+export const tituloConvocatoria = (iso) => {
+  const [a, m, d] = iso.split('-');
+  return `CONVOCATORIA DE PROVISIÓN DE VACANTES Y SUSTITUCIONES DE ${d} DE ${MESES[Number(m) - 1]} DE ${a}`;
+};
