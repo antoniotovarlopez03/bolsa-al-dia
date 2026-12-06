@@ -21,6 +21,7 @@ export function aplicarLectura(perfil: Perfil, leidas: BolsaLeida[]): Perfil {
       ordenEnBolsa: b.ordenEnBolsa,
       situacionTrasAdjudicacion: b.situacionTrasAdjudicacion,
       situacionTiempoReal: b.situacionTiempoReal,
+      fechaProvisional: b.fechaProvisional,
       ...(Object.keys(b.porProvincia).length ? { porProvincia: b.porProvincia } : {}),
     };
     const i = bolsas.findIndex((s) => s.bolsaId === id);

@@ -29,6 +29,8 @@ export interface RegistroPosicion {
   situacionTiempoReal?: number;
   /** "Sit. tras la última adjudicación" de SIPRI (descontando a quienes se van a incorporar). */
   situacionTrasAdjudicacion?: number;
+  /** Fecha que da SIPRI a esa situación provisional («a fecha de…»), AAAA-MM-DD. */
+  fechaProvisional?: string;
   /** "Situación tras la última adjudicación por provincias" de SIPRI. Solo provincias con número. */
   porProvincia?: Partial<Record<Provincia, number>>;
 }

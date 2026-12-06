@@ -73,6 +73,7 @@ export function actualizarAutomatico(acceso: Acceso): Promise<ResultadoAuto> {
     if (!nav) return resolver('sin-respuesta');
 
     let fase: 'login' | 'enviado' | 'provisional' | 'real' = 'login';
+    let noActivo = false;
     let terminado = false;
     let leidas: BolsaLeida[] = [];
     const fin = (r: ResultadoAuto) => {
@@ -121,10 +122,11 @@ export function actualizarAutomatico(acceso: Acceso): Promise<ResultadoAuto> {
         if (fase === 'provisional') {
           const tokens = await leerPagina();
           leidas = leerConsulta(tokens);
-          if (!leidas.length && sinBolsaActiva(tokens)) return fin('trabajando');
+          // Aunque la provisional diga «No está activo», se mira igual la de tiempo real (puede tener número).
+          noActivo = !leidas.length && sinBolsaActiva(tokens);
           fase = 'real';
           if (await ir('tiempo real')) return;
-          return fin(leidas.length ? leidas : 'sin-respuesta');
+          return fin(leidas.length ? leidas : noActivo ? 'trabajando' : 'sin-respuesta');
         }
         if (fase === 'real') {
           const reales = leerConsulta(await leerPagina());
@@ -133,7 +135,7 @@ export function actualizarAutomatico(acceso: Acceso): Promise<ResultadoAuto> {
             if (b) b.situacionTiempoReal = r.situacionTiempoReal ?? b.situacionTiempoReal;
             else leidas.push(r);
           }
-          return fin(leidas.length ? leidas : 'sin-respuesta');
+          return fin(leidas.length ? leidas : noActivo ? 'trabajando' : 'sin-respuesta');
         }
       } catch {
         /* página a medio cargar: se espera al siguiente loadstop */

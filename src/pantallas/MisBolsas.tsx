@@ -4,7 +4,7 @@ import { paso } from '../diag';
 import { URL_SIPRI } from '../datos/catalogo';
 import { PROVINCIAS_AND, type BolsaSeguida, type Disponibilidad, type Perfil, type RegistroPosicion } from '../datos/tipos';
 import {
-  Ayuda, Cambio, TEXTO_ORDEN, TEXTO_PROVINCIAS, TEXTO_TIEMPO_REAL, TEXTO_TRAS_ADJ,
+  Ayuda, Cambio, TEXTO_ORDEN, TEXTO_PROVINCIAS, TEXTO_TIEMPO_REAL,
 } from '../componentes/Comunes';
 import { GraficaLinea } from '../componentes/Graficas';
 import { Icono } from '../componentes/Iconos';
@@ -51,7 +51,6 @@ export default function MisBolsas({ perfil, datos, setPerfil }: Props) {
     <>
       <header className="cabecera">
         <h1>Mis bolsas</h1>
-        <p className="sub">Tu posición en cada bolsa y por dónde va.</p>
       </header>
 
 
@@ -120,6 +119,22 @@ function DetalleBolsa({ s, datos, actualizar, selector }: { s: BolsaSeguida; dat
       )}
 
 
+      {/* Petición de Nerea (06-12): la situación provisional «a fecha de…» de SIPRI, solo para verla.
+          Las gráficas y «Mis datos» usan la de tiempo real. */}
+      {(() => {
+        const ult = [...regs].reverse().find((r) => r.situacionTrasAdjudicacion !== undefined);
+        if (!ult) return null;
+        const provs = Object.entries(ult.porProvincia ?? {});
+        return (
+          <section className="tarjeta">
+            <h2>Situación en bolsa a fecha de {fechaCorta(ult.fechaProvisional ?? ult.fecha)}</h2>
+            <p className="bolsa-vista">{nombreBolsa}</p>
+            <p style={{ fontSize: '2rem', fontWeight: 700, margin: '4px 0' }}>{num(ult.situacionTrasAdjudicacion)}</p>
+            {provs.length > 0 && <p className="nota">{provs.map(([p, v]) => `${p} ${num(v)}`).join(' · ')}</p>}
+          </section>
+        );
+      })()}
+
       <section className="tarjeta">
         <h2>Mi disponibilidad</h2>
         <select className="selector" value={s.disponibilidad} onChange={(e) => actualizar((x) => ({ ...x, disponibilidad: e.target.value as Disponibilidad }))}>
@@ -152,17 +167,6 @@ function DetalleBolsa({ s, datos, actualizar, selector }: { s: BolsaSeguida; dat
       {mesesGeneral.length > 0 && (
         <details className="plegable">
           <summary>Avance por meses</summary>
-          {mesesGeneral[0].avance > 0 && (
-            <p className="destacado-mes">
-              En {nombreMes(mesesGeneral[0].mes).split(' ')[0]} has bajado <strong>{num(mesesGeneral[0].avance)} {mesesGeneral[0].avance === 1 ? 'puesto' : 'puestos'}</strong>
-              {provConDatos.length > 0 && (() => {
-                const p = provConDatos.map((pr) => ({ pr, a: avancePorMes(regs, valorProvincia(pr)).find((m) => m.mes === mesesGeneral[0].mes)?.avance ?? 0 }))
-                  .filter((x) => x.a > 0).map((x) => `${x.a} en ${x.pr}`);
-                return p.length ? ` (${p.join(', ')})` : '';
-              })()}
-              .
-            </p>
-          )}
           <div className="tabla-scroll">
             <table className="tabla">
               <thead>
@@ -181,7 +185,6 @@ function DetalleBolsa({ s, datos, actualizar, selector }: { s: BolsaSeguida; dat
               </tbody>
             </table>
           </div>
-          <p className="nota">Puestos que has bajado cada mes (por ejemplo, del 100 al 50 son 50 puestos), según los números que apuntas. Cuantas más veces los apuntes, más exacto.</p>
         </details>
       )}
 
@@ -240,10 +243,9 @@ function DetalleBolsa({ s, datos, actualizar, selector }: { s: BolsaSeguida; dat
         <Ayuda titulo="¿Qué es la situación en tiempo real?">{TEXTO_TIEMPO_REAL}</Ayuda>
 
         <label className="campo">
-          Situación tras la última adjudicación <span className="opcional">(opcional)</span>
+          Situación provisional a fecha <span className="opcional">(opcional)</span>
           <input inputMode="numeric" value={trasAdj} onChange={(e) => setTrasAdj(soloDigitos(e.target.value))} placeholder="Ej.: 37" />
         </label>
-        <Ayuda titulo="¿Qué es la situación tras la última adjudicación?">{TEXTO_TRAS_ADJ}</Ayuda>
 
         <fieldset className="grupo">
           <legend>Situación por provincias</legend>

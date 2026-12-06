@@ -30,6 +30,8 @@ export interface BolsaLeida {
   ordenEnBolsa?: number;
   situacionTrasAdjudicacion?: number;
   situacionTiempoReal?: number;
+  /** Fecha de la «Situación Provisional en Bolsa a fecha de dd/mm/aaaa» (AAAA-MM-DD). */
+  fechaProvisional?: string;
   porProvincia: Partial<Record<Provincia, number>>;
 }
 
@@ -84,6 +86,9 @@ export function leerConsulta(tokens: string[]): BolsaLeida[] {
       }
     }
   }
+  // «Situación Provisional en Bolsa a fecha de 08/12/2026»: se guarda la fecha junto a la situación provisional.
+  const mf = /a fecha de\s*(\d{1,2})\/(\d{1,2})\/(\d{4})/i.exec(tokens.map(valor).join(' '));
+  if (mf) for (const b of bolsas) if (b.situacionTrasAdjudicacion !== undefined) b.fechaProvisional = `${mf[3]}-${mf[2].padStart(2, '0')}-${mf[1].padStart(2, '0')}`;
   return bolsas.filter((b) => b.ordenEnBolsa !== undefined || b.situacionTrasAdjudicacion !== undefined || b.situacionTiempoReal !== undefined);
 }
 
