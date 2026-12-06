@@ -76,7 +76,7 @@ export default function Mas({ perfil, catalogo, setPerfil, editarPerfil }: Props
           <li>Tus datos (especialidades, provincias y números) se guardan <strong>solo en este dispositivo</strong>.</li>
           <li>Tu NIF y localizador de SIPRI (si activas la actualización automática) se quedan cifrados solo en tu móvil.</li>
           <li>Los listados de SIPRI incluyen nombres: <strong>no los guardamos ni los mostramos</strong>, solo cifras.</li>
-          <li>Sin publicidad. Cookies de Google Analytics y Microsoft Clarity solo si las aceptas, para saber cómo se usa la app.</li>
+          <li>Sin publicidad. Cookies de Google Analytics solo si las aceptas, para saber cómo se usa la app.</li>
         </ul>
         <button className="boton" onClick={abrirPreferenciasCookies}>Preferencias de cookies</button>
         <p className="nota">
