@@ -76,9 +76,12 @@ svg { flex: none; }
 .valor { display: block; font-size: 1.75rem; font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; line-height: 1.2; }
 .linea-dato { margin: 10px 0; }
 
-.cambio { display: inline-flex; align-items: center; gap: 2px; font-size: .82rem; font-weight: 600; font-variant-numeric: tabular-nums; }
-.cambio.bueno { color: var(--bueno); }
-.cambio.malo { color: var(--malo); }
+/* Flechas de cambio más visibles (petición de Nerea, 06-12): pastilla de color con flecha gruesa. */
+.cambio { display: inline-flex; align-items: center; gap: 2px; font-size: .85rem; font-weight: 800; font-variant-numeric: tabular-nums;
+  padding: 1px 7px 1px 4px; border-radius: 999px; line-height: 1.4; white-space: nowrap; }
+.cambio svg { stroke-width: 3; }
+.cambio.bueno { color: #0a6b30; background: #d6f2df; }
+.cambio.malo { color: #d0021b; background: #fde0e0; }
 .cambio.igual { color: var(--suave); font-weight: 400; }
 
 .dato-publico { background: var(--verde-tinte-2); border-radius: var(--radio-s); padding: 10px 14px; margin: 12px 0; }
@@ -293,7 +296,16 @@ svg { flex: none; }
 .provincias-mini span { color: var(--suave); }
 .provincias-mini strong { font-size: 1.05rem; font-variant-numeric: tabular-nums; }
 .pildoras.pequenas button { min-height: 34px; font-size: .85rem; padding: 4px 12px; flex: 0 0 auto; }
-.celda-provincias { font-size: .8rem; color: var(--suave); min-width: 120px; }
+.celda-provincias { font-size: .8rem; color: var(--suave); min-width: 132px; }
+.mini-provincias { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 5px; }
+.tabla tr.sin-linea td { border-bottom: none; padding-bottom: 2px; }
+.tabla tr.fila-provincias td { padding-top: 0; }
+.mini-provincias > span {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 6px;
+  padding: 3px 7px; border-radius: 8px; background: var(--verde-tinte); color: var(--suave);
+  font-size: .76rem; font-variant-numeric: tabular-nums;
+}
+.mini-provincias b { color: var(--texto); font-size: .85rem; }
 .exito { display: flex; align-items: center; gap: 6px; color: var(--bueno); font-weight: 600; }
 
 /* ── Convocado, participación, notas de SIPRI ── */

@@ -1,5 +1,5 @@
 import { ConectarSipri } from '../componentes/ConectarSipri';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode, Fragment } from 'react';
 import { paso } from '../diag';
 import { URL_SIPRI } from '../datos/catalogo';
 import { PROVINCIAS_AND, type BolsaSeguida, type Disponibilidad, type Perfil, type RegistroPosicion } from '../datos/tipos';
@@ -194,22 +194,35 @@ function DetalleBolsa({ s, datos, actualizar, selector }: { s: BolsaSeguida; dat
           <div className="tabla-scroll">
             <table className="tabla">
               <thead>
-                <tr><th>Fecha</th><th>Orden</th><th>Situación</th><th>Provincias</th><th><span className="oculto">Borrar</span></th></tr>
+                <tr><th>Fecha</th><th>Orden</th><th>Situación</th><th><span className="oculto">Borrar</span></th></tr>
               </thead>
               <tbody>
                 {regs.slice().reverse().map((r) => {
                   const prev = regs.filter((x) => x.fecha < r.fecha && valorSituacion(x) !== undefined).at(-1);
-                  const textoProv = Object.entries(r.porProvincia ?? {}).map(([p, v]) => `${p} ${v}`).join(' · ');
+                  // Mini tabla de provincias en el orden de siempre (petición de Nerea, 06-12).
+                  const provsFila = PROVINCIAS_AND.filter((p) => r.porProvincia?.[p] !== undefined);
                   return (
-                    <tr key={r.fecha}>
+                    <Fragment key={r.fecha}>
+                    <tr className={provsFila.length ? 'sin-linea' : undefined}>
                       <td>{fechaCorta(r.fecha)}</td>
                       <td>{num(r.ordenEnBolsa)}</td>
                       <td>
                         {num(valorSituacion(r))} <Cambio actual={valorSituacion(r)} anterior={prev && valorSituacion(prev)} />
                       </td>
-                      <td className="celda-provincias">{textoProv || '—'}</td>
                       <td><button className="icono-boton" aria-label={`Borrar registro del ${fechaCorta(r.fecha)}`} onClick={() => borrarRegistro(r.fecha)}><Icono nombre="cerrar" tam={18} /></button></td>
                     </tr>
+                    {provsFila.length > 0 && (
+                      <tr className="fila-provincias">
+                        <td colSpan={4}>
+                          <div className="mini-provincias">
+                            {provsFila.map((p) => (
+                              <span key={p}><span>{p}</span><b>{num(r.porProvincia![p])}</b></span>
+                            ))}
+                          </div>
+                        </td>
+                      </tr>
+                    )}
+                    </Fragment>
                   );
                 })}
               </tbody>
@@ -280,13 +293,13 @@ function DetalleBolsa({ s, datos, actualizar, selector }: { s: BolsaSeguida; dat
 }
 
 
-/** «bajas 24 puestos» en verde (mejor: menos gente delante); «subes» en rojo. */
+/** ↓ 24 en verde (mejor: menos gente delante); ↑ en rojo. Sin «bajas/subes» (petición de Nerea, 06-12). */
 function CeldaAvance({ a }: { a?: number }) {
   if (a === undefined) return <span className="nota">—</span>;
   if (a === 0) return <span className="nota">sin cambios</span>;
   return (
     <span className={`cambio ${a > 0 ? 'bueno' : 'malo'}`}>
-      {a > 0 ? `bajas ${num(a)} ${a === 1 ? 'puesto' : 'puestos'}` : `subes ${num(-a)} ${a === -1 ? 'puesto' : 'puestos'}`}
+      <Icono nombre={a > 0 ? 'bajar' : 'subir'} tam={14} /> {num(Math.abs(a))}
     </span>
   );
 }
