@@ -6,6 +6,7 @@ import { borrarCuenta, leerRegistro, salir } from '../registro';
 import { useState as useEstado } from 'react';
 import { URL_SIPRI } from '../datos/catalogo';
 import { Capacitor } from '@capacitor/core';
+import { abrirPreferenciasCookies } from '../medicion';
 import type { Bolsa, Perfil } from '../datos/tipos';
 
 interface Props {
@@ -75,8 +76,9 @@ export default function Mas({ perfil, catalogo, setPerfil, editarPerfil }: Props
           <li>Tus datos (especialidades, provincias y números) se guardan <strong>solo en este dispositivo</strong>.</li>
           <li>Tu NIF y localizador de SIPRI (si activas la actualización automática) se quedan cifrados solo en tu móvil.</li>
           <li>Los listados de SIPRI incluyen nombres: <strong>no los guardamos ni los mostramos</strong>, solo cifras.</li>
-          <li>Sin publicidad y sin cookies de seguimiento.</li>
+          <li>Sin publicidad. Cookies de Google Analytics y Microsoft Clarity solo si las aceptas, para saber cómo se usa la app.</li>
         </ul>
+        <button className="boton" onClick={abrirPreferenciasCookies}>Preferencias de cookies</button>
         <p className="nota">
           Todos los detalles en la <a href="/privacidad.html" target="_blank" rel="noopener noreferrer">política de privacidad y aviso legal</a>.
           Contacto: <a href="mailto:hola@bolsasur.es">hola@bolsasur.es</a>.

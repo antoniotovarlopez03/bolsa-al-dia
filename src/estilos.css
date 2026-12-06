@@ -379,3 +379,12 @@ a.boton { text-decoration: none; text-align: center; }
 .boton-app-store { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 20px auto 8px; max-width: 280px; padding: 12px 24px; background: #000; color: #fff; border-radius: 14px; text-decoration: none; }
 .boton-app-store span { display: flex; flex-direction: column; font-size: 1.6rem; font-weight: 600; line-height: 1.05; letter-spacing: -0.02em; text-align: left; }
 .boton-app-store small { font-size: 0.8rem; font-weight: 400; letter-spacing: 0; }
+
+/* Aviso de cookies (encima de la barra de navegación) */
+.aviso-cookies {
+  position: fixed; left: 12px; right: 12px; bottom: calc(88px + env(safe-area-inset-bottom)); z-index: 60;
+  max-width: 560px; margin: 0 auto; padding: 16px; border-radius: 18px;
+  background: var(--superficie); border: 1px solid var(--borde); box-shadow: 0 10px 30px rgba(0, 0, 0, .18);
+}
+.aviso-cookies p { margin: 0 0 6px; font-size: .9rem; line-height: 1.45; }
+.aviso-cookies .boton { margin-top: 6px; }

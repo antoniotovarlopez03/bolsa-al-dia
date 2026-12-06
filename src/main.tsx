@@ -74,12 +74,13 @@ function recargarPorVersion(): boolean {
 }
 
 // La app se carga después de poner los avisos, para que también se vean los fallos al cargarla.
-import('./App')
-  .then(({ default: App }) => {
+Promise.all([import('./App'), import('./componentes/AvisoCookies')])
+  .then(([{ default: App }, { AvisoCookies }]) => {
     createRoot(document.getElementById('root')!).render(
       <StrictMode>
         <Escudo>
           <App />
+          <AvisoCookies />
         </Escudo>
       </StrictMode>,
     );
