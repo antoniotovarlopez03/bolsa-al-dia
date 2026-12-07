@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { BarraSuperior } from '../componentes/Comunes';
 import { Icono } from '../componentes/Iconos';
+import { InstalarApp } from '../componentes/InstalarApp';
 import { acceder, type Registro as Reg } from '../registro';
 
 export default function Registro({ onHecho }: { onHecho: (r: Reg) => void }) {
@@ -38,6 +39,7 @@ export default function Registro({ onHecho }: { onHecho: (r: Reg) => void }) {
     <div className="app bienvenida">
       <BarraSuperior />
       <main className="contenido">
+        <InstalarApp compacta />
         <section>
           <p className="sello-gratis">100 % GRATUITA · sin anuncios · sin pagos</p>
           <h1>Bienvenida a Bolsa Sur</h1>

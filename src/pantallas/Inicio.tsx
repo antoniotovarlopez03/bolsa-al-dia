@@ -1,4 +1,5 @@
 import type { Pestana, SeccionSipri } from '../App';
+import { InstalarApp } from '../componentes/InstalarApp';
 import type { Perfil } from '../datos/tipos';
 import { Fuente } from '../componentes/Comunes';
 import { NotasSipri } from '../componentes/NotasSipri';
@@ -29,6 +30,7 @@ export default function Inicio({ perfil, datos, irA }: Props) {
         <h1>{saludo()}{perfil.nombre ? `, ${perfil.nombre}` : ''}</h1>
         <p className="sub">Lo último de SIPRI para tus especialidades.</p>
       </header>
+      <InstalarApp />
 
       {datos.novedades.length > 0 && (
         <section aria-labelledby="t-notas">
