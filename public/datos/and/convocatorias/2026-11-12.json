@@ -1,0 +1,3539 @@
+{
+ "id": "2026-11-12",
+ "comunidad": "AND",
+ "fecha": "2026-11-12",
+ "titulo": "CONVOCATORIA DE PROVISIÓN DE VACANTES Y SUSTITUCIONES DE 12 DE NOVIEMBRE DE 2026",
+ "fuente": "https://sipri.juntadeandalucia.es/sipri/normativa/historico",
+ "esEjemplo": false,
+ "secciones": {
+  "plazas": {
+   "leido": "2026-12-07T09:04:26.305Z",
+   "total": 181,
+   "filas": [
+    {
+     "puesto": "00590001",
+     "provincia": "Córdoba",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "O": 1
+     }
+    },
+    {
+     "puesto": "00590001",
+     "provincia": "Huelva",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "O": 1
+     }
+    },
+    {
+     "puesto": "00590004",
+     "provincia": "Cádiz",
+     "plazas": 4,
+     "porTipo": {
+      "Sustitución": 4
+     },
+     "porParticipacion": {
+      "O": 4
+     }
+    },
+    {
+     "puesto": "00590004",
+     "provincia": "Huelva",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "V": 1
+     }
+    },
+    {
+     "puesto": "00590004",
+     "provincia": "Jaén",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "O": 1
+     }
+    },
+    {
+     "puesto": "00590004",
+     "provincia": "Málaga",
+     "plazas": 7,
+     "porTipo": {
+      "Sustitución": 7
+     },
+     "porParticipacion": {
+      "O": 5,
+      "V": 2
+     }
+    },
+    {
+     "puesto": "00590004",
+     "provincia": "Sevilla",
+     "plazas": 2,
+     "porTipo": {
+      "Sustitución": 2
+     },
+     "porParticipacion": {
+      "O": 2
+     }
+    },
+    {
+     "puesto": "00590005",
+     "provincia": "Almería",
+     "plazas": 2,
+     "porTipo": {
+      "Vacante": 1,
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "O": 2
+     }
+    },
+    {
+     "puesto": "00590005",
+     "provincia": "Málaga",
+     "plazas": 5,
+     "porTipo": {
+      "Sustitución": 5
+     },
+     "porParticipacion": {
+      "O": 5
+     }
+    },
+    {
+     "puesto": "00590005",
+     "provincia": "Sevilla",
+     "plazas": 3,
+     "porTipo": {
+      "Sustitución": 3
+     },
+     "porParticipacion": {
+      "O": 3
+     }
+    },
+    {
+     "puesto": "00590006",
+     "provincia": "Almería",
+     "plazas": 2,
+     "porTipo": {
+      "Sustitución": 2
+     },
+     "porParticipacion": {
+      "O": 2
+     }
+    },
+    {
+     "puesto": "00590006",
+     "provincia": "Cádiz",
+     "plazas": 3,
+     "porTipo": {
+      "Sustitución": 3
+     },
+     "porParticipacion": {
+      "V": 1,
+      "O": 2
+     }
+    },
+    {
+     "puesto": "00590006",
+     "provincia": "Córdoba",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "O": 1
+     }
+    },
+    {
+     "puesto": "00590006",
+     "provincia": "Granada",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "O": 1
+     }
+    },
+    {
+     "puesto": "00590006",
+     "provincia": "Málaga",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "O": 1
+     }
+    },
+    {
+     "puesto": "00590006",
+     "provincia": "Sevilla",
+     "plazas": 3,
+     "porTipo": {
+      "Vacante": 1,
+      "Sustitución": 2
+     },
+     "porParticipacion": {
+      "O": 2,
+      "V": 1
+     }
+    },
+    {
+     "puesto": "00590007",
+     "provincia": "Cádiz",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "O": 1
+     }
+    },
+    {
+     "puesto": "00590007",
+     "provincia": "Málaga",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "O": 1
+     }
+    },
+    {
+     "puesto": "00590007",
+     "provincia": "Sevilla",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "O": 1
+     }
+    },
+    {
+     "puesto": "00590008",
+     "provincia": "Cádiz",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "O": 1
+     }
+    },
+    {
+     "puesto": "00590008",
+     "provincia": "Córdoba",
+     "plazas": 1,
+     "porTipo": {
+      "Vacante": 1
+     },
+     "porParticipacion": {
+      "O": 1
+     }
+    },
+    {
+     "puesto": "00590008",
+     "provincia": "Huelva",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "V": 1
+     }
+    },
+    {
+     "puesto": "00590008",
+     "provincia": "Málaga",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "O": 1
+     }
+    },
+    {
+     "puesto": "00590008",
+     "provincia": "Sevilla",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "O": 1
+     }
+    },
+    {
+     "puesto": "00590009",
+     "provincia": "Cádiz",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "O": 1
+     }
+    },
+    {
+     "puesto": "00590009",
+     "provincia": "Granada",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "O": 1
+     }
+    },
+    {
+     "puesto": "00590009",
+     "provincia": "Málaga",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "O": 1
+     }
+    },
+    {
+     "puesto": "00590009",
+     "provincia": "Sevilla",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "O": 1
+     }
+    },
+    {
+     "puesto": "00590010",
+     "provincia": "Almería",
+     "plazas": 2,
+     "porTipo": {
+      "Sustitución": 2
+     },
+     "porParticipacion": {
+      "O": 2
+     }
+    },
+    {
+     "puesto": "00590010",
+     "provincia": "Granada",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "O": 1
+     }
+    },
+    {
+     "puesto": "00590010",
+     "provincia": "Huelva",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "O": 1
+     }
+    },
+    {
+     "puesto": "00590010",
+     "provincia": "Málaga",
+     "plazas": 2,
+     "porTipo": {
+      "Sustitución": 2
+     },
+     "porParticipacion": {
+      "O": 2
+     }
+    },
+    {
+     "puesto": "00590010",
+     "provincia": "Sevilla",
+     "plazas": 1,
+     "porTipo": {
+      "Vacante": 1
+     },
+     "porParticipacion": {
+      "V": 1
+     }
+    },
+    {
+     "puesto": "00590011",
+     "provincia": "Cádiz",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "O": 1
+     }
+    },
+    {
+     "puesto": "00590011",
+     "provincia": "Córdoba",
+     "plazas": 2,
+     "porTipo": {
+      "Sustitución": 2
+     },
+     "porParticipacion": {
+      "O": 2
+     }
+    },
+    {
+     "puesto": "00590011",
+     "provincia": "Granada",
+     "plazas": 2,
+     "porTipo": {
+      "Sustitución": 2
+     },
+     "porParticipacion": {
+      "O": 2
+     }
+    },
+    {
+     "puesto": "00590011",
+     "provincia": "Jaén",
+     "plazas": 2,
+     "porTipo": {
+      "Sustitución": 2
+     },
+     "porParticipacion": {
+      "O": 2
+     }
+    },
+    {
+     "puesto": "00590011",
+     "provincia": "Málaga",
+     "plazas": 6,
+     "porTipo": {
+      "Sustitución": 6
+     },
+     "porParticipacion": {
+      "O": 6
+     }
+    },
+    {
+     "puesto": "00590016",
+     "provincia": "Granada",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "O": 1
+     }
+    },
+    {
+     "puesto": "00590016",
+     "provincia": "Jaén",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "O": 1
+     }
+    },
+    {
+     "puesto": "00590016",
+     "provincia": "Málaga",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "O": 1
+     }
+    },
+    {
+     "puesto": "00590017",
+     "provincia": "Cádiz",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "O": 1
+     }
+    },
+    {
+     "puesto": "00590017",
+     "provincia": "Córdoba",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "O": 1
+     }
+    },
+    {
+     "puesto": "00590017",
+     "provincia": "Sevilla",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "O": 1
+     }
+    },
+    {
+     "puesto": "00590018",
+     "provincia": "Sevilla",
+     "plazas": 1,
+     "porTipo": {
+      "Vacante": 1
+     },
+     "porParticipacion": {
+      "V": 1
+     }
+    },
+    {
+     "puesto": "00590019",
+     "provincia": "Jaén",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "O": 1
+     }
+    },
+    {
+     "puesto": "00590019",
+     "provincia": "Málaga",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "O": 1
+     }
+    },
+    {
+     "puesto": "00590061",
+     "provincia": "Huelva",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "O": 1
+     }
+    },
+    {
+     "puesto": "00590061",
+     "provincia": "Sevilla",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "V": 1
+     }
+    },
+    {
+     "puesto": "00590101",
+     "provincia": "Almería",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "O": 1
+     }
+    },
+    {
+     "puesto": "00590107",
+     "provincia": "Almería",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "O": 1
+     }
+    },
+    {
+     "puesto": "00590107",
+     "provincia": "Córdoba",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "O": 1
+     }
+    },
+    {
+     "puesto": "00590108",
+     "provincia": "Granada",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "O": 1
+     }
+    },
+    {
+     "puesto": "00590110",
+     "provincia": "Málaga",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "O": 1
+     }
+    },
+    {
+     "puesto": "00590110",
+     "provincia": "Sevilla",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "O": 1
+     }
+    },
+    {
+     "puesto": "00590111",
+     "provincia": "Granada",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "O": 1
+     }
+    },
+    {
+     "puesto": "00590111",
+     "provincia": "Huelva",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "V": 1
+     }
+    },
+    {
+     "puesto": "00590113",
+     "provincia": "Granada",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "V": 1
+     }
+    },
+    {
+     "puesto": "00590113",
+     "provincia": "Málaga",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "V": 1
+     }
+    },
+    {
+     "puesto": "00590117",
+     "provincia": "Granada",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "V": 1
+     }
+    },
+    {
+     "puesto": "00590118",
+     "provincia": "Málaga",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "O": 1
+     }
+    },
+    {
+     "puesto": "00590124",
+     "provincia": "Córdoba",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "V": 1
+     }
+    },
+    {
+     "puesto": "00590124",
+     "provincia": "Granada",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "V": 1
+     }
+    },
+    {
+     "puesto": "00590124",
+     "provincia": "Huelva",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "O": 1
+     }
+    },
+    {
+     "puesto": "00590124",
+     "provincia": "Sevilla",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "V": 1
+     }
+    },
+    {
+     "puesto": "00590125",
+     "provincia": "Cádiz",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "V": 1
+     }
+    },
+    {
+     "puesto": "00590205",
+     "provincia": "Cádiz",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "V": 1
+     }
+    },
+    {
+     "puesto": "00590206",
+     "provincia": "Córdoba",
+     "plazas": 2,
+     "porTipo": {
+      "Sustitución": 2
+     },
+     "porParticipacion": {
+      "V": 2
+     }
+    },
+    {
+     "puesto": "00590216",
+     "provincia": "Cádiz",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "O": 1
+     }
+    },
+    {
+     "puesto": "00590219",
+     "provincia": "Cádiz",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "O": 1
+     }
+    },
+    {
+     "puesto": "00590220",
+     "provincia": "Granada",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "V": 1
+     }
+    },
+    {
+     "puesto": "00590221",
+     "provincia": "Sevilla",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "O": 1
+     }
+    },
+    {
+     "puesto": "00590222",
+     "provincia": "Cádiz",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "O": 1
+     }
+    },
+    {
+     "puesto": "00590227",
+     "provincia": "Málaga",
+     "plazas": 2,
+     "porTipo": {
+      "Sustitución": 2
+     },
+     "porParticipacion": {
+      "O": 2
+     }
+    },
+    {
+     "puesto": "00590231",
+     "provincia": "Sevilla",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "O": 1
+     }
+    },
+    {
+     "puesto": "00592010",
+     "provincia": "Málaga",
+     "plazas": 1,
+     "porTipo": {
+      "Vacante": 1
+     },
+     "porParticipacion": {
+      "O": 1
+     }
+    },
+    {
+     "puesto": "00592011",
+     "provincia": "Cádiz",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "O": 1
+     }
+    },
+    {
+     "puesto": "00592011",
+     "provincia": "Málaga",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "O": 1
+     }
+    },
+    {
+     "puesto": "00592011",
+     "provincia": "Sevilla",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "O": 1
+     }
+    },
+    {
+     "puesto": "00592112",
+     "provincia": "Córdoba",
+     "plazas": 1,
+     "porTipo": {
+      "Vacante": 1
+     },
+     "porParticipacion": {
+      "V": 1
+     }
+    },
+    {
+     "puesto": "00593111",
+     "provincia": "Málaga",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "V": 1
+     }
+    },
+    {
+     "puesto": "00594408",
+     "provincia": "Málaga",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "V": 1
+     }
+    },
+    {
+     "puesto": "00594414",
+     "provincia": "Málaga",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "O": 1
+     }
+    },
+    {
+     "puesto": "00594419",
+     "provincia": "Cádiz",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "V": 1
+     }
+    },
+    {
+     "puesto": "00594421",
+     "provincia": "Almería",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "V": 1
+     }
+    },
+    {
+     "puesto": "00594422",
+     "provincia": "Cádiz",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "O": 1
+     }
+    },
+    {
+     "puesto": "00594443",
+     "provincia": "Málaga",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "O": 1
+     }
+    },
+    {
+     "puesto": "00594460",
+     "provincia": "Málaga",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "O": 1
+     }
+    },
+    {
+     "puesto": "00594498",
+     "provincia": "Cádiz",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "V": 1
+     }
+    },
+    {
+     "puesto": "00595522",
+     "provincia": "Granada",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "V": 1
+     }
+    },
+    {
+     "puesto": "00595523",
+     "provincia": "Cádiz",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "V": 1
+     }
+    },
+    {
+     "puesto": "00595525",
+     "provincia": "Córdoba",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "V": 1
+     }
+    },
+    {
+     "puesto": "00597023",
+     "provincia": "Granada",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "V": 1
+     }
+    },
+    {
+     "puesto": "00597023",
+     "provincia": "Huelva",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "V": 1
+     }
+    },
+    {
+     "puesto": "00597025",
+     "provincia": "Almería",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "V": 1
+     }
+    },
+    {
+     "puesto": "00597026",
+     "provincia": "Granada",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "V": 1
+     }
+    },
+    {
+     "puesto": "00597028",
+     "provincia": "Málaga",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "V": 1
+     }
+    },
+    {
+     "puesto": "00597031",
+     "provincia": "Almería",
+     "plazas": 4,
+     "porTipo": {
+      "Sustitución": 4
+     },
+     "porParticipacion": {
+      "O": 4
+     }
+    },
+    {
+     "puesto": "00597031",
+     "provincia": "Cádiz",
+     "plazas": 6,
+     "porTipo": {
+      "Sustitución": 6
+     },
+     "porParticipacion": {
+      "O": 5,
+      "V": 1
+     }
+    },
+    {
+     "puesto": "00597031",
+     "provincia": "Córdoba",
+     "plazas": 3,
+     "porTipo": {
+      "Sustitución": 3
+     },
+     "porParticipacion": {
+      "O": 2,
+      "V": 1
+     }
+    },
+    {
+     "puesto": "00597031",
+     "provincia": "Granada",
+     "plazas": 4,
+     "porTipo": {
+      "Sustitución": 4
+     },
+     "porParticipacion": {
+      "O": 3,
+      "V": 1
+     }
+    },
+    {
+     "puesto": "00597031",
+     "provincia": "Huelva",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "O": 1
+     }
+    },
+    {
+     "puesto": "00597031",
+     "provincia": "Jaén",
+     "plazas": 4,
+     "porTipo": {
+      "Sustitución": 4
+     },
+     "porParticipacion": {
+      "V": 1,
+      "O": 3
+     }
+    },
+    {
+     "puesto": "00597031",
+     "provincia": "Málaga",
+     "plazas": 7,
+     "porTipo": {
+      "Sustitución": 7
+     },
+     "porParticipacion": {
+      "O": 7
+     }
+    },
+    {
+     "puesto": "00597031",
+     "provincia": "Sevilla",
+     "plazas": 2,
+     "porTipo": {
+      "Sustitución": 2
+     },
+     "porParticipacion": {
+      "O": 2
+     }
+    },
+    {
+     "puesto": "00597032",
+     "provincia": "Cádiz",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "O": 1
+     }
+    },
+    {
+     "puesto": "00597032",
+     "provincia": "Córdoba",
+     "plazas": 4,
+     "porTipo": {
+      "Sustitución": 4
+     },
+     "porParticipacion": {
+      "V": 2,
+      "O": 2
+     }
+    },
+    {
+     "puesto": "00597032",
+     "provincia": "Granada",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "O": 1
+     }
+    },
+    {
+     "puesto": "00597032",
+     "provincia": "Huelva",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "O": 1
+     }
+    },
+    {
+     "puesto": "00597032",
+     "provincia": "Jaén",
+     "plazas": 2,
+     "porTipo": {
+      "Sustitución": 2
+     },
+     "porParticipacion": {
+      "O": 2
+     }
+    },
+    {
+     "puesto": "00597032",
+     "provincia": "Málaga",
+     "plazas": 5,
+     "porTipo": {
+      "Sustitución": 5
+     },
+     "porParticipacion": {
+      "O": 5
+     }
+    },
+    {
+     "puesto": "00597033",
+     "provincia": "Málaga",
+     "plazas": 5,
+     "porTipo": {
+      "Sustitución": 5
+     },
+     "porParticipacion": {
+      "O": 2,
+      "V": 3
+     }
+    },
+    {
+     "puesto": "00597034",
+     "provincia": "Málaga",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "O": 1
+     }
+    },
+    {
+     "puesto": "00597034",
+     "provincia": "Sevilla",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "O": 1
+     }
+    },
+    {
+     "puesto": "00597035",
+     "provincia": "Cádiz",
+     "plazas": 2,
+     "porTipo": {
+      "Sustitución": 2
+     },
+     "porParticipacion": {
+      "O": 1,
+      "V": 1
+     }
+    },
+    {
+     "puesto": "00597036",
+     "provincia": "Cádiz",
+     "plazas": 1,
+     "porTipo": {
+      "Vacante": 1
+     },
+     "porParticipacion": {
+      "O": 1
+     }
+    },
+    {
+     "puesto": "00597036",
+     "provincia": "Granada",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "V": 1
+     }
+    },
+    {
+     "puesto": "00597036",
+     "provincia": "Huelva",
+     "plazas": 2,
+     "porTipo": {
+      "Sustitución": 2
+     },
+     "porParticipacion": {
+      "O": 2
+     }
+    },
+    {
+     "puesto": "00597036",
+     "provincia": "Jaén",
+     "plazas": 2,
+     "porTipo": {
+      "Sustitución": 2
+     },
+     "porParticipacion": {
+      "O": 2
+     }
+    },
+    {
+     "puesto": "00597036",
+     "provincia": "Málaga",
+     "plazas": 3,
+     "porTipo": {
+      "Sustitución": 3
+     },
+     "porParticipacion": {
+      "O": 3
+     }
+    },
+    {
+     "puesto": "00597036",
+     "provincia": "Sevilla",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "O": 1
+     }
+    },
+    {
+     "puesto": "00597037",
+     "provincia": "Cádiz",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "O": 1
+     }
+    },
+    {
+     "puesto": "00597037",
+     "provincia": "Córdoba",
+     "plazas": 2,
+     "porTipo": {
+      "Sustitución": 2
+     },
+     "porParticipacion": {
+      "O": 1,
+      "V": 1
+     }
+    },
+    {
+     "puesto": "00597037",
+     "provincia": "Málaga",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "O": 1
+     }
+    },
+    {
+     "puesto": "00597037",
+     "provincia": "Sevilla",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "V": 1
+     }
+    },
+    {
+     "puesto": "00597038",
+     "provincia": "Almería",
+     "plazas": 5,
+     "porTipo": {
+      "Sustitución": 5
+     },
+     "porParticipacion": {
+      "O": 4,
+      "V": 1
+     }
+    },
+    {
+     "puesto": "00597038",
+     "provincia": "Cádiz",
+     "plazas": 9,
+     "porTipo": {
+      "Sustitución": 9
+     },
+     "porParticipacion": {
+      "O": 6,
+      "V": 3
+     }
+    },
+    {
+     "puesto": "00597038",
+     "provincia": "Córdoba",
+     "plazas": 3,
+     "porTipo": {
+      "Sustitución": 2,
+      "Vacante": 1
+     },
+     "porParticipacion": {
+      "O": 2,
+      "V": 1
+     }
+    },
+    {
+     "puesto": "00597038",
+     "provincia": "Granada",
+     "plazas": 4,
+     "porTipo": {
+      "Sustitución": 4
+     },
+     "porParticipacion": {
+      "O": 3,
+      "V": 1
+     }
+    },
+    {
+     "puesto": "00597038",
+     "provincia": "Málaga",
+     "plazas": 4,
+     "porTipo": {
+      "Sustitución": 4
+     },
+     "porParticipacion": {
+      "O": 4
+     }
+    },
+    {
+     "puesto": "00597038",
+     "provincia": "Sevilla",
+     "plazas": 4,
+     "porTipo": {
+      "Sustitución": 3,
+      "Vacante": 1
+     },
+     "porParticipacion": {
+      "O": 4
+     }
+    },
+    {
+     "puesto": "00597060",
+     "provincia": "Almería",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "V": 1
+     }
+    },
+    {
+     "puesto": "00597060",
+     "provincia": "Cádiz",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "V": 1
+     }
+    },
+    {
+     "puesto": "00597060",
+     "provincia": "Córdoba",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "V": 1
+     }
+    },
+    {
+     "puesto": "00597060",
+     "provincia": "Huelva",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "V": 1
+     }
+    },
+    {
+     "puesto": "00597060",
+     "provincia": "Málaga",
+     "plazas": 2,
+     "porTipo": {
+      "Sustitución": 2
+     },
+     "porParticipacion": {
+      "V": 2
+     }
+    },
+    {
+     "puesto": "00597060",
+     "provincia": "Sevilla",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "V": 1
+     }
+    },
+    {
+     "puesto": "00597061",
+     "provincia": "Almería",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "V": 1
+     }
+    },
+    {
+     "puesto": "00597APO",
+     "provincia": "Granada",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "V": 1
+     }
+    },
+    {
+     "puesto": "00597APO",
+     "provincia": "Huelva",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "V": 1
+     }
+    },
+    {
+     "puesto": "00597APO",
+     "provincia": "Jaén",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "V": 1
+     }
+    },
+    {
+     "puesto": "00597APO",
+     "provincia": "Málaga",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "V": 1
+     }
+    },
+    {
+     "puesto": "00598001",
+     "provincia": "Sevilla",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "O": 1
+     }
+    },
+    {
+     "puesto": "00598004",
+     "provincia": "Málaga",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "O": 1
+     }
+    },
+    {
+     "puesto": "00598004",
+     "provincia": "Sevilla",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "O": 1
+     }
+    },
+    {
+     "puesto": "00598007",
+     "provincia": "Málaga",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "V": 1
+     }
+    },
+    {
+     "puesto": "00598009",
+     "provincia": "Málaga",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "O": 1
+     }
+    },
+    {
+     "puesto": "10590005",
+     "provincia": "Cádiz",
+     "plazas": 2,
+     "porTipo": {
+      "Sustitución": 2
+     },
+     "porParticipacion": {
+      "O": 2
+     }
+    },
+    {
+     "puesto": "11590001",
+     "provincia": "Málaga",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "V": 1
+     }
+    },
+    {
+     "puesto": "11590005",
+     "provincia": "Jaén",
+     "plazas": 2,
+     "porTipo": {
+      "Sustitución": 2
+     },
+     "porParticipacion": {
+      "O": 2
+     }
+    },
+    {
+     "puesto": "11590005",
+     "provincia": "Málaga",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "O": 1
+     }
+    },
+    {
+     "puesto": "11590005",
+     "provincia": "Sevilla",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "O": 1
+     }
+    },
+    {
+     "puesto": "11590006",
+     "provincia": "Huelva",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "O": 1
+     }
+    },
+    {
+     "puesto": "11590006",
+     "provincia": "Jaén",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "O": 1
+     }
+    },
+    {
+     "puesto": "11590006",
+     "provincia": "Málaga",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "O": 1
+     }
+    },
+    {
+     "puesto": "11590007",
+     "provincia": "Málaga",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "O": 1
+     }
+    },
+    {
+     "puesto": "11590017",
+     "provincia": "Cádiz",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "O": 1
+     }
+    },
+    {
+     "puesto": "11590017",
+     "provincia": "Jaén",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "O": 1
+     }
+    },
+    {
+     "puesto": "11590017",
+     "provincia": "Málaga",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "O": 1
+     }
+    },
+    {
+     "puesto": "11597034",
+     "provincia": "Cádiz",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "O": 1
+     }
+    },
+    {
+     "puesto": "11597034",
+     "provincia": "Málaga",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "O": 1
+     }
+    },
+    {
+     "puesto": "11597034",
+     "provincia": "Sevilla",
+     "plazas": 2,
+     "porTipo": {
+      "Sustitución": 2
+     },
+     "porParticipacion": {
+      "O": 2
+     }
+    },
+    {
+     "puesto": "11597038",
+     "provincia": "Almería",
+     "plazas": 2,
+     "porTipo": {
+      "Sustitución": 2
+     },
+     "porParticipacion": {
+      "O": 2
+     }
+    },
+    {
+     "puesto": "11597038",
+     "provincia": "Granada",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "O": 1
+     }
+    },
+    {
+     "puesto": "11597038",
+     "provincia": "Huelva",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "O": 1
+     }
+    },
+    {
+     "puesto": "11597038",
+     "provincia": "Málaga",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "O": 1
+     }
+    },
+    {
+     "puesto": "11597038",
+     "provincia": "Sevilla",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "O": 1
+     }
+    },
+    {
+     "puesto": "CL590PCT",
+     "provincia": "Cádiz",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "V": 1
+     }
+    },
+    {
+     "puesto": "CL590PCT",
+     "provincia": "Huelva",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "V": 1
+     }
+    },
+    {
+     "puesto": "CM597PCT",
+     "provincia": "Cádiz",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "V": 1
+     }
+    },
+    {
+     "puesto": "ER590113",
+     "provincia": "Córdoba",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "V": 1
+     }
+    },
+    {
+     "puesto": "PE590010",
+     "provincia": "Huelva",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "V": 1
+     }
+    },
+    {
+     "puesto": "PV590225",
+     "provincia": "Cádiz",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "V": 1
+     }
+    },
+    {
+     "puesto": "TT597036",
+     "provincia": "Huelva",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "V": 1
+     }
+    },
+    {
+     "puesto": "TT597060",
+     "provincia": "Cádiz",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "V": 1
+     }
+    },
+    {
+     "puesto": "ZT590018",
+     "provincia": "Cádiz",
+     "plazas": 2,
+     "porTipo": {
+      "Sustitución": 2
+     },
+     "porParticipacion": {
+      "V": 2
+     }
+    },
+    {
+     "puesto": "ZT590018",
+     "provincia": "Huelva",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "V": 1
+     }
+    },
+    {
+     "puesto": "ZT590018",
+     "provincia": "Málaga",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "V": 1
+     }
+    },
+    {
+     "puesto": "ZT590059",
+     "provincia": "Almería",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "V": 1
+     }
+    },
+    {
+     "puesto": "ZT597038",
+     "provincia": "Almería",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "V": 1
+     }
+    },
+    {
+     "puesto": "ZT597038",
+     "provincia": "Málaga",
+     "plazas": 1,
+     "porTipo": {
+      "Sustitución": 1
+     },
+     "porParticipacion": {
+      "V": 1
+     }
+    }
+   ]
+  },
+  "convocados": {
+   "leido": "2026-12-07T09:04:26.305Z",
+   "total": 1141,
+   "porPuesto": {
+    "10590005": {
+     "convocados": 9,
+     "ordenMin": null,
+     "ordenMax": null
+    },
+    "11590001": {
+     "convocados": 5,
+     "ordenMin": null,
+     "ordenMax": null
+    },
+    "11590005": {
+     "convocados": 20,
+     "ordenMin": null,
+     "ordenMax": null
+    },
+    "11590006": {
+     "convocados": 16,
+     "ordenMin": null,
+     "ordenMax": null
+    },
+    "11590007": {
+     "convocados": 5,
+     "ordenMin": null,
+     "ordenMax": null
+    },
+    "11590017": {
+     "convocados": 15,
+     "ordenMin": null,
+     "ordenMax": null
+    },
+    "11597034": {
+     "convocados": 20,
+     "ordenMin": null,
+     "ordenMax": null
+    },
+    "11597038": {
+     "convocados": 30,
+     "ordenMin": null,
+     "ordenMax": null
+    },
+    "00590001": {
+     "convocados": 14,
+     "ordenMin": null,
+     "ordenMax": null
+    },
+    "00590004": {
+     "convocados": 63,
+     "ordenMin": null,
+     "ordenMax": null
+    },
+    "00590005": {
+     "convocados": 50,
+     "ordenMin": null,
+     "ordenMax": null
+    },
+    "00590006": {
+     "convocados": 53,
+     "ordenMin": null,
+     "ordenMax": null
+    },
+    "00590007": {
+     "convocados": 17,
+     "ordenMin": null,
+     "ordenMax": null
+    },
+    "00590008": {
+     "convocados": 21,
+     "ordenMin": null,
+     "ordenMax": null
+    },
+    "00590009": {
+     "convocados": 46,
+     "ordenMin": null,
+     "ordenMax": null
+    },
+    "00590010": {
+     "convocados": 30,
+     "ordenMin": null,
+     "ordenMax": null
+    },
+    "00590011": {
+     "convocados": 65,
+     "ordenMin": null,
+     "ordenMax": null
+    },
+    "00590016": {
+     "convocados": 15,
+     "ordenMin": null,
+     "ordenMax": null
+    },
+    "00590017": {
+     "convocados": 15,
+     "ordenMin": null,
+     "ordenMax": null
+    },
+    "00590019": {
+     "convocados": 9,
+     "ordenMin": null,
+     "ordenMax": null
+    },
+    "00590061": {
+     "convocados": 5,
+     "ordenMin": null,
+     "ordenMax": null
+    },
+    "00590101": {
+     "convocados": 5,
+     "ordenMin": null,
+     "ordenMax": null
+    },
+    "00590107": {
+     "convocados": 10,
+     "ordenMin": null,
+     "ordenMax": null
+    },
+    "00590108": {
+     "convocados": 5,
+     "ordenMin": null,
+     "ordenMax": null
+    },
+    "00590110": {
+     "convocados": 10,
+     "ordenMin": null,
+     "ordenMax": null
+    },
+    "00590111": {
+     "convocados": 12,
+     "ordenMin": null,
+     "ordenMax": null
+    },
+    "00590113": {
+     "convocados": 5,
+     "ordenMin": null,
+     "ordenMax": null
+    },
+    "00590118": {
+     "convocados": 5,
+     "ordenMin": null,
+     "ordenMax": null
+    },
+    "00590124": {
+     "convocados": 15,
+     "ordenMin": null,
+     "ordenMax": null
+    },
+    "00590125": {
+     "convocados": 5,
+     "ordenMin": null,
+     "ordenMax": null
+    },
+    "00590205": {
+     "convocados": 3,
+     "ordenMin": null,
+     "ordenMax": null
+    },
+    "00590206": {
+     "convocados": 9,
+     "ordenMin": null,
+     "ordenMax": null
+    },
+    "00590216": {
+     "convocados": 5,
+     "ordenMin": null,
+     "ordenMax": null
+    },
+    "00590219": {
+     "convocados": 5,
+     "ordenMin": null,
+     "ordenMax": null
+    },
+    "00590221": {
+     "convocados": 5,
+     "ordenMin": null,
+     "ordenMax": null
+    },
+    "00590222": {
+     "convocados": 4,
+     "ordenMin": null,
+     "ordenMax": null
+    },
+    "00590227": {
+     "convocados": 10,
+     "ordenMin": null,
+     "ordenMax": null
+    },
+    "00590231": {
+     "convocados": 4,
+     "ordenMin": null,
+     "ordenMax": null
+    },
+    "00592010": {
+     "convocados": 1,
+     "ordenMin": null,
+     "ordenMax": null
+    },
+    "00592011": {
+     "convocados": 15,
+     "ordenMin": null,
+     "ordenMax": null
+    },
+    "00594408": {
+     "convocados": 5,
+     "ordenMin": null,
+     "ordenMax": null
+    },
+    "00594414": {
+     "convocados": 5,
+     "ordenMin": null,
+     "ordenMax": null
+    },
+    "00594419": {
+     "convocados": 5,
+     "ordenMin": null,
+     "ordenMax": null
+    },
+    "00594421": {
+     "convocados": 5,
+     "ordenMin": null,
+     "ordenMax": null
+    },
+    "00594422": {
+     "convocados": 5,
+     "ordenMin": null,
+     "ordenMax": null
+    },
+    "00594443": {
+     "convocados": 5,
+     "ordenMin": null,
+     "ordenMax": null
+    },
+    "00594460": {
+     "convocados": 5,
+     "ordenMin": null,
+     "ordenMax": null
+    },
+    "00595522": {
+     "convocados": 5,
+     "ordenMin": null,
+     "ordenMax": null
+    },
+    "00595523": {
+     "convocados": 5,
+     "ordenMin": null,
+     "ordenMax": null
+    },
+    "00595525": {
+     "convocados": 4,
+     "ordenMin": null,
+     "ordenMax": null
+    },
+    "00597031": {
+     "convocados": 135,
+     "ordenMin": null,
+     "ordenMax": null
+    },
+    "00597032": {
+     "convocados": 60,
+     "ordenMin": null,
+     "ordenMax": null
+    },
+    "00597033": {
+     "convocados": 25,
+     "ordenMin": null,
+     "ordenMax": null
+    },
+    "00597034": {
+     "convocados": 11,
+     "ordenMin": null,
+     "ordenMax": null
+    },
+    "00597035": {
+     "convocados": 5,
+     "ordenMin": null,
+     "ordenMax": null
+    },
+    "00597036": {
+     "convocados": 45,
+     "ordenMin": null,
+     "ordenMax": null
+    },
+    "00597037": {
+     "convocados": 15,
+     "ordenMin": null,
+     "ordenMax": null
+    },
+    "00597038": {
+     "convocados": 115,
+     "ordenMin": null,
+     "ordenMax": null
+    },
+    "00598001": {
+     "convocados": 5,
+     "ordenMin": null,
+     "ordenMax": null
+    },
+    "00598004": {
+     "convocados": 10,
+     "ordenMin": null,
+     "ordenMax": null
+    },
+    "00598007": {
+     "convocados": 5,
+     "ordenMin": null,
+     "ordenMax": null
+    },
+    "00598009": {
+     "convocados": 5,
+     "ordenMin": null,
+     "ordenMax": null
+    }
+   }
+  },
+  "adjudicados": {
+   "leido": "2026-12-07T09:04:26.305Z",
+   "total": 275,
+   "filas": [
+    {
+     "puesto": "00590001",
+     "provincia": "Huelva",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00590004",
+     "provincia": "Cádiz",
+     "plazas": 4,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00590004",
+     "provincia": "Huelva",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00590004",
+     "provincia": "Jaén",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00590004",
+     "provincia": "Málaga",
+     "plazas": 8,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00590004",
+     "provincia": "Sevilla",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00590005",
+     "provincia": "Almería",
+     "plazas": 2,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00590005",
+     "provincia": "Málaga",
+     "plazas": 5,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00590005",
+     "provincia": "Sevilla",
+     "plazas": 3,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00590006",
+     "provincia": "Almería",
+     "plazas": 2,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00590006",
+     "provincia": "Cádiz",
+     "plazas": 3,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00590006",
+     "provincia": "Córdoba",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00590006",
+     "provincia": "Granada",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00590006",
+     "provincia": "Málaga",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00590006",
+     "provincia": "Sevilla",
+     "plazas": 3,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00590007",
+     "provincia": "Cádiz",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00590007",
+     "provincia": "Málaga",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00590007",
+     "provincia": "Sevilla",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00590008",
+     "provincia": "Cádiz",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00590008",
+     "provincia": "Córdoba",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00590008",
+     "provincia": "Huelva",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00590008",
+     "provincia": "Málaga",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00590008",
+     "provincia": "Sevilla",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00590009",
+     "provincia": "Cádiz",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00590009",
+     "provincia": "Granada",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00590009",
+     "provincia": "Málaga",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00590009",
+     "provincia": "Sevilla",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00590010",
+     "provincia": "Almería",
+     "plazas": 2,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00590010",
+     "provincia": "Granada",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00590010",
+     "provincia": "Huelva",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00590010",
+     "provincia": "Málaga",
+     "plazas": 2,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00590010",
+     "provincia": "Sevilla",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00590011",
+     "provincia": "Cádiz",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00590011",
+     "provincia": "Córdoba",
+     "plazas": 2,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00590011",
+     "provincia": "Granada",
+     "plazas": 2,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00590011",
+     "provincia": "Jaén",
+     "plazas": 2,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00590011",
+     "provincia": "Málaga",
+     "plazas": 6,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00590016",
+     "provincia": "Granada",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00590016",
+     "provincia": "Jaén",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00590016",
+     "provincia": "Málaga",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00590017",
+     "provincia": "Cádiz",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00590017",
+     "provincia": "Córdoba",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00590017",
+     "provincia": "Sevilla",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00590019",
+     "provincia": "Jaén",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00590019",
+     "provincia": "Málaga",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00590061",
+     "provincia": "Huelva",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00590061",
+     "provincia": "Sevilla",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00590101",
+     "provincia": "Almería",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00590107",
+     "provincia": "Almería",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00590107",
+     "provincia": "Córdoba",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00590108",
+     "provincia": "Granada",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00590110",
+     "provincia": "Málaga",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00590110",
+     "provincia": "Sevilla",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00590113",
+     "provincia": "Granada",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00590113",
+     "provincia": "Málaga",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00590117",
+     "provincia": "Granada",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00590118",
+     "provincia": "Málaga",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00590124",
+     "provincia": "Córdoba",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00590124",
+     "provincia": "Granada",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00590124",
+     "provincia": "Sevilla",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00590125",
+     "provincia": "Cádiz",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00590205",
+     "provincia": "Cádiz",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00590206",
+     "provincia": "Córdoba",
+     "plazas": 2,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00590216",
+     "provincia": "Cádiz",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00590219",
+     "provincia": "Cádiz",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00590220",
+     "provincia": "Granada",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00590222",
+     "provincia": "Cádiz",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00590227",
+     "provincia": "Málaga",
+     "plazas": 2,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00590231",
+     "provincia": "Sevilla",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00592011",
+     "provincia": "Cádiz",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00592011",
+     "provincia": "Málaga",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00592011",
+     "provincia": "Sevilla",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00594408",
+     "provincia": "Málaga",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00594414",
+     "provincia": "Málaga",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00594421",
+     "provincia": "Almería",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00594422",
+     "provincia": "Cádiz",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00594443",
+     "provincia": "Málaga",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00594460",
+     "provincia": "Málaga",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00594498",
+     "provincia": "Cádiz",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00595522",
+     "provincia": "Granada",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00595523",
+     "provincia": "Cádiz",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00595525",
+     "provincia": "Córdoba",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00597023",
+     "provincia": "Granada",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00597023",
+     "provincia": "Huelva",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00597025",
+     "provincia": "Almería",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00597026",
+     "provincia": "Granada",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00597028",
+     "provincia": "Málaga",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00597031",
+     "provincia": "Almería",
+     "plazas": 4,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00597031",
+     "provincia": "Cádiz",
+     "plazas": 6,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00597031",
+     "provincia": "Córdoba",
+     "plazas": 3,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00597031",
+     "provincia": "Granada",
+     "plazas": 4,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00597031",
+     "provincia": "Huelva",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00597031",
+     "provincia": "Jaén",
+     "plazas": 4,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00597031",
+     "provincia": "Málaga",
+     "plazas": 7,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00597031",
+     "provincia": "Sevilla",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00597032",
+     "provincia": "Cádiz",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00597032",
+     "provincia": "Córdoba",
+     "plazas": 4,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00597032",
+     "provincia": "Granada",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00597032",
+     "provincia": "Huelva",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00597032",
+     "provincia": "Jaén",
+     "plazas": 2,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00597032",
+     "provincia": "Málaga",
+     "plazas": 4,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00597033",
+     "provincia": "Málaga",
+     "plazas": 6,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00597034",
+     "provincia": "Málaga",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00597034",
+     "provincia": "Sevilla",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00597035",
+     "provincia": "Cádiz",
+     "plazas": 2,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00597036",
+     "provincia": "Cádiz",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00597036",
+     "provincia": "Granada",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00597036",
+     "provincia": "Huelva",
+     "plazas": 2,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00597036",
+     "provincia": "Jaén",
+     "plazas": 2,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00597036",
+     "provincia": "Málaga",
+     "plazas": 3,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00597036",
+     "provincia": "Sevilla",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00597037",
+     "provincia": "Cádiz",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00597037",
+     "provincia": "Córdoba",
+     "plazas": 2,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00597037",
+     "provincia": "Málaga",
+     "plazas": 2,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00597037",
+     "provincia": "Sevilla",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00597038",
+     "provincia": "Almería",
+     "plazas": 5,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00597038",
+     "provincia": "Cádiz",
+     "plazas": 9,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00597038",
+     "provincia": "Córdoba",
+     "plazas": 3,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00597038",
+     "provincia": "Granada",
+     "plazas": 4,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00597038",
+     "provincia": "Málaga",
+     "plazas": 4,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00597038",
+     "provincia": "Sevilla",
+     "plazas": 4,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00597060",
+     "provincia": "Almería",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00597060",
+     "provincia": "Cádiz",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00597060",
+     "provincia": "Córdoba",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00597060",
+     "provincia": "Huelva",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00597060",
+     "provincia": "Málaga",
+     "plazas": 2,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00597060",
+     "provincia": "Sevilla",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00597061",
+     "provincia": "Almería",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00597APO",
+     "provincia": "Granada",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00597APO",
+     "provincia": "Huelva",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00597APO",
+     "provincia": "Jaén",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00597APO",
+     "provincia": "Málaga",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00598001",
+     "provincia": "Sevilla",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00598004",
+     "provincia": "Málaga",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00598004",
+     "provincia": "Sevilla",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00598007",
+     "provincia": "Málaga",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "00598009",
+     "provincia": "Málaga",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "10590005",
+     "provincia": "Cádiz",
+     "plazas": 2,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "11590001",
+     "provincia": "Málaga",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "11590005",
+     "provincia": "Jaén",
+     "plazas": 2,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "11590005",
+     "provincia": "Málaga",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "11590005",
+     "provincia": "Sevilla",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "11590006",
+     "provincia": "Huelva",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "11590006",
+     "provincia": "Jaén",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "11590006",
+     "provincia": "Málaga",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "11590007",
+     "provincia": "Málaga",
+     "plazas": 2,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "11590017",
+     "provincia": "Cádiz",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "11590017",
+     "provincia": "Jaén",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "11590017",
+     "provincia": "Málaga",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "11597034",
+     "provincia": "Cádiz",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "11597034",
+     "provincia": "Málaga",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "11597034",
+     "provincia": "Sevilla",
+     "plazas": 2,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "11597038",
+     "provincia": "Almería",
+     "plazas": 2,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "11597038",
+     "provincia": "Granada",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "11597038",
+     "provincia": "Huelva",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "11597038",
+     "provincia": "Málaga",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "11597038",
+     "provincia": "Sevilla",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "CL590PCT",
+     "provincia": "Cádiz",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "CL590PCT",
+     "provincia": "Huelva",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "CM597PCT",
+     "provincia": "Cádiz",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "PE590010",
+     "provincia": "Huelva",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "PV590225",
+     "provincia": "Cádiz",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "TT597036",
+     "provincia": "Huelva",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "TT597060",
+     "provincia": "Cádiz",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "ZT590018",
+     "provincia": "Cádiz",
+     "plazas": 2,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "ZT590018",
+     "provincia": "Huelva",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "ZT590018",
+     "provincia": "Málaga",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "ZT590059",
+     "provincia": "Almería",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "ZT597038",
+     "provincia": "Almería",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    },
+    {
+     "puesto": "ZT597038",
+     "provincia": "Málaga",
+     "plazas": 1,
+     "porTipo": {},
+     "porParticipacion": {}
+    }
+   ]
+  }
+ },
+ "desdeHistorico": true
+}

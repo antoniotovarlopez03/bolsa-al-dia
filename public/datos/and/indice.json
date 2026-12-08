@@ -3,11 +3,201 @@
  "fuente": "https://sipri.juntadeandalucia.es/sipri/",
  "convocatorias": [
   {
+   "id": "2026-09-03",
+   "fecha": "2026-09-03",
+   "totales": {
+    "convocados": 4676,
+    "plazas": 1135,
+    "adjudicados": 1138,
+    "noCubiertas": null
+   }
+  },
+  {
+   "id": "2026-09-10",
+   "fecha": "2026-09-10",
+   "totales": {
+    "convocados": 12481,
+    "plazas": 3488,
+    "adjudicados": 3439,
+    "noCubiertas": null
+   }
+  },
+  {
+   "id": "2026-09-15",
+   "fecha": "2026-09-15",
+   "totales": {
+    "convocados": 7329,
+    "plazas": 1859,
+    "adjudicados": 1821,
+    "noCubiertas": null
+   }
+  },
+  {
+   "id": "2026-09-17",
+   "fecha": "2026-09-17",
+   "totales": {
+    "convocados": 3206,
+    "plazas": 869,
+    "adjudicados": 838,
+    "noCubiertas": null
+   }
+  },
+  {
+   "id": "2026-09-22",
+   "fecha": "2026-09-22",
+   "totales": {
+    "convocados": 2606,
+    "plazas": 629,
+    "adjudicados": 579,
+    "noCubiertas": null
+   }
+  },
+  {
+   "id": "2026-09-24",
+   "fecha": "2026-09-24",
+   "totales": {
+    "convocados": 2312,
+    "plazas": 556,
+    "adjudicados": 521,
+    "noCubiertas": null
+   }
+  },
+  {
+   "id": "2026-09-29",
+   "fecha": "2026-09-29",
+   "totales": {
+    "convocados": 2375,
+    "plazas": 590,
+    "adjudicados": 564,
+    "noCubiertas": null
+   }
+  },
+  {
+   "id": "2026-10-01",
+   "fecha": "2026-10-01",
+   "totales": {
+    "convocados": 1070,
+    "plazas": 264,
+    "adjudicados": 233,
+    "noCubiertas": null
+   }
+  },
+  {
+   "id": "2026-10-06",
+   "fecha": "2026-10-06",
+   "totales": {
+    "convocados": 2478,
+    "plazas": 601,
+    "adjudicados": 574,
+    "noCubiertas": null
+   }
+  },
+  {
+   "id": "2026-10-08",
+   "fecha": "2026-10-08",
+   "totales": {
+    "convocados": 893,
+    "plazas": 215,
+    "adjudicados": 191,
+    "noCubiertas": null
+   }
+  },
+  {
+   "id": "2026-10-14",
+   "fecha": "2026-10-14",
+   "totales": {
+    "convocados": 2312,
+    "plazas": 566,
+    "adjudicados": 539,
+    "noCubiertas": null
+   }
+  },
+  {
+   "id": "2026-10-20",
+   "fecha": "2026-10-20",
+   "totales": {
+    "convocados": 2247,
+    "plazas": 548,
+    "adjudicados": 527,
+    "noCubiertas": null
+   }
+  },
+  {
+   "id": "2026-10-22",
+   "fecha": "2026-10-22",
+   "totales": {
+    "convocados": 660,
+    "plazas": 190,
+    "adjudicados": 175,
+    "noCubiertas": null
+   }
+  },
+  {
+   "id": "2026-10-27",
+   "fecha": "2026-10-27",
+   "totales": {
+    "convocados": 1559,
+    "plazas": 401,
+    "adjudicados": 384,
+    "noCubiertas": null
+   }
+  },
+  {
+   "id": "2026-10-29",
+   "fecha": "2026-10-29",
+   "totales": {
+    "convocados": 1673,
+    "plazas": 277,
+    "adjudicados": 252,
+    "noCubiertas": null
+   }
+  },
+  {
+   "id": "2026-11-04",
+   "fecha": "2026-11-04",
+   "totales": {
+    "convocados": 2129,
+    "plazas": 459,
+    "adjudicados": 437,
+    "noCubiertas": null
+   }
+  },
+  {
+   "id": "2026-11-10",
+   "fecha": "2026-11-10",
+   "totales": {
+    "convocados": 2695,
+    "plazas": 647,
+    "adjudicados": 637,
+    "noCubiertas": null
+   }
+  },
+  {
+   "id": "2026-11-12",
+   "fecha": "2026-11-12",
+   "totales": {
+    "convocados": 1141,
+    "plazas": 285,
+    "adjudicados": 275,
+    "noCubiertas": null
+   }
+  },
+  {
+   "id": "2026-11-17",
+   "fecha": "2026-11-17",
+   "totales": {
+    "convocados": 1804,
+    "plazas": 449,
+    "adjudicados": 427,
+    "noCubiertas": null
+   }
+  },
+  {
    "id": "2026-11-19",
    "fecha": "2026-11-19",
    "totales": {
-    "convocados": null,
-    "plazas": null,
+    "convocados": 878,
+    "plazas": 217,
     "adjudicados": 199,
     "noCubiertas": 22
    }
