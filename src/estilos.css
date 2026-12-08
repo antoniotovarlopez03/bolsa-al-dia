@@ -400,3 +400,31 @@ a.boton { text-decoration: none; text-align: center; }
 }
 .aviso-cookies p { margin: 0 0 6px; font-size: .9rem; line-height: 1.45; }
 .aviso-cookies .boton { margin-top: 6px; }
+
+/* Mi historial laboral: línea temporal por cursos (Nerea, 07-12-2026) */
+.totales-laboral { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+.totales-laboral > div { background: var(--fondo, #f4f6f4); border-radius: 14px; padding: 12px 14px; }
+.totales-laboral span { display: block; font-size: .75rem; letter-spacing: .05em; text-transform: uppercase; color: var(--suave); }
+.totales-laboral strong { font-size: 1.6rem; }
+.totales-laboral strong.verde { color: var(--bueno); }
+.nota.centro { text-align: center; margin-top: 4px; }
+.cursos-cab { display: flex; justify-content: space-between; align-items: baseline; margin: 16px 0 8px; }
+.cursos-cab h3 { margin: 0; font-size: .85rem; letter-spacing: .05em; text-transform: uppercase; }
+.cursos-cab span, .cursos-cab-mini { font-size: .8rem; color: var(--suave); }
+.cursos-cab-mini { text-transform: uppercase; letter-spacing: .05em; font-weight: 700; margin: 12px 0 6px; padding-top: 10px; border-top: 1px solid var(--borde); }
+.curso-laboral { border: 1px solid var(--borde); border-radius: 16px; padding: 12px 14px; margin-bottom: 10px; }
+.curso-laboral summary { cursor: pointer; list-style: none; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.curso-laboral summary::-webkit-details-marker { display: none; }
+.curso-laboral summary::after { content: '⌄'; margin-left: auto; color: var(--suave); font-size: 1.1rem; order: 2; }
+.curso-laboral[open] summary::after { content: '⌃'; }
+.curso-nombre { font-weight: 800; font-size: 1.1rem; }
+.curso-dias { order: 3; flex-basis: 100%; display: flex; justify-content: space-between; font-size: .85rem; color: var(--suave); }
+.linea-tiempo { list-style: none; margin: 0; padding: 0; }
+.linea-tiempo li { position: relative; display: flex; align-items: flex-start; gap: 8px; padding: 2px 0 16px 26px; }
+.linea-tiempo li::before { content: ''; position: absolute; left: 5px; top: 5px; width: 12px; height: 12px; border-radius: 50%; background: #e0a800; }
+.linea-tiempo li.trabajando::before { background: var(--bueno); }
+.linea-tiempo li:not(:last-child)::after { content: ''; position: absolute; left: 10px; top: 20px; bottom: 0; width: 2px; background: var(--borde); }
+.linea-tiempo li.trabajando:not(:last-child)::after { background: var(--bueno); }
+.linea-tiempo .lt-texto { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.linea-tiempo .lt-texto small { color: var(--suave); }
+.linea-tiempo .vacio-lt::before { display: none; }

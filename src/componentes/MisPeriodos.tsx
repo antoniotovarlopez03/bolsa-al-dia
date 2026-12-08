@@ -54,42 +54,54 @@ export function MisPeriodos({ perfil, setPerfil }: { perfil: Perfil; setPerfil: 
       resumen[c][p.tipo] += d;
     }
   const cursos = Object.keys(resumen).sort().reverse();
+  const actual = curso(hoyISO());
+  const totalActual = resumen[actual] ?? { trabajando: 0, parada: 0 };
+  // Cada periodo se enseña en el curso en el que empieza (línea temporal, del más reciente al más antiguo).
+  const delCurso = (c: string) => periodos.filter((p) => curso(p.desde) === c);
 
+  // Línea temporal por cursos (petición de Nerea, 07-12-2026, con su maqueta).
   return (
-    <section className="tarjeta">
-      <h2>Mis periodos</h2>
-      <p className="nota">Apunta cuándo has estado trabajando y cuándo parada en bolsa, para tenerlo guardado de un curso a otro.</p>
+    <section className="tarjeta historial-laboral">
+      <h2>Mi historial laboral</h2>
+      <p className="nota">Todos tus periodos en bolsa. Se guardan solo en este dispositivo.</p>
 
       {cursos.length > 0 && (
-        <div className="tabla-scroll">
-          <table className="tabla">
-            <thead><tr><th>Curso</th><th>Trabajando</th><th>Parada</th></tr></thead>
-            <tbody>
-              {cursos.map((c) => (
-                <tr key={c}><td>{c}</td><td>{num(resumen[c].trabajando)} días</td><td>{num(resumen[c].parada)} días</td></tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+        <>
+          <div className="totales-laboral">
+            <div><span>Trabajando</span><strong className="verde">{num(totalActual.trabajando)} días</strong></div>
+            <div><span>Parada</span><strong>{num(totalActual.parada)} días</strong></div>
+          </div>
+          <p className="nota centro">Curso {actual.replace('/', '/20')}</p>
 
-      {periodos.length > 0 && (
-        <ul className="lista-periodos">
-          {periodos.map((p) => (
-            <li key={p.id}>
-              <span className={`etiqueta ${p.tipo === 'trabajando' ? 'periodo-trabajo' : 'periodo-parada'}`}>{p.tipo === 'trabajando' ? 'Trabajando' : 'Parada'}</span>
-              <span className="periodo-texto">
-                {fechaCorta(p.desde)} – {p.hasta ? fechaCorta(p.hasta) : 'hoy'} <small>({num(dias(p))} días)</small>
-                {p.nota && <small className="periodo-nota">{p.nota}</small>}
-              </span>
-              <button className="icono-boton" aria-label={`Borrar periodo desde ${fechaCorta(p.desde)}`} onClick={() => borrar(p.id)}><Icono nombre="cerrar" tam={18} /></button>
-            </li>
+          <div className="cursos-cab"><h3>Cursos registrados</h3><span>{cursos.length} {cursos.length === 1 ? 'curso' : 'cursos'}</span></div>
+          {cursos.map((c) => (
+            <details key={c} className="curso-laboral" open={c === actual}>
+              <summary>
+                <span className="curso-nombre">{c.replace('/', '/20')}</span>
+                {c === actual && <span className="etiqueta periodo-trabajo">En curso</span>}
+                <span className="curso-dias"><span>{num(resumen[c].trabajando)} días trabajando</span><span>{num(resumen[c].parada)} días parada</span></span>
+              </summary>
+              <p className="cursos-cab-mini">Historial del curso</p>
+              <ol className="linea-tiempo">
+                {delCurso(c).map((p) => (
+                  <li key={p.id} className={p.tipo}>
+                    <div className="lt-texto">
+                      <strong>{fechaCorta(p.desde)} – {p.hasta ? fechaCorta(p.hasta) : 'Actualmente'}</strong>
+                      <small>{p.nota ? `${p.nota} · ` : ''}{num(dias(p))} días</small>
+                    </div>
+                    <span className={`etiqueta ${p.tipo === 'trabajando' ? 'periodo-trabajo' : 'periodo-parada'}`}>{p.tipo === 'trabajando' ? 'Trabajando' : 'Parada'}</span>
+                    <button className="icono-boton" aria-label={`Borrar periodo desde ${fechaCorta(p.desde)}`} onClick={() => borrar(p.id)}><Icono nombre="cerrar" tam={16} /></button>
+                  </li>
+                ))}
+                {!delCurso(c).length && <li className="vacio-lt"><small>Periodos que vienen del curso anterior.</small></li>}
+              </ol>
+            </details>
           ))}
-        </ul>
+        </>
       )}
 
       <details className="plegable" open={!periodos.length}>
-        <summary>Añadir un periodo</summary>
+        <summary>➕ Añadir nuevo periodo</summary>
         <div className="pildoras pequenas" role="tablist" aria-label="Tipo de periodo">
           {(['trabajando', 'parada'] as const).map((t) => (
             <button key={t} role="tab" aria-selected={tipo === t} className={tipo === t ? 'activa' : ''} onClick={() => setTipo(t)}>
@@ -111,7 +123,6 @@ export function MisPeriodos({ perfil, setPerfil }: { perfil: Perfil; setPerfil: 
         </label>
         {error && <p className="error" role="alert">{error}</p>}
         <button className="boton principal" onClick={guardar}>Guardar periodo</button>
-        <p className="nota">Se guarda solo en este dispositivo.</p>
       </details>
     </section>
   );
