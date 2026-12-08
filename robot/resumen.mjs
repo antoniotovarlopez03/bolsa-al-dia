@@ -428,7 +428,13 @@ function html({ a, g, c, w, fecha }) {
   const pp = c.porPlataforma ?? {};
   const cuentasHtml = c.error
     ? `<p style="margin:6px;font:13px Arial,Helvetica,sans-serif;color:#6b7a70">No disponible (${esc(c.error)})</p>`
-    : filaCifras(cifra(c.total, 'Cuentas en total'), cifra(c.altasAyer ?? '–', 'Nuevas ayer', '', tendencia(c.altasAyer, c.altasAnteayer, 'anteayer')), cifra(pp.ios ?? '–', 'Desde iPhone', `Android: ${pp.android ?? '–'} · Web: ${pp.web ?? '–'}`));
+    : filaCifras(cifra(c.total, 'Cuentas en total'), cifra(c.altasAyer ?? '–', 'Nuevas ayer', '', tendencia(c.altasAyer, c.altasAnteayer, 'anteayer')), cifra(pp.ios ?? '–', 'Desde iPhone', `Android: ${pp.android ?? '–'} · Web: ${pp.web ?? '–'}`))
+      // Avisos (notificaciones) activados, por plataforma (petición de Antonio, 08-12-2026).
+      + (c.avisos ? filaCifras(
+        cifra(c.avisos.total ?? '–', '🔔 Con avisos activados', 'Reciben las notificaciones de SIPRI'),
+        cifra(c.avisos.iphone ?? '–', 'En iPhone'),
+        cifra(`${c.avisos.android ?? 0} · ${c.avisos.web ?? 0}`, 'Android · Web'),
+      ) : '');
   const v = a.vistas ?? {};
   const diaDesc = a.fechaDescargas ? `Descargas del ${ddmm(a.fechaDescargas)}` : 'Descargas ayer';
   const detalle = [
