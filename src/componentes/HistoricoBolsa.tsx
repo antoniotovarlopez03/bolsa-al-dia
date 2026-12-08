@@ -165,23 +165,23 @@ export function HistoricoBolsa({ puesto, provincias, ordenPropio }: { puesto: st
     return [...porCurso.entries()].sort((a, b) => b[0].localeCompare(a[0]));
   }, [datos, soloMias, provincias]);
 
-  // «¿Cuándo llegaron a tu número en otros cursos?» (idea de Nerea, 08-12-2026): primera adjudicación de cada curso
-  // con un nº de orden igual o mayor que el tuyo. Solo lo que pasó (no es una previsión).
+  // «¿Cuándo se adjudicó tu número en otros cursos?» (idea de Nerea, 08-12-2026): fecha en que se adjudicó
+  // EXACTAMENTE ese nº de orden en cada curso (no cuando se pasó por encima: la bolsa da saltos). Si ese nº se
+  // adjudicó varias veces en el curso, la primera (y cuántas más). Solo lo que pasó: no es una previsión.
   const llegadas = useMemo(() => {
     if (!datos || !ordenPropio) return [];
-    const idxProv = new Set(provincias.map((p) => PROVINCIAS.indexOf(p)));
-    const porCurso = new Map<string, { fecha: string; provincia: string } | null>();
+    const porCurso = new Map<string, { fecha: string; provincia: string; veces: number } | null>();
     for (const [fi, o, pi] of datos.filas) {
       const c = cursoDe(datos.fechas[fi]);
       if (!porCurso.has(c)) porCurso.set(c, null);
-      if (soloMias && provincias.length && !idxProv.has(pi)) continue;
-      if (o < ordenPropio) continue;
+      if (o !== ordenPropio) continue;
       const fecha = datos.fechas[fi];
       const previa = porCurso.get(c);
-      if (!previa || fecha < previa.fecha) porCurso.set(c, { fecha, provincia: PROVINCIAS[pi] ?? '' });
+      if (!previa) porCurso.set(c, { fecha, provincia: PROVINCIAS[pi] ?? '', veces: 1 });
+      else porCurso.set(c, fecha < previa.fecha ? { fecha, provincia: PROVINCIAS[pi] ?? '', veces: previa.veces + 1 } : { ...previa, veces: previa.veces + 1 });
     }
     return [...porCurso.entries()].sort((a, b) => b[0].localeCompare(a[0]));
-  }, [datos, soloMias, provincias, ordenPropio]);
+  }, [datos, ordenPropio]);
   const mesesLlegada = llegadas.filter(([c, l]) => l && !incompleto(c)).map(([, l]) => Number(l!.fecha.slice(5, 7)));
   // Mes de inicio de curso = septiembre: se ordenan sep → ago.
   const orden = (m: number) => (m + 3) % 12;
@@ -231,16 +231,16 @@ export function HistoricoBolsa({ puesto, provincias, ordenPropio }: { puesto: st
           <p className="nota">** No se tienen en cuenta las vacantes informatizadas de agosto.</p>
           {ordenPropio ? (
             <div className="llegadas">
-              <h3>¿Cuándo llegaron a tu número (nº {num(ordenPropio)}) en otros cursos?</h3>
-              {resumenMeses && <p className="destacado-mes">Normalmente llegaron a tu número <strong>{resumenMeses}</strong>.</p>}
+              <h3>¿Cuándo se adjudicó el nº {num(ordenPropio)} en otros cursos?</h3>
+              {resumenMeses && <p className="destacado-mes">Normalmente el nº {num(ordenPropio)} se adjudicó <strong>{resumenMeses}</strong>.</p>}
               <div className="tabla-scroll">
                 <table className="tabla">
-                  <thead><tr><th>Curso</th><th>Llegaron a tu número</th><th>Provincia</th></tr></thead>
+                  <thead><tr><th>Curso</th><th>Se adjudicó el nº {num(ordenPropio)}</th><th>Provincia</th></tr></thead>
                   <tbody>
                     {llegadas.map(([c, l]) => (
                       <tr key={c}>
                         <td>{c}{incompleto(c) ? ' *' : ''}</td>
-                        <td>{l ? fechaDia(l.fecha) : <span className="nota">No llegaron</span>}</td>
+                        <td>{l ? <>{fechaDia(l.fecha)}{l.veces > 1 ? <span className="nota"> (y {l.veces - 1} {l.veces === 2 ? 'vez' : 'veces'} más)</span> : null}</> : <span className="nota">No se adjudicó</span>}</td>
                         <td>{l?.provincia ?? '—'}</td>
                       </tr>
                     ))}
@@ -250,7 +250,7 @@ export function HistoricoBolsa({ puesto, provincias, ordenPropio }: { puesto: st
               <p className="nota">Solo lo que pasó, no es una previsión: cada curso la bolsa es distinta y tu número no es el mismo puesto que otros años.</p>
             </div>
           ) : (
-            <p className="nota">Apunta tu número de orden en «Mis bolsas» para ver cuándo llegaron a tu número en otros cursos.</p>
+            <p className="nota">Apunta tu número de orden en «Mis bolsas» para ver cuándo se adjudicó tu número en otros cursos.</p>
           )}
           <p className="nota">Fuente: SIPRI (Junta de Andalucía).</p>
         </>
