@@ -432,3 +432,7 @@ a.boton { text-decoration: none; text-align: center; }
 .linea-tiempo .lt-texto { flex: 1; display: flex; flex-direction: column; gap: 2px; }
 .linea-tiempo .lt-texto small { color: var(--suave); }
 .linea-tiempo .vacio-lt::before { display: none; }
+
+/* ¿Cuándo llegaron a tu número en otros cursos? */
+.llegadas { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--borde); }
+.llegadas h3 { margin: 0 0 8px; font-size: 1rem; }
