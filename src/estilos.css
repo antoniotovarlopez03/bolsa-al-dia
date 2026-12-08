@@ -436,3 +436,14 @@ a.boton { text-decoration: none; text-align: center; }
 /* ¿Cuándo llegaron a tu número en otros cursos? */
 .llegadas { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--borde); }
 .llegadas h3 { margin: 0 0 8px; font-size: 1rem; }
+.llegadas .num-propio { color: var(--verde); }
+.resumen-llegadas { margin: 4px 0 12px; padding: 12px 14px; border-radius: 14px; background: var(--verde-tinte); color: var(--verde-oscuro); font-size: .95rem; }
+.lista-llegadas { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 8px; }
+.lista-llegadas li { display: grid; grid-template-columns: 5.2rem 1fr auto; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--borde); background: var(--superficie); }
+.lista-llegadas li.con-dato { border-left: 4px solid var(--verde); }
+.lista-llegadas li.sin-dato { background: var(--fondo, #f4f6f4); color: var(--suave); }
+.ll-curso { white-space: nowrap; font-weight: 800; font-variant-numeric: tabular-nums; }
+.ll-fecha { white-space: nowrap; font-weight: 700; font-size: 1rem; display: flex; flex-direction: column; }
+.lista-llegadas li.con-dato .ll-fecha { color: var(--verde-oscuro); }
+.ll-fecha small { font-weight: 500; font-size: .75rem; color: var(--suave); }
+.ll-prov { font-size: .85rem; color: var(--suave); font-weight: 600; text-align: right; }

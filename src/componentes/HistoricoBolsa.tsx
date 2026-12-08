@@ -231,22 +231,21 @@ export function HistoricoBolsa({ puesto, provincias, ordenPropio }: { puesto: st
           <p className="nota">** No se tienen en cuenta las vacantes informatizadas de agosto.</p>
           {ordenPropio ? (
             <div className="llegadas">
-              <h3>¿Cuándo se adjudicó el nº {num(ordenPropio)} en otros cursos?</h3>
-              {resumenMeses && <p className="destacado-mes">Normalmente el nº {num(ordenPropio)} se adjudicó <strong>{resumenMeses}</strong>.</p>}
-              <div className="tabla-scroll">
-                <table className="tabla">
-                  <thead><tr><th>Curso</th><th>Se adjudicó el nº {num(ordenPropio)}</th><th>Provincia</th></tr></thead>
-                  <tbody>
-                    {llegadas.map(([c, l]) => (
-                      <tr key={c}>
-                        <td>{c}{incompleto(c) ? ' *' : ''}</td>
-                        <td>{l ? <>{fechaDia(l.fecha)}{l.veces > 1 ? <span className="nota"> (y {l.veces - 1} {l.veces === 2 ? 'vez' : 'veces'} más)</span> : null}</> : <span className="nota">No se adjudicó</span>}</td>
-                        <td>{l?.provincia ?? '—'}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+              <h3>¿Cuándo se adjudicó el nº <span className="num-propio">{num(ordenPropio)}</span> en otros cursos?</h3>
+              {resumenMeses && <p className="resumen-llegadas">📅 Normalmente se adjudicó <strong>{resumenMeses}</strong></p>}
+              {/* Lista por curso. Sin dato = raya (Nerea, 08-12): pudo tener vacante en agosto, estar inactiva o no llegar. */}
+              <ul className="lista-llegadas">
+                {llegadas.map(([c, l]) => (
+                  <li key={c} className={l ? 'con-dato' : 'sin-dato'}>
+                    <span className="ll-curso">{c}{incompleto(c) ? ' *' : ''}</span>
+                    <span className="ll-fecha">
+                      {l ? fechaDia(l.fecha) : '—'}
+                      {l && l.veces > 1 && <small>y {l.veces - 1} {l.veces === 2 ? 'vez' : 'veces'} más</small>}
+                    </span>
+                    <span className="ll-prov">{l?.provincia ?? ''}</span>
+                  </li>
+                ))}
+              </ul>
               <p className="nota">Solo lo que pasó, no es una previsión: cada curso la bolsa es distinta y tu número no es el mismo puesto que otros años.</p>
             </div>
           ) : (
