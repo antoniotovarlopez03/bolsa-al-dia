@@ -6,8 +6,14 @@ import type { Convocatoria, DetalleConvocatoria, Indice, NotaSipri } from './tip
 
 // En la app de iPhone/Android los datos se piden a la web publicada.
 const RUTA = BASE_DATOS() + '/datos/and/';
-/** Cuántas convocatorias recientes se descargan (≈ 2 meses). Limita datos móviles. */
-export const MAX_CONVOCATORIAS = 16;
+/** Se descargan todas las convocatorias del curso actual (desde el 1 de septiembre), como mucho estas.
+ *  Cada una pesa ≈ 12 KB comprimida (08-12-2026: antes eran 16 y no salía septiembre). */
+export const MAX_CONVOCATORIAS = 80;
+const inicioCurso = () => {
+  const h = new Date();
+  const a = h.getMonth() + 1 >= 9 ? h.getFullYear() : h.getFullYear() - 1;
+  return `${a}-09-01`;
+};
 
 export type EstadoCarga =
   | { tipo: 'cargando' }
@@ -64,7 +70,10 @@ export function useDatosPublicos(): EstadoCarga {
     (async () => {
       try {
         const indice = await json<Indice>(RUTA + 'indice.json');
-        const ultimas = indice.convocatorias.slice(-MAX_CONVOCATORIAS);
+        const desde = inicioCurso();
+        const delCurso = indice.convocatorias.filter((c) => c.fecha >= desde);
+        // Al empezar el curso (pocas o ninguna), se completan con las últimas del curso anterior.
+        const ultimas = (delCurso.length >= 16 ? delCurso : indice.convocatorias.slice(-16)).slice(-MAX_CONVOCATORIAS);
         const convocatorias = (
           await Promise.all(ultimas.map((c) => json<Convocatoria>(`${RUTA}convocatorias/${c.id}.json`).catch(() => null)))
         ).filter((c): c is Convocatoria => c !== null);
