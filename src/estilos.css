@@ -203,16 +203,19 @@ svg { flex: none; }
 .grafica .eje { stroke: var(--borde); stroke-dasharray: 3 4; }
 .grafica .linea { fill: none; stroke: var(--verde); stroke-width: 2.5; }
 .grafica .punto { fill: var(--superficie); stroke: var(--verde); stroke-width: 2; }
-.grafica .txt { fill: var(--suave); font-size: 11px; }
+.grafica .txt { fill: var(--texto); font-size: 11px; font-weight: 600; }
 .grafica .punto.elegido { fill: var(--verde); }
 .grafica .globo rect { fill: var(--texto); opacity: .92; }
 .grafica .globo text { fill: var(--superficie); font-size: 11px; font-weight: 600; }
 .barras { display: flex; align-items: flex-end; gap: 4px; height: 150px; padding-top: 20px; }
 .barra-col { flex: 1; display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; min-width: 0; max-width: 56px; margin: 0 auto; }
 .barra { width: 100%; background: var(--verde); border-radius: 6px 6px 2px 2px; min-height: 2px; opacity: .85; }
-.barra-num { font-size: .7rem; color: var(--suave); font-variant-numeric: tabular-nums; }
-.barra-fecha { font-size: .62rem; color: var(--suave); white-space: nowrap; min-height: 1.2em; }
+.barra-num { font-size: .78rem; font-weight: 800; color: var(--texto); font-variant-numeric: tabular-nums; }
+.barra-fecha { font-size: .72rem; font-weight: 700; color: var(--verde-oscuro, #005c26); white-space: nowrap; min-height: 1.2em; }
 .barras + figcaption { margin-top: 14px; }
+.barras.muchas { overflow-x: auto; gap: 8px; padding-bottom: 6px; scrollbar-width: thin; }
+.barras.muchas .barra-col { flex: 0 0 38px; max-width: none; margin: 0; }
+.pista-deslizar { text-align: right; margin: 0 0 4px; font-size: .75rem; }
 .lista-periodos { list-style: none; padding: 0; margin: 12px 0; display: grid; gap: 8px; }
 .lista-periodos li { display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--borde); padding-bottom: 8px; }
 .periodo-texto { flex: 1; font-size: .92rem; }
