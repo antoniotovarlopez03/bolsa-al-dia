@@ -407,15 +407,17 @@ function htmlResenas(d) {
 
 function htmlUso(a, w) {
   const u = a.uso ?? {};
+  const prontoTxt = (q) => `<p style="margin:6px;font:13px Arial,Helvetica,sans-serif;color:#6b7a70">${q}: estos datos empezarán a salir en los próximos días.</p>`;
+  if (w?.nota && u.nota) return prontoTxt('Uso de la app');
   const filaWeb = w?.nota
-    ? `<p style="margin:6px;font:13px Arial,Helvetica,sans-serif;color:#6b7a70">Google Analytics: ${esc(w.nota)}</p>`
+    ? prontoTxt('Personas que abren la app')
     : filaCifras(
-        cifra(w?.personas ?? '–', 'Personas que entraron ayer', 'Comparado con anteayer', tendencia(w?.personas, w?.personasAnt)),
-        cifra(w?.sesiones ?? '–', 'Veces que entraron ayer', `Últimos 7 días: ${w?.sesiones7 ?? '–'}`),
-        cifra(w?.personas7 ?? '–', 'Personas distintas en 7 días'),
+        cifra(w?.personas ?? '–', 'Personas que abrieron la app ayer', 'Comparado con anteayer', tendencia(w?.personas, w?.personasAnt)),
+        cifra(w?.sesiones ?? '–', 'Veces que la abrieron ayer', `Últimos 7 días: ${w?.sesiones7 ?? '–'}`),
+        cifra(w?.personas7 ?? '–', 'Personas que la abrieron en 7 días'),
       );
   const filaIphone = u.nota
-    ? `<p style="margin:8px 6px 0;font:13px Arial,Helvetica,sans-serif;color:#6b7a70">📱 iPhone (Apple): ${esc(u.nota)}</p>`
+    ? prontoTxt('iPhone (aperturas y borrados)')
     : filaCifras(
         cifra(u.dispositivos ?? '–', 'iPhones que abrieron la app', `El ${ddmm(u.fecha)} (aproximado)`, tendencia(u.dispositivos, u.dispositivosAnt)),
         cifra(u.sesiones ?? '–', 'Veces que abrieron la app', `El ${ddmm(u.fecha)} · 7 días: ${u.sesiones7}`, tendencia(u.sesiones, u.sesionesAnt)),
@@ -479,7 +481,7 @@ function html({ a, g, c, w, fecha }) {
 <div style="font-size:14px;color:#d6efdf;margin-top:4px">Resumen diario · ${esc(fecha)}</div></td></tr>
 <tr><td style="padding:18px 24px 0;font:14px Arial,Helvetica,sans-serif;color:#3c4a41;line-height:1.5">Este resumen te llega cada día a las <strong>8:30</strong> con las cuentas, descargas y reseñas del día anterior.</td></tr>
 ${seccion('👥 Cuentas registradas', cuentasHtml)}
-${seccion('📊 ¿La gente usa la app?', htmlUso(a, w), 'Arriba: todas las personas que entraron (web, iPhone y Android), solo cuenta a quien aceptó las cookies, así que la cifra real es algo mayor. Abajo: solo iPhone, con los datos de Apple, que llegan con 1-2 días de retraso. Flecha verde = mejor que el día anterior; roja = peor.')}
+${seccion('📊 ¿La gente usa la app?', htmlUso(a, w), 'Cuántas personas <b>abren y usan</b> Bolsa Sur (no son cuentas nuevas: son personas que ya la tienen). La cifra real es algo mayor, porque solo se cuenta a quien acepta las cookies. Flecha verde = mejor que el día anterior; roja = peor.')}
 ${seccion(' iPhone · App Store', iphone, 'Descargas, cuántas veces se ha visto la ficha en la tienda y las valoraciones.')}
 ${seccion('🤖 Android · Google Play', android)}
 <tr><td style="padding:20px 24px 24px;font:12px Arial,Helvetica,sans-serif;color:#6b7a70;line-height:1.5;border-top:1px solid #eef3ef">
