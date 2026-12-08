@@ -223,10 +223,14 @@ function Convocatorias({ perfil, datos, modo }: { perfil: Perfil; datos: Datos; 
 
 function resumenLinea(c: Convocatoria, listados: Listado[], puestos?: string[], prov?: string[]) {
   const s = c.secciones;
-  const textos: Record<Listado, string> = { plazas: 'plazas', adjudicados: 'adjudicadas', noCubiertas: 'sin cubrir' };
+  // «1 plaza» / «1 adjudicada» en singular.
+  const textos: Record<Listado, [string, string]> = { plazas: ['plaza', 'plazas'], adjudicados: ['adjudicada', 'adjudicadas'], noCubiertas: ['sin cubrir', 'sin cubrir'] };
   return listados
     .filter((k) => s[k])
-    .map((k) => `${num(sumarPlazas(s[k]!.filas, puestos, prov).plazas)} ${textos[k]}`)
+    .map((k) => {
+      const n = sumarPlazas(s[k]!.filas, puestos, prov).plazas;
+      return `${num(n)} ${textos[k][n === 1 ? 0 : 1]}`;
+    })
     .join(' · ') || 'Listado aún no publicado';
 }
 

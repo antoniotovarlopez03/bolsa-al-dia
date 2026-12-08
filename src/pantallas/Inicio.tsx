@@ -49,7 +49,7 @@ export default function Inicio({ perfil, datos, irA }: Props) {
             const mias = s.plazas ? sumarPlazas(s.plazas.filas, misPuestos, misProv).plazas : null;
             const partes = [
               s.convocados && `${num(s.convocados.total)} convocados`,
-              s.plazas && `${num(sumarPlazas(s.plazas.filas).plazas)} plazas (${mias} de tus bolsas y provincias)`,
+              s.plazas && `${num(sumarPlazas(s.plazas.filas).plazas)} ${sumarPlazas(s.plazas.filas).plazas === 1 ? 'plaza' : 'plazas'} (${mias} de tus bolsas y provincias)`,
               s.adjudicados && `${num(s.adjudicados.total)} adjudicadas`,
               s.noCubiertas && `${num(sumarPlazas(s.noCubiertas.filas).plazas)} sin cubrir`,
             ].filter(Boolean);
