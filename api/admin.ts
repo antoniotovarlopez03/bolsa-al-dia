@@ -3,7 +3,7 @@
 // Como mucho 10 intentos fallidos por hora. Nunca devuelve contraseñas ni huellas.
 import {
   adminConfigurado, anotarFallo, claveAdminCorrecta, contarAvisos, demasiadosIntentos, guardarTiendas, json, leerTiendas,
-  listarCuentas, registroConfigurado,
+  leerClics, listarCuentas, registroConfigurado,
 } from './_comun.js';
 
 const INTENTOS = '#admin'; // no puede coincidir con un correo
@@ -34,8 +34,8 @@ export async function POST(req: Request) {
       await anotarFallo(INTENTOS);
       return json({ error: 'Clave incorrecta' }, 401);
     }
-    const [cuentas, avisos, tiendas] = await Promise.all([listarCuentas(), contarAvisos(), leerTiendas().catch(() => null)]);
-    return json({ cuentas, avisos, tiendas });
+    const [cuentas, avisos, tiendas, clics] = await Promise.all([listarCuentas(), contarAvisos(), leerTiendas().catch(() => null), leerClics(14).catch(() => ({}))]);
+    return json({ cuentas, avisos, tiendas, clics });
   } catch (e) {
     console.error(e);
     return json({ error: 'No disponible' }, 500);

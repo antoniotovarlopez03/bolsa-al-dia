@@ -344,3 +344,25 @@ export async function leerTiendas(): Promise<unknown> {
     return null;
   }
 }
+
+// ── Clics en los enlaces para redes (www.bolsasur.es/android?de=instagram…) ──
+// Solo un número por día y por sitio (sin IP, sin cookies, sin nada de la persona). Se guardan 400 días.
+export const ORIGENES_ENLACE = ['instagram', 'whatsapp', 'facebook', 'telegram', 'tiktok', 'otro'] as const;
+const diaMadrid = (d = new Date()) => d.toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' });
+export async function contarClic(origen: string) {
+  const clave = `bolsasur:clics:${diaMadrid()}`;
+  await redis('HINCRBY', clave, origen, '1');
+  await redis('EXPIRE', clave, String(400 * 86400));
+}
+/** Clics de los últimos `dias` días: { 'AAAA-MM-DD': { instagram: 3, … } }. */
+export async function leerClics(dias = 14): Promise<Record<string, Record<string, number>>> {
+  const r: Record<string, Record<string, number>> = {};
+  for (let i = 0; i < dias; i++) {
+    const dia = diaMadrid(new Date(Date.now() - i * 864e5));
+    const v = (await redis('HGETALL', `bolsasur:clics:${dia}`)) as string[] | null;
+    if (!v?.length) continue;
+    r[dia] = {};
+    for (let k = 0; k < v.length; k += 2) r[dia][v[k]] = Number(v[k + 1]) || 0;
+  }
+  return r;
+}

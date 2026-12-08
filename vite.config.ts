@@ -12,7 +12,7 @@ export default defineConfig({
       workbox: {
         // Avisos: el service worker carga también public/sw-avisos.js (eventos push y clic).
         importScripts: ['sw-avisos.js'],
-        navigateFallbackDenylist: [/^\/api\//, /^\/privacidad/],
+        navigateFallbackDenylist: [/^\/api\//, /^\/privacidad/, /^\/android/], // /android: contador de clics (api/enlace.ts)
         // Datos de SIPRI: se pide la versión nueva y, si no hay conexión, se usa la última guardada.
         runtimeCaching: [
           {

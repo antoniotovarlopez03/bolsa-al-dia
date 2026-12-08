@@ -90,14 +90,17 @@ export function GraficaHorizontal({ datos, titulo, marcadas = [] }: { datos: Arr
 export function GraficaBarras({ datos, titulo }: { datos: Array<{ fecha: string; valor: number }>; titulo: string }) {
   if (!datos.length) return <p className="vacio">Sin datos.</p>;
   const max = Math.max(...datos.map((d) => d.valor), 1);
+  // Con muchas barras las fechas se montaban (Nerea, 08-12): se enseña una de cada «salto» y siempre la última.
+  const salto = Math.max(1, Math.ceil(datos.length / 6));
+  const conFecha = (i: number) => i === datos.length - 1 || (i % salto === 0 && datos.length - 1 - i >= Math.ceil(salto * 0.75));
   return (
     <figure className="grafica">
       <div className="barras" role="img" aria-label={titulo}>
-        {datos.map((d) => (
+        {datos.map((d, i) => (
           <div key={d.fecha} className="barra-col" title={`${fechaCorta(d.fecha)}: ${d.valor}`}>
             <span className="barra-num">{d.valor}</span>
             <div className="barra" style={{ height: `${(d.valor / max) * 100}%` }} />
-            <span className="barra-fecha">{fechaCorta(d.fecha).slice(0, 5)}</span>
+            <span className="barra-fecha">{conFecha(i) ? fechaCorta(d.fecha).slice(0, 5) : ''}</span>
           </div>
         ))}
       </div>

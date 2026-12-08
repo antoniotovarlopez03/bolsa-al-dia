@@ -405,6 +405,17 @@ function htmlResenas(d) {
 <div style="color:#e0a800;font-size:15px">${estrellas(v.nota)}</div>${v.titulo ? `<div style="font-weight:700;margin-top:2px">${esc(v.titulo)}</div>` : ''}<div style="margin-top:2px">${esc(v.texto)}</div></div>`).join('');
 }
 
+const NOMBRE_ORIGEN = { instagram: 'Instagram', whatsapp: 'WhatsApp', facebook: 'Facebook', telegram: 'Telegram', tiktok: 'TikTok', otro: 'Otros' };
+function htmlClics(c) {
+  if (!c.clicsAyer) return '';
+  const total = (o) => Object.values(o ?? {}).reduce((a, n) => a + n, 0);
+  const lista = (o) => Object.entries(o ?? {}).sort((x, y) => y[1] - x[1]).map(([k, n]) => `${NOMBRE_ORIGEN[k] ?? k} ${n}`).join(' · ') || 'ninguno';
+  return filaCifras(
+    cifra(total(c.clicsAyer), 'Clics ayer en tus enlaces', lista(c.clicsAyer), tendencia(total(c.clicsAyer), total(c.clicsAnteayer))),
+    cifra(total(c.clics7), 'Clics en 7 días', lista(c.clics7)),
+  );
+}
+
 function htmlUso(a, w) {
   const u = a.uso ?? {};
   const prontoTxt = (q) => `<p style="margin:6px;font:13px Arial,Helvetica,sans-serif;color:#6b7a70">${q}: estos datos empezarán a salir en los próximos días.</p>`;
@@ -481,6 +492,7 @@ function html({ a, g, c, w, fecha }) {
 <div style="font-size:14px;color:#d6efdf;margin-top:4px">Resumen diario · ${esc(fecha)}</div></td></tr>
 <tr><td style="padding:18px 24px 0;font:14px Arial,Helvetica,sans-serif;color:#3c4a41;line-height:1.5">Este resumen te llega cada día a las <strong>8:30</strong> con las cuentas, descargas y reseñas del día anterior.</td></tr>
 ${seccion('👥 Cuentas registradas', cuentasHtml)}
+${c.clicsAyer ? seccion('🔗 Enlaces que compartes en redes', htmlClics(c), 'Cuántas personas han pinchado en tus enlaces de www.bolsasur.es/android, según dónde los compartiste (Instagram, WhatsApp…).') : ''}
 ${seccion('📊 ¿La gente usa la app?', htmlUso(a, w), 'Cuántas personas <b>abren y usan</b> Bolsa Sur (no son cuentas nuevas: son personas que ya la tienen). La cifra real es algo mayor, porque solo se cuenta a quien acepta las cookies. Flecha verde = mejor que el día anterior; roja = peor.')}
 ${seccion(' iPhone · App Store', iphone, 'Descargas, cuántas veces se ha visto la ficha en la tienda y las valoraciones.')}
 ${seccion('🤖 Android · Google Play', android)}
@@ -551,6 +563,17 @@ async function cuentas() {
   const c = await res.json();
   const dia = (n) => new Date(Date.now() - n * 864e5).toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' });
   if (c.altasPorDia) Object.assign(c, { altasAyer: c.altasPorDia[dia(1)] ?? 0, altasAnteayer: c.altasPorDia[dia(2)] ?? 0 });
+  // Clics en los enlaces para redes (www.bolsasur.es/android?de=…): ayer y últimos 7 días, por sitio.
+  if (c.clics) {
+    const sumar = (dias) => {
+      const r = {};
+      for (const d of dias) for (const [k, n] of Object.entries(c.clics[d] ?? {})) r[k] = (r[k] ?? 0) + n;
+      return r;
+    };
+    c.clicsAyer = sumar([dia(1)]);
+    c.clicsAnteayer = sumar([dia(2)]);
+    c.clics7 = sumar([1, 2, 3, 4, 5, 6, 7].map(dia));
+  }
   return c;
 }
 

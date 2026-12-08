@@ -16,5 +16,11 @@
         }
       ]
     }
+  ],
+  "rewrites": [
+    {
+      "source": "/android",
+      "destination": "/api/enlace"
+    }
   ]
 }

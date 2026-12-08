@@ -5,7 +5,7 @@
 // GET    /api/registro  → solo cifras (sin correos), para el resumen diario; pide la cabecera x-avisos-secreto.
 import {
   anotarFallo, borrarCorreo, comprobarCuenta, contarAvisos, contrasenaValida, correoValido, crearCuenta, demasiadosIntentos, json,
-  listarCuentas, registroConfigurado, totalRegistros,
+  leerClics, listarCuentas, registroConfigurado, totalRegistros,
 } from './_comun.js';
 
 export async function GET(req: Request) {
@@ -14,7 +14,7 @@ export async function GET(req: Request) {
   if (!registroConfigurado) return json({ total: 0 });
   try {
     // Solo cifras (nunca correos): cuentas por plataforma y móviles con avisos activos (para el resumen diario).
-    const [cuentas, avisos] = await Promise.all([listarCuentas(), contarAvisos()]);
+    const [cuentas, avisos, clics] = await Promise.all([listarCuentas(), contarAvisos(), leerClics(14).catch(() => ({}))]);
     const porPlataforma = { ios: 0, android: 0, web: 0 } as Record<string, number>;
     for (const c of cuentas) porPlataforma[c.plataforma in porPlataforma ? c.plataforma : 'web']++;
     // Altas de cada día (hora de España), para comparar en el resumen diario. Solo cifras.
@@ -26,7 +26,7 @@ export async function GET(req: Request) {
       const dia = diaMadrid(new Date(c.alta));
       if (dia >= desde) altasPorDia[dia] = (altasPorDia[dia] ?? 0) + 1;
     }
-    return json({ total: await totalRegistros(), porPlataforma, avisos, altasPorDia });
+    return json({ total: await totalRegistros(), porPlataforma, avisos, altasPorDia, clics });
   } catch {
     return json({ error: 'No disponible' }, 500);
   }

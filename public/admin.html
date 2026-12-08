@@ -77,6 +77,11 @@
       <div id="plataformas"></div>
     </div>
     <div class="caja">
+      <h2>Clics en tus enlaces de redes</h2>
+      <p class="aviso" style="margin:0 0 6px">Personas que han pinchado en www.bolsasur.es/android?de=instagram (o whatsapp, facebook…). Solo números, sin datos de nadie.</p>
+      <div id="clics"></div>
+    </div>
+    <div class="caja">
       <h2>Visitas a la web</h2>
       <p class="aviso" style="margin:0 0 6px">Visitas anónimas de www.bolsasur.es (sin cookies). Las apps de iPhone y Android no se cuentan aquí.</p>
       <a class="enlace" href="https://vercel.com/antonio-4cd8/bolsa-al-dia/analytics" target="_blank" rel="noopener">Ver visitas en Vercel Analytics →</a>
@@ -165,6 +170,19 @@
     $('googleNota').textContent = t.guardado
       ? (g.descargas != null ? 'Descargas: ' + g.descargas : 'Mientras la app esté en prueba cerrada, Google no da descargas ni visualizaciones.') + ' Reseñas nuevas: ' + (g.resenas?.length ?? 0) + '.'
       : 'Aún no hay cifras: llegan con el resumen de las 8:30.';
+    // Clics en los enlaces de redes (últimos 14 días): hoy, ayer y 14 días por sitio.
+    const nombresOrigen = { instagram: 'Instagram', whatsapp: 'WhatsApp', facebook: 'Facebook', telegram: 'Telegram', tiktok: 'TikTok', otro: 'Otros' };
+    const clics = d.clics || {};
+    const sumaDe = (dias) => { const r = {}; for (const x of dias) for (const [k, n] of Object.entries(clics[x] || {})) r[k] = (r[k] || 0) + n; return r; };
+    const texto = (o) => Object.entries(o).sort((x, y) => y[1] - x[1]).map(([k, n]) => (nombresOrigen[k] || k) + ' ' + n).join(' · ') || 'ninguno';
+    const hoy = dia(Date.now()), ayerD = dia(Date.now() - 864e5);
+    $('clics').textContent = '';
+    for (const [et, o] of [['Hoy', sumaDe([hoy])], ['Ayer', sumaDe([ayerD])], ['Últimos 14 días', sumaDe(Object.keys(clics))]]) {
+      const p = document.createElement('p'); p.style.margin = '4px 0';
+      const b = document.createElement('strong'); b.textContent = et + ': ';
+      p.append(b, document.createTextNode(texto(o)));
+      $('clics').append(p);
+    }
     const tb = $('filas');
     tb.textContent = '';
     for (const c of d.cuentas) {

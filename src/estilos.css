@@ -211,7 +211,8 @@ svg { flex: none; }
 .barra-col { flex: 1; display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; min-width: 0; max-width: 56px; margin: 0 auto; }
 .barra { width: 100%; background: var(--verde); border-radius: 6px 6px 2px 2px; min-height: 2px; opacity: .85; }
 .barra-num { font-size: .7rem; color: var(--suave); font-variant-numeric: tabular-nums; }
-.barra-fecha { font-size: .62rem; color: var(--suave); white-space: nowrap; }
+.barra-fecha { font-size: .62rem; color: var(--suave); white-space: nowrap; min-height: 1.2em; }
+.barras + figcaption { margin-top: 14px; }
 .lista-periodos { list-style: none; padding: 0; margin: 12px 0; display: grid; gap: 8px; }
 .lista-periodos li { display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--borde); padding-bottom: 8px; }
 .periodo-texto { flex: 1; font-size: .92rem; }
