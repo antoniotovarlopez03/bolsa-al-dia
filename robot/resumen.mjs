@@ -94,6 +94,73 @@ async function analiticaApple(cab) {
   };
 }
 
+/** Uso de la app de iPhone (petición de Nerea, 08-12-2026): sesiones, dispositivos activos, instalaciones y
+ *  ELIMINACIONES por día, de los informes de analítica de Apple (solo quien comparte datos con los desarrolladores). */
+async function usoApple(cab) {
+  const API = 'https://api.appstoreconnect.apple.com/v1';
+  const get = async (ruta) => {
+    const res = await fetch(API + ruta, { headers: cab });
+    if (!res.ok) throw new Error(`error ${res.status}`);
+    return res.json();
+  };
+  const peticiones = (await get(`/apps/${APP_APPLE}/analyticsReportRequests?filter[accessType]=ONGOING`)).data;
+  if (!peticiones.length) return { nota: 'Apple aún está preparando los informes (1-2 días).' };
+  const informes = (await get(`/analyticsReportRequests/${peticiones[0].id}/reports?filter[category]=APP_USAGE&limit=50`)).data;
+  const limpio = (x) => String(x ?? '').replace(/^"|"$/g, '').trim();
+  /** Filas de los últimos días del informe cuyo nombre encaja: [{ Date, Event, Counts, … }]. */
+  const filasDe = async (re) => {
+    const inf = informes.find((x) => re.test(x.attributes.name) && /standard/i.test(x.attributes.name));
+    if (!inf) return null;
+    const instancias = (await get(`/analyticsReports/${inf.id}/instances?filter[granularity]=DAILY&limit=200`)).data
+      .sort((x, y) => y.attributes.processingDate.localeCompare(x.attributes.processingDate))
+      .slice(0, 8);
+    const filas = [];
+    for (const ins of instancias)
+      for (const seg of (await get(`/analyticsReportInstances/${ins.id}/segments`)).data) {
+        const buf = Buffer.from(await (await fetch(seg.attributes.url)).arrayBuffer());
+        let txt;
+        try { txt = zlib.gunzipSync(buf).toString('utf8'); } catch { txt = buf.toString('utf8'); }
+        const lineas = txt.trim().split('\n').map((l) => l.split('\t').map(limpio));
+        const cols = lineas[0];
+        for (const l of lineas.slice(1)) {
+          const o = Object.fromEntries(cols.map((c, i) => [c, l[i]]));
+          if (o['App Apple Identifier'] && o['App Apple Identifier'] !== APP_APPLE) continue;
+          filas.push(o);
+        }
+      }
+    return filas;
+  };
+  const porDia = {}; // fecha → { sesiones, dispositivos, instalaciones, eliminaciones }
+  const dia = (d) => (porDia[d] ??= { sesiones: 0, dispositivos: 0, instalaciones: 0, eliminaciones: 0 });
+  const sesiones = await filasDe(/sessions/i);
+  for (const o of sesiones ?? []) {
+    const d = dia(o.Date);
+    d.sesiones += Number(o.Sessions) || 0;
+    d.dispositivos += Number(o['Unique Devices']) || 0; // aproximado: suma de los grupos del informe
+  }
+  const altasBajas = await filasDe(/installation and deletion/i);
+  for (const o of altasBajas ?? []) {
+    const d = dia(o.Date);
+    const n = Number(o.Counts) || 0;
+    if (/delet/i.test(o.Event)) d.eliminaciones += n;
+    else if (/install/i.test(o.Event)) d.instalaciones += n;
+  }
+  const fechas = Object.keys(porDia).filter(Boolean).sort();
+  if (!fechas.length) return { nota: sesiones || altasBajas ? 'Apple aún no ha generado datos (1-2 días).' : 'Apple aún está preparando los informes (1-2 días).' };
+  const ult = fechas.at(-1), ant = fechas.at(-2), ult7 = fechas.slice(-7);
+  const suma = (k) => ult7.reduce((a, f) => a + porDia[f][k], 0);
+  return {
+    fecha: ult,
+    ...porDia[ult],
+    sesionesAnt: ant ? porDia[ant].sesiones : null,
+    eliminacionesAnt: ant ? porDia[ant].eliminaciones : null,
+    dispositivosAnt: ant ? porDia[ant].dispositivos : null,
+    sesiones7: suma('sesiones'),
+    eliminaciones7: suma('eliminaciones'),
+    instalaciones7: suma('instalaciones'),
+  };
+}
+
 async function apple() {
   if (!env.ASC_ISSUER_ID || !env.ASC_KEY_ID || !env.ASC_KEY_P8) return { nota: 'sin configurar (faltan las claves de App Store Connect)' };
   const cab = { Authorization: `Bearer ${tokenApple()}` };
@@ -159,6 +226,20 @@ async function apple() {
     r.vistas = { nota: `no disponibles (${e.message})` };
   }
 
+  // Valoraciones en total y nota media (dato público de la App Store España).
+  try {
+    const l = (await (await fetch(`https://itunes.apple.com/lookup?id=${APP_APPLE}&country=es`)).json()).results?.[0];
+    if (l) r.valoraciones = { total: l.userRatingCount ?? 0, media: l.averageUserRating ?? null };
+  } catch {
+    /* no es imprescindible */
+  }
+
+  try {
+    r.uso = await usoApple(cab);
+  } catch (e) {
+    r.uso = { nota: `no disponible (${e.message})` };
+  }
+
   // Reseñas de las últimas 24 h.
   const res = await fetch(`https://api.appstoreconnect.apple.com/v1/apps/${APP_APPLE}/customerReviews?sort=-createdDate&limit=20`, { headers: cab });
   if (res.ok) {
@@ -183,6 +264,32 @@ async function tokenGoogle(sa, alcance) {
   });
   if (!res.ok) throw new Error(`token de Google: error ${res.status}`);
   return (await res.json()).access_token;
+}
+
+/** Google Analytics 4 (propiedad «Bolsa Sur»): personas que usaron la web o la app (solo quien aceptó cookies).
+ *  Necesita que la cuenta de servicio de GOOGLE_SA_JSON sea «Lector» de la propiedad y la API «Google Analytics Data» activada. */
+const GA_PROPIEDAD = '567587735';
+async function analytics() {
+  if (!env.GOOGLE_SA_JSON) return { nota: 'sin configurar' };
+  const tk = await tokenGoogle(JSON.parse(env.GOOGLE_SA_JSON), 'https://www.googleapis.com/auth/analytics.readonly');
+  const res = await fetch(`https://analyticsdata.googleapis.com/v1beta/properties/${GA_PROPIEDAD}:runReport`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${tk}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      dateRanges: [{ startDate: 'yesterday', endDate: 'yesterday', name: 'ayer' }, { startDate: '2daysAgo', endDate: '2daysAgo', name: 'anteayer' }, { startDate: '7daysAgo', endDate: 'yesterday', name: 'semana' }],
+      metrics: [{ name: 'activeUsers' }, { name: 'sessions' }],
+    }),
+  });
+  if (res.status === 403) return { nota: 'falta dar acceso de lectura a la cuenta de servicio en Google Analytics' };
+  if (!res.ok) return { nota: `no disponible (error ${res.status})` };
+  const j = await res.json();
+  const r = {};
+  for (const fila of j.rows ?? []) {
+    const k = fila.dimensionValues?.[0]?.value;
+    r[k] = { personas: Number(fila.metricValues[0].value) || 0, sesiones: Number(fila.metricValues[1].value) || 0 };
+  }
+  const v = (k) => r[k] ?? { personas: 0, sesiones: 0 };
+  return { personas: v('ayer').personas, personasAnt: v('anteayer').personas, sesiones: v('ayer').sesiones, personas7: v('semana').personas, sesiones7: v('semana').sesiones };
 }
 
 async function google() {
@@ -239,6 +346,8 @@ function bloque(nombre, d) {
   if (d.paises?.length) l.push(`  Países: ${d.paises.map(([x, n]) => `${PAISES[x] ?? x} ${n}`).join(' · ')}`);
   if (d.dispositivos?.length) l.push(`  Dispositivos: ${d.dispositivos.map(([x, n]) => `${x} ${n}`).join(' · ')}`);
   if (d.vistas) l.push(d.vistas.nota ? `  Visualizaciones: ${d.vistas.nota}` : `  Veces vista en la tienda (${d.vistas.fecha}): ${d.vistas.impresiones} (7 días: ${d.vistas.impresiones7}) · Visitas a la ficha: ${d.vistas.visitas} (7 días: ${d.vistas.visitas7})`);
+  if (d.valoraciones) l.push(`  Valoraciones en total: ${d.valoraciones.total} · Nota media: ${d.valoraciones.media ?? '–'} / 5`);
+  if (d.uso) l.push(d.uso.nota ? `  Uso de la app: ${d.uso.nota}` : `  Uso (${d.uso.fecha}): ${d.uso.sesiones} sesiones · ${d.uso.dispositivos} dispositivos · ${d.uso.eliminaciones} eliminaciones (7 días: ${d.uso.sesiones7} sesiones, ${d.uso.eliminaciones7} eliminaciones)`);
   if (d.errorResenas) l.push(`  Reseñas: — (${d.errorResenas})`);
   else if (!d.resenas.length) l.push('  Reseñas nuevas: ninguna');
   else {
@@ -256,11 +365,14 @@ const PAISES = { ES: 'España', PT: 'Portugal', FR: 'Francia', GB: 'Reino Unido'
 
 // Tendencia frente al periodo anterior: verde ▲ mejor, rojo ▼ peor, amarillo = igual.
 const COLORES = { sube: ['▲', '#0b7a35', '#e8f5ec', '#9fd3b0'], baja: ['▼', '#c62828', '#fdecec', '#f2b3b3'], igual: ['=', '#b58900', '#fff8e1', '#ecd68a'] };
-function tendencia(actual, anterior, frente = 'el día anterior') {
+/** alReves: cuando subir es malo (p. ej. personas que borran la app): rojo si sube, verde si baja. */
+function tendencia(actual, anterior, frente = 'el día anterior', alReves = false) {
   if (actual == null || anterior == null || Number.isNaN(Number(actual)) || Number.isNaN(Number(anterior))) return null;
   const dif = Number(actual) - Number(anterior);
-  const tipo = dif > 0 ? 'sube' : dif < 0 ? 'baja' : 'igual';
-  return { tipo, texto: `${COLORES[tipo][0]} ${dif === 0 ? 'Igual' : (dif > 0 ? '+' : '−') + Math.abs(dif)} que ${frente}` };
+  const flecha = dif > 0 ? '▲' : dif < 0 ? '▼' : '=';
+  let tipo = dif > 0 ? 'sube' : dif < 0 ? 'baja' : 'igual';
+  if (alReves && dif !== 0) tipo = dif > 0 ? 'baja' : 'sube';
+  return { tipo, texto: `${flecha} ${dif === 0 ? 'Igual' : (dif > 0 ? '+' : '−') + Math.abs(dif)} que ${frente}` };
 }
 const textoTend = (t) => (t ? ` (${t.texto})` : '');
 
@@ -275,9 +387,9 @@ ${tend ? `<div style="font-size:12px;font-weight:700;color:${color};margin-top:4
 </td></tr></table></td>`;
 }
 
-function seccion(titulo, contenido) {
+function seccion(titulo, contenido, explicacion = '') {
   return `<tr><td style="padding:22px 24px 6px;font-family:Arial,Helvetica,sans-serif">
-<div style="font-size:15px;font-weight:700;color:#1c2620;border-bottom:2px solid #e3ece6;padding-bottom:6px">${titulo}</div></td></tr>
+<div style="font-size:15px;font-weight:700;color:#1c2620;border-bottom:2px solid #e3ece6;padding-bottom:6px">${titulo}</div>${explicacion ? `<div style="font-size:13px;color:#6b7a70;margin-top:6px;line-height:1.45">${explicacion}</div>` : ''}</td></tr>
 <tr><td style="padding:6px 18px">${contenido}</td></tr>`;
 }
 
@@ -293,7 +405,26 @@ function htmlResenas(d) {
 <div style="color:#e0a800;font-size:15px">${estrellas(v.nota)}</div>${v.titulo ? `<div style="font-weight:700;margin-top:2px">${esc(v.titulo)}</div>` : ''}<div style="margin-top:2px">${esc(v.texto)}</div></div>`).join('');
 }
 
-function html({ a, g, c, fecha }) {
+function htmlUso(a, w) {
+  const u = a.uso ?? {};
+  const filaWeb = w?.nota
+    ? `<p style="margin:6px;font:13px Arial,Helvetica,sans-serif;color:#6b7a70">Google Analytics: ${esc(w.nota)}</p>`
+    : filaCifras(
+        cifra(w?.personas ?? '–', 'Personas que entraron ayer', 'Comparado con anteayer', tendencia(w?.personas, w?.personasAnt)),
+        cifra(w?.sesiones ?? '–', 'Veces que entraron ayer', `Últimos 7 días: ${w?.sesiones7 ?? '–'}`),
+        cifra(w?.personas7 ?? '–', 'Personas distintas en 7 días'),
+      );
+  const filaIphone = u.nota
+    ? `<p style="margin:8px 6px 0;font:13px Arial,Helvetica,sans-serif;color:#6b7a70">📱 iPhone (Apple): ${esc(u.nota)}</p>`
+    : filaCifras(
+        cifra(u.dispositivos ?? '–', 'iPhones que abrieron la app', `El ${ddmm(u.fecha)} (aproximado)`, tendencia(u.dispositivos, u.dispositivosAnt)),
+        cifra(u.sesiones ?? '–', 'Veces que abrieron la app', `El ${ddmm(u.fecha)} · 7 días: ${u.sesiones7}`, tendencia(u.sesiones, u.sesionesAnt)),
+        cifra(u.eliminaciones ?? '–', 'Personas que la borraron', `El ${ddmm(u.fecha)} · 7 días: ${u.eliminaciones7}`, tendencia(u.eliminaciones, u.eliminacionesAnt, 'el día anterior', true)),
+      );
+  return filaWeb + filaIphone;
+}
+
+function html({ a, g, c, w, fecha }) {
   const pp = c.porPlataforma ?? {};
   const cuentasHtml = c.error
     ? `<p style="margin:6px;font:13px Arial,Helvetica,sans-serif;color:#6b7a70">No disponible (${esc(c.error)})</p>`
@@ -319,7 +450,11 @@ function html({ a, g, c, fecha }) {
             cifra(v.visitas ?? '–', 'Visitas a la ficha', `${ddmm(v.fecha)} · 7 días: ${v.visitas7}`, tendencia(v.visitas, v.visitasAnt)),
             cifra(v.visitas7 ? `${Math.round((100 * (a.semana ?? 0)) / v.visitas7)} %` : '–', 'Visitas que descargan', 'Últimos 7 días'),
           ))
-      + filaCifras(cifra(a.actualizaciones ?? '–', a.fechaDescargas ? 'Actualizaciones ese día' : 'Actualizaciones ayer'))
+      + filaCifras(
+        cifra(a.valoraciones?.total ?? '–', '⭐ Valoraciones en total', 'Estrellas que han puesto en la App Store'),
+        cifra(a.valoraciones?.media != null ? `${a.valoraciones.media.toFixed(1).replace('.', ',')} / 5` : '–', 'Nota media'),
+        cifra(a.actualizaciones ?? '–', a.fechaDescargas ? 'Actualizaciones ese día' : 'Actualizaciones ayer'),
+      )
       + (detalle ? `<div style="margin:10px 6px 0;font:13px Arial,Helvetica,sans-serif;color:#3c4a41;line-height:1.5">${detalle}</div>` : '')
       + htmlResenas(a);
   const android = g.nota
@@ -338,7 +473,8 @@ function html({ a, g, c, fecha }) {
 <div style="font-size:14px;color:#d6efdf;margin-top:4px">Resumen diario · ${esc(fecha)}</div></td></tr>
 <tr><td style="padding:18px 24px 0;font:14px Arial,Helvetica,sans-serif;color:#3c4a41;line-height:1.5">Este resumen te llega cada día a las <strong>8:30</strong> con las cuentas, descargas y reseñas del día anterior.</td></tr>
 ${seccion('👥 Cuentas registradas', cuentasHtml)}
-${seccion(' iPhone · App Store', iphone)}
+${seccion('📊 ¿La gente usa la app?', htmlUso(a, w), 'Arriba: todas las personas que entraron (web, iPhone y Android), solo cuenta a quien aceptó las cookies, así que la cifra real es algo mayor. Abajo: solo iPhone, con los datos de Apple, que llegan con 1-2 días de retraso. Flecha verde = mejor que el día anterior; roja = peor.')}
+${seccion(' iPhone · App Store', iphone, 'Descargas, cuántas veces se ha visto la ficha en la tienda y las valoraciones.')}
 ${seccion('🤖 Android · Google Play', android)}
 <tr><td style="padding:20px 24px 24px;font:12px Arial,Helvetica,sans-serif;color:#6b7a70;line-height:1.5;border-top:1px solid #eef3ef">
 Apple y Google publican las cifras con 1-2 días de retraso. Mientras la app de Android esté en prueba cerrada, Google no da descargas: la cifra orientativa son las cuentas creadas desde Android.<br><br>
@@ -410,10 +546,11 @@ async function cuentas() {
   return c;
 }
 
-const [a, g, c] = await Promise.all([
+const [a, g, c, w] = await Promise.all([
   apple().catch((e) => ({ nota: `error: ${e.message}` })),
   google().catch((e) => ({ nota: `error: ${e.message}` })),
   cuentas().catch((e) => ({ error: e.message })),
+  analytics().catch((e) => ({ nota: `no disponible (${e.message})` })),
 ]);
 const bloqueCuentas = c.error
   ? `Cuentas registradas: — (${c.error})\n`
@@ -425,7 +562,8 @@ const bloqueCuentas = c.error
     ].join('\n') + '\n';
 const total = (a.resenas?.length ?? 0) + (g.resenas?.length ?? 0);
 const asunto = `Bolsa Sur · ${fechaISO(ayer)}${c.total !== undefined ? ` · ${c.total} cuentas` : ''} · ${a.total ?? '–'} descargas iPhone en total (${a.descargas ?? '–'} ${a.fechaDescargas ? `el ${ddmm(a.fechaDescargas)}` : 'ayer'}) · ${g.descargas ?? '–'} Android${total ? ` · ${total} reseñas nuevas` : ''}`;
-const texto = `Resumen diario de Bolsa Sur\nEste correo te llegará cada día a las 8:30 con las descargas y reseñas del día anterior.\n\n${bloqueCuentas}\n${bloque('iPhone (App Store)', a)}\n${bloque('Android (Google Play)', g)}  (Mientras la app de Android esté en prueba cerrada, Google no da descargas: la cifra orientativa son las cuentas creadas desde Android.)\n\nApple y Google publican las cifras con 1-2 días de retraso.\n`;
+const bloqueUso = w.nota ? `Uso (Google Analytics): ${w.nota}\n` : `Uso (Google Analytics, quien aceptó cookies): ayer ${w.personas} personas y ${w.sesiones} visitas · 7 días: ${w.personas7} personas\n`;
+const texto = `Resumen diario de Bolsa Sur\nEste correo te llegará cada día a las 8:30 con las descargas y reseñas del día anterior.\n\n${bloqueCuentas}\n${bloqueUso}\n${bloque('iPhone (App Store)', a)}\n${bloque('Android (Google Play)', g)}  (Mientras la app de Android esté en prueba cerrada, Google no da descargas: la cifra orientativa son las cuentas creadas desde Android.)\n\nApple y Google publican las cifras con 1-2 días de retraso.\n`;
 console.log(asunto + '\n\n' + texto);
 
 // Guarda las cifras de las tiendas (sin reseñas con texto ni datos de personas) para el panel privado /admin.
@@ -439,11 +577,11 @@ if (env.AVISOS_SECRET) {
   }
 }
 
-if (env.RESUMEN_VISTA) (await import('node:fs')).writeFileSync(env.RESUMEN_VISTA, html({ a, g, c, fecha: fechaISO(ayer).split('-').reverse().join('/') })); // vista previa local
+if (env.RESUMEN_VISTA) (await import('node:fs')).writeFileSync(env.RESUMEN_VISTA, html({ a, g, c, w, fecha: fechaISO(ayer).split('-').reverse().join('/') })); // vista previa local
 const para = (env.RESUMEN_PARA ?? '').split(',').map((x) => x.trim()).filter(Boolean);
 if (!para.length || !env.SMTP_USUARIO || !env.SMTP_CLAVE) {
   console.log('Sin correo configurado (RESUMEN_PARA, SMTP_USUARIO, SMTP_CLAVE): solo se muestra aquí.');
 } else {
-  await enviar({ para, asunto, texto, html: html({ a, g, c, fecha: fechaISO(ayer).split('-').reverse().join('/') }) });
+  await enviar({ para, asunto, texto, html: html({ a, g, c, w, fecha: fechaISO(ayer).split('-').reverse().join('/') }) });
   console.log(`Enviado a ${para.length} destinatarios.`);
 }
