@@ -3,7 +3,7 @@
 // Las suscripciones se guardan en Upstash Redis (plan gratuito, conectado desde Vercel → Storage).
 import webpush from 'web-push';
 import { connect } from 'node:http2';
-import { createPrivateKey, randomBytes, scryptSync, sign, timingSafeEqual } from 'node:crypto';
+import { createHash, createPrivateKey, randomBytes, scryptSync, sign, timingSafeEqual } from 'node:crypto';
 
 export interface Suscripcion {
   endpoint: string; // web: dirección del navegador · app de iPhone: "apns:<token>"
@@ -325,6 +325,80 @@ export async function contarAvisos(): Promise<{ total: number; iphone: number; a
 
 export async function borrarCorreo(correo: string) {
   await redis('HDEL', CLAVE_REGISTROS, correo);
+  await borrarPeticionesDe(correo).catch(() => undefined);
+}
+
+// ── «¿Qué vas a pedir?» (petición de Nerea, 09-12-2026) ──
+// Lista VOLUNTARIA por convocatoria y especialidad: número de orden + plazas que piensa pedir. Sin nombres ni correos:
+// cada entrada se guarda con una huella del correo (una sola por cuenta, y se borra con la cuenta) y caduca a los 21 días.
+const DIAS_PETICIONES = 21;
+export interface Peticion {
+  orden: number;
+  comprobado: boolean; // número leído de SIPRI dentro de la app (no escrito a mano)
+  plazas: number[]; // ids de DetallePlaza, en orden de preferencia
+  fecha: string;
+}
+interface PeticionGuardada extends Peticion { t: string } // t = huella del código secreto del dispositivo
+const huellaCorta = (t: string) => createHash('sha256').update(`bolsasur-peticiones:${t}`).digest('hex').slice(0, 24);
+const clavePeticiones = (conv: string, puesto: string) => `bolsasur:peticiones:${conv}:${puesto}`;
+const claveDe = (correo: string) => `bolsasur:peticiones-de:${huellaCorta(correo)}`;
+
+export async function leerPeticiones(conv: string, puesto: string): Promise<Peticion[]> {
+  const plano = ((await redis('HGETALL', clavePeticiones(conv, puesto))) as string[] | null) ?? [];
+  const res: Peticion[] = [];
+  for (let i = 1; i < plano.length; i += 2) {
+    try {
+      const { orden, comprobado, plazas, fecha } = JSON.parse(plano[i]) as PeticionGuardada;
+      res.push({ orden, comprobado, plazas, fecha });
+    } catch {
+      /* dañada */
+    }
+  }
+  return res.sort((a, b) => a.orden - b.orden);
+}
+
+/** Guarda o cambia la petición de esta cuenta. 'otro-dispositivo' si ya la publicó con otro código secreto. */
+export async function guardarPeticion(conv: string, puesto: string, correo: string, secreto: string, p: Peticion): Promise<'ok' | 'otro-dispositivo'> {
+  const clave = clavePeticiones(conv, puesto);
+  const campo = huellaCorta(correo);
+  const t = huellaCorta(secreto);
+  const previa = (await redis('HGET', clave, campo)) as string | null;
+  if (previa) {
+    try {
+      if ((JSON.parse(previa) as PeticionGuardada).t !== t) return 'otro-dispositivo';
+    } catch {
+      /* dañada: se reemplaza */
+    }
+  }
+  const guardada: PeticionGuardada = { ...p, t };
+  await redis('HSET', clave, campo, JSON.stringify(guardada));
+  await redis('EXPIRE', clave, String(DIAS_PETICIONES * 86400));
+  await redis('SADD', claveDe(correo), clave);
+  await redis('EXPIRE', claveDe(correo), String(DIAS_PETICIONES * 86400));
+  return 'ok';
+}
+
+/** Quita la petición de esta cuenta. false si el código secreto no es el del móvil que la publicó. */
+export async function borrarPeticion(conv: string, puesto: string, correo: string, secreto: string): Promise<boolean> {
+  const clave = clavePeticiones(conv, puesto);
+  const campo = huellaCorta(correo);
+  const previa = (await redis('HGET', clave, campo)) as string | null;
+  if (!previa) return true;
+  try {
+    if ((JSON.parse(previa) as PeticionGuardada).t !== huellaCorta(secreto)) return false;
+  } catch {
+    /* dañada: se borra */
+  }
+  await redis('HDEL', clave, campo);
+  return true;
+}
+
+/** Al borrar la cuenta se borran también todas sus peticiones. */
+async function borrarPeticionesDe(correo: string) {
+  const claves = ((await redis('SMEMBERS', claveDe(correo))) as string[] | null) ?? [];
+  const campo = huellaCorta(correo);
+  for (const k of claves) await redis('HDEL', k, campo);
+  await redis('DEL', claveDe(correo));
 }
 export async function totalRegistros(): Promise<number> {
   return Number(await redis('HLEN', CLAVE_REGISTROS)) || 0;

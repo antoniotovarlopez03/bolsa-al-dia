@@ -447,3 +447,38 @@ a.boton { text-decoration: none; text-align: center; }
 .lista-llegadas li.con-dato .ll-fecha { color: var(--verde-oscuro); }
 .ll-fecha small { font-weight: 500; font-size: .75rem; color: var(--suave); }
 .ll-prov { font-size: .82rem; color: var(--suave); font-weight: 400; text-align: right; }
+
+/* «¿Qué vas a pedir?» (petición de Nerea, 09-12-2026) */
+.que-pides h3 { margin-top: 16px; }
+.que-pides .botones { flex-wrap: wrap; margin-top: 10px; }
+.lista-pides { list-style: none; padding: 0; margin: 10px 0; }
+.lista-pides > li { padding: 10px 12px; border: 1px solid var(--borde); border-radius: var(--radio-s); margin-bottom: 8px; background: var(--superficie); }
+.lista-pides > li.yo { border-color: var(--verde); background: var(--verde-tinte-2); }
+.lista-pides > li.detras { opacity: .6; }
+.pides-cabecera { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.pides-cabecera .etiqueta { margin: 0; }
+.etiqueta.comprobado { background: var(--verde-tinte); border-color: var(--verde); color: var(--verde); }
+.pides-plaza { margin: 4px 0; }
+.pides-plaza small, .pides-orden small, .pides-elegir small { color: var(--suave); }
+.pides-orden { margin: 6px 0 0; padding-left: 22px; }
+.pides-orden li { margin: 3px 0; }
+.pides-orden.elegidas li { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+.pides-mover { display: flex; gap: 4px; flex-shrink: 0; }
+.pides-mover button { width: 32px; height: 32px; border: 1px solid var(--borde); border-radius: 8px; background: var(--superficie); font-size: 16px; }
+.pides-mover button:disabled { opacity: .35; }
+.pides-elegir { list-style: none; padding: 0; margin: 8px 0; max-height: 360px; overflow-y: auto; }
+.pides-elegir button { display: flex; gap: 10px; align-items: center; width: 100%; text-align: left; padding: 10px; margin-bottom: 6px; border: 1px solid var(--borde); border-radius: var(--radio-s); background: var(--superficie); color: var(--texto); font: inherit; }
+.pides-elegir button.elegida { border-color: var(--verde); background: var(--verde-tinte-2); }
+.pides-numero { flex-shrink: 0; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--verde-tinte); color: var(--verde); font-weight: 700; }
+.elegida .pides-numero { background: var(--verde); color: #fff; }
+.que-pides .casilla { display: flex; gap: 8px; align-items: center; margin: 8px 0; }
+
+/* «¿Qué vas a pedir?»: tocar una plaza abre el globito (Nerea, 09-12-2026). */
+.plaza.tocable { cursor: pointer; }
+.plaza.en-mi-lista { background: var(--verde-tinte-2); }
+.globito { position: relative; margin-top: 10px; padding: 12px; border: 1px solid var(--verde); border-radius: var(--radio-s); background: var(--superficie); box-shadow: 0 4px 14px rgba(0,0,0,.12); cursor: default; }
+.globito::before { content: ''; position: absolute; top: -7px; left: 22px; width: 12px; height: 12px; background: var(--superficie); border-left: 1px solid var(--verde); border-top: 1px solid var(--verde); transform: rotate(45deg); }
+.globito p { margin: 0 0 8px; }
+.globito .botones { display: flex; flex-wrap: wrap; gap: 8px; }
+.pides-estado { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.pides-estado .etiqueta { margin: 0; }

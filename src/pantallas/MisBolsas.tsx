@@ -93,7 +93,7 @@ function DetalleBolsa({ s, datos, actualizar, selector }: { s: BolsaSeguida; dat
     if (todos.some((n) => n !== undefined && (!Number.isInteger(n) || n < 1 || n > 200000)))
       return setError('Los números deben ser enteros positivos.');
     setError('');
-    const nuevo: RegistroPosicion = { fecha, ordenEnBolsa: o, situacionTrasAdjudicacion: t, situacionTiempoReal: r };
+    const nuevo: RegistroPosicion = { fecha, ordenEnBolsa: o, situacionTrasAdjudicacion: t, situacionTiempoReal: r, ...(o !== undefined ? { deSipri: false } : {}) }; // número escrito a mano: ya no cuenta como «comprobado con SIPRI»
     if (Object.keys(porProvincia ?? {}).length) nuevo.porProvincia = porProvincia;
     actualizar((x) => ({ ...x, registros: fusionarRegistro(x.registros, nuevo) }));
     setOrden('');

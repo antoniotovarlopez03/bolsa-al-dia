@@ -33,6 +33,8 @@ export interface RegistroPosicion {
   fechaProvisional?: string;
   /** "Situación tras la última adjudicación por provincias" de SIPRI. Solo provincias con número. */
   porProvincia?: Partial<Record<Provincia, number>>;
+  /** true si se leyó de SIPRI dentro de la app (botón o actualización automática), no escrito ni pegado a mano. */
+  deSipri?: boolean;
 }
 
 export type Disponibilidad = 'activo' | 'activo-no-disponible' | 'inactivo' | 'trabajando' | 'no-indicado';

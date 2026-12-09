@@ -24,7 +24,7 @@ import { apuntarUsoYQuizaValorar } from './valorar';
 import { Icono, type NombreIcono } from './componentes/Iconos';
 
 export type Pestana = 'inicio' | 'bolsas' | 'datos' | 'sipri' | 'mas';
-export type SeccionSipri = 'convocatorias' | 'convocados' | 'historico' | 'estadisticas';
+export type SeccionSipri = 'convocatorias' | 'convocados' | 'adjudicacion' | 'historico' | 'estadisticas';
 
 const PESTANAS: Array<{ id: Pestana; texto: string; icono: NombreIcono }> = [
   { id: 'inicio', texto: 'Inicio', icono: 'inicio' },

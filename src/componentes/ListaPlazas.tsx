@@ -1,5 +1,5 @@
 // Lista de plazas concretas con sus características (dato público, sin personas).
-import { lazy, Suspense, useState } from 'react';
+import { lazy, Suspense, useState, type ReactNode } from 'react';
 import type { DetallePlaza } from '../datos/tipos';
 import { alternarFavorito, codigoCentro, useFavoritos } from '../favoritos';
 import { fechaCorta, normalizar } from '../utilidades';
@@ -23,10 +23,15 @@ interface Props {
   vacio?: string;
   /** Convocatoria publicada desde la última visita: etiqueta «Nueva». */
   nueva?: boolean;
+  /** «¿Qué vas a pedir?» (Nerea, 09-12-2026): al tocar una plaza sale este globito. */
+  globito?: (p: DetallePlaza, cerrar: () => void) => ReactNode;
+  /** Puesto de la plaza en mi lista (1, 2…) o 0 si no está. */
+  enMiLista?: (p: DetallePlaza) => number;
 }
 
-export function ListaPlazas({ filas, nombrePuesto, conEspecialidad = true, vacio = 'Ninguna plaza.', nueva = false }: Props) {
+export function ListaPlazas({ filas, nombrePuesto, conEspecialidad = true, vacio = 'Ninguna plaza.', nueva = false, globito, enMiLista }: Props) {
   const [visibles, setVisibles] = useState(PASO);
+  const [tocada, setTocada] = useState<number | null>(null);
   const [buscar, setBuscar] = useState('');
   const [part, setPart] = useState<'todas' | 'O' | 'V'>('todas');
   const [vista, setVista] = useState<'lista' | 'mapa'>('lista');
@@ -89,11 +94,17 @@ export function ListaPlazas({ filas, nombrePuesto, conEspecialidad = true, vacio
           const centro = separarCentro(p.centro);
           const cod = codigoCentro(p.centro);
           const fav = favoritos.includes(cod);
+          const posicion = enMiLista?.(p) ?? 0;
           return (
-            <li key={`${p.id}-${p.puesto}`} className="plaza">
+            <li
+              key={`${p.id}-${p.puesto}`}
+              className={`plaza${globito ? ' tocable' : ''}${posicion ? ' en-mi-lista' : ''}`}
+              onClick={globito ? () => setTocada(tocada === p.id ? null : p.id) : undefined}
+            >
               <div className="plaza-cabecera">
                 <strong>{centro.nombre}</strong>
                 <span className="plaza-acciones">
+                  {posicion > 0 && <span className="etiqueta comprobado" title="Puesto en lo que vas a pedir">Mi nº {posicion}</span>}
                   {p.n > 1 && <span className="etiqueta fuerte">{p.n} plazas</span>}
                   {cod && (
                     <button
@@ -101,7 +112,7 @@ export function ListaPlazas({ filas, nombrePuesto, conEspecialidad = true, vacio
                       aria-pressed={fav}
                       aria-label={fav ? `Quitar ${centro.nombre} de favoritos` : `Guardar ${centro.nombre} en favoritos`}
                       title={fav ? 'Quitar de favoritos' : 'Guardar centro en favoritos'}
-                      onClick={() => alternarFavorito(cod)}
+                      onClick={(e) => { e.stopPropagation(); alternarFavorito(cod); }}
                     >
                       <Icono nombre="estrella" tam={22} />
                     </button>
@@ -125,6 +136,7 @@ export function ListaPlazas({ filas, nombrePuesto, conEspecialidad = true, vacio
                 ))}
                 {p.motivo && <span className="etiqueta aviso">{p.motivo.toLowerCase()}</span>}
               </div>
+              {globito && tocada === p.id && globito(p, () => setTocada(null))}
             </li>
           );
         })}

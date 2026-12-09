@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { SeccionSipri } from '../App';
-import { PROVINCIAS_AND, type Convocatoria, type FilaPlazas, type Perfil } from '../datos/tipos';
+import { PROVINCIAS_AND, type Convocatoria, type DetallePlaza, type FilaPlazas, type Perfil } from '../datos/tipos';
 import { Aviso, Fuente } from '../componentes/Comunes';
 import { Icono } from '../componentes/Iconos';
 import { ListaPlazas } from '../componentes/ListaPlazas';
@@ -8,6 +8,8 @@ import { esNueva } from '../vistos';
 import { useDetalle } from '../datos/cargar';
 import { GraficaBarras, GraficaHorizontal } from '../componentes/Graficas';
 import { HistoricoBolsa } from '../componentes/HistoricoBolsa';
+import { GlobitoPedir, PosibleAdjudicacion, bolsaDePlaza } from '../componentes/PosibleAdjudicacion';
+import { useMisListas } from '../peticiones';
 import {
   type Datos, baseDe, esApoyo, esVariante, fechaLarga, num, puestoDe, puestosDeBolsa, sumarPlazas,
 } from '../utilidades';
@@ -22,6 +24,7 @@ interface Props {
 const SECCIONES: Array<[SeccionSipri, string]> = [
   ['convocatorias', 'Convocatorias'],
   ['convocados', 'Convocados'],
+  ['adjudicacion', 'Posible adjudicación'],
   ['historico', 'Histórico'],
   ['estadisticas', 'Estadísticas'],
 ];
@@ -42,10 +45,19 @@ export default function Sipri({ perfil, datos, seccion, setSeccion }: Props) {
       </header>
       <div className="pildoras" role="tablist">
         {SECCIONES.map(([id, t]) => (
-          <button key={id} role="tab" aria-selected={seccion === id} className={seccion === id ? 'activa' : ''} onClick={() => setSeccion(id)}>{t}</button>
+          <button
+            key={id}
+            role="tab"
+            aria-selected={seccion === id}
+            className={seccion === id ? 'activa' : ''}
+            // Con 5 pestañas no caben en el móvil: la elegida se desplaza a la vista.
+            ref={seccion === id ? (el) => el?.parentElement?.scrollTo({ left: el.offsetLeft - 40, behavior: 'smooth' }) : undefined}
+            onClick={() => setSeccion(id)}
+          >{t}</button>
         ))}
       </div>
-      {seccion === 'convocatorias' && <Convocatorias perfil={perfil} datos={datos} modo="convocatorias" />}
+      {seccion === 'convocatorias' && <Convocatorias perfil={perfil} datos={datos} modo="convocatorias" verAdjudicacion={() => { setSeccion('adjudicacion'); window.scrollTo(0, 0); }} />}
+      {seccion === 'adjudicacion' && <PosibleAdjudicacion perfil={perfil} datos={datos} irAConvocatorias={() => { setSeccion('convocatorias'); window.scrollTo(0, 0); }} />}
       {seccion === 'convocados' && <Convocados perfil={perfil} datos={datos} />}
       {seccion === 'historico' && (
         <>
@@ -194,7 +206,7 @@ function Historicos({ perfil, datos }: { perfil: Perfil; datos: Datos }) {
   );
 }
 
-function Convocatorias({ perfil, datos, modo }: { perfil: Perfil; datos: Datos; modo: 'convocatorias' }) {
+function Convocatorias({ perfil, datos, modo, verAdjudicacion }: { perfil: Perfil; datos: Datos; modo: 'convocatorias'; verAdjudicacion: () => void }) {
   const { puestos, prov, controles } = useFiltro(perfil, datos);
   const listados: Listado[] = modo === 'convocatorias' ? ['plazas'] : ['adjudicados'];
   const lista = datos.convocatorias.slice().reverse().filter((c) => modo === 'convocatorias' || c.secciones.adjudicados);
@@ -214,7 +226,7 @@ function Convocatorias({ perfil, datos, modo }: { perfil: Perfil; datos: Datos; 
             </span>
             <Icono nombre="abajo" />
           </button>
-          {abierta === c.id && <DetalleConvocatoria c={c} datos={datos} puestos={puestos} prov={prov} listados={listados} />}
+          {abierta === c.id && <DetalleConvocatoria perfil={perfil} c={c} datos={datos} puestos={puestos} prov={prov} listados={listados} verAdjudicacion={verAdjudicacion} />}
         </article>
       ))}
     </>
@@ -234,10 +246,17 @@ function resumenLinea(c: Convocatoria, listados: Listado[], puestos?: string[], 
     .join(' · ') || 'Listado aún no publicado';
 }
 
-function DetalleConvocatoria({ c, datos, puestos, prov, listados }: { c: Convocatoria; datos: Datos; puestos?: string[]; prov?: string[]; listados: Listado[] }) {
+function DetalleConvocatoria({ perfil, c, datos, puestos, prov, listados, verAdjudicacion }: { perfil: Perfil; c: Convocatoria; datos: Datos; puestos?: string[]; prov?: string[]; listados: Listado[]; verAdjudicacion: () => void }) {
   const nombre = (p: string) => datos.bolsa(`AND-${p}`)?.nombre ?? p;
   const s = c.secciones;
   const det = useDetalle(c.id);
+  const miLista = useMisListas();
+  // «¿Qué vas a pedir?»: solo mientras la convocatoria no está adjudicada.
+  const sePuedePedir = listados.includes('plazas') && !s.adjudicados;
+  const enMiLista = (p: DetallePlaza) => {
+    const b = bolsaDePlaza(perfil, p.puesto);
+    return b ? miLista(c.id, puestoDe(b.bolsaId)).plazas.indexOf(p.id) + 1 : 0;
+  };
 
   const TablaPlazas = ({ titulo, filas }: { titulo: string; filas?: FilaPlazas[] }) => {
     if (!filas) return null;
@@ -272,7 +291,15 @@ function DetalleConvocatoria({ c, datos, puestos, prov, listados }: { c: Convoca
         return filasDet ? (
           <div key={k}>
             <h3>{titulo}</h3>
-            <ListaPlazas filas={filasDet} nombrePuesto={nombre} conEspecialidad={!puestos || puestos.length > 1} nueva={k === 'plazas' && esNueva(c.id)} />
+            {k === 'plazas' && sePuedePedir && filasDet.length > 0 && <p className="nota">Toca una plaza para añadirla a lo que vas a pedir.</p>}
+            <ListaPlazas
+              filas={filasDet}
+              nombrePuesto={nombre}
+              conEspecialidad={!puestos || puestos.length > 1}
+              nueva={k === 'plazas' && esNueva(c.id)}
+              globito={k === 'plazas' && sePuedePedir ? (p, cerrar) => <GlobitoPedir c={c} plaza={p} perfil={perfil} cerrar={cerrar} verAdjudicacion={verAdjudicacion} /> : undefined}
+              enMiLista={k === 'plazas' && sePuedePedir ? enMiLista : undefined}
+            />
           </div>
         ) : (
           <TablaPlazas key={k} titulo={titulo} filas={s[k]!.filas} />

@@ -11,7 +11,7 @@ import { fusionarRegistro, hoyISO, num } from '../utilidades';
 import { Icono } from './Iconos';
 
 /** Pasa lo leído de SIPRI al perfil: actualiza las bolsas seguidas y añade las nuevas. */
-export function aplicarLectura(perfil: Perfil, leidas: BolsaLeida[]): Perfil {
+export function aplicarLectura(perfil: Perfil, leidas: BolsaLeida[], deSipri = false): Perfil {
   const fecha = hoyISO();
   const bolsas: BolsaSeguida[] = [...perfil.bolsas];
   for (const b of leidas) {
@@ -22,6 +22,7 @@ export function aplicarLectura(perfil: Perfil, leidas: BolsaLeida[]): Perfil {
       situacionTrasAdjudicacion: b.situacionTrasAdjudicacion,
       situacionTiempoReal: b.situacionTiempoReal,
       fechaProvisional: b.fechaProvisional,
+      ...(deSipri ? { deSipri: true } : {}),
       ...(Object.keys(b.porProvincia).length ? { porProvincia: b.porProvincia } : {}),
     };
     const i = bolsas.findIndex((s) => s.bolsaId === id);
@@ -78,7 +79,7 @@ function ponerMarcaAcceso(v: string | null) {
 export async function ejecutarAuto(acceso: Acceso, perfil: Perfil, setPerfil: (p: Perfil) => void): Promise<string> {
   const r: ResultadoAuto = await actualizarAutomatico(acceso);
   const codigo = Array.isArray(r) ? 'ok' : r;
-  if (Array.isArray(r)) setPerfil(aplicarLectura(perfil, r));
+  if (Array.isArray(r)) setPerfil(aplicarLectura(perfil, r, true));
   guardarEstadoAuto(codigo);
   return codigo;
 }
@@ -153,7 +154,7 @@ export function ConectarSipri({ perfil, setPerfil }: { perfil: Perfil; setPerfil
     if (!r) return setEstado('nada');
     if (r === 'trabajando') return setEstado('trabajando');
     setLeidas(r);
-    setPerfil(aplicarLectura(perfil, r));
+    setPerfil(aplicarLectura(perfil, r, true));
     setEstado('hecho');
   };
 
