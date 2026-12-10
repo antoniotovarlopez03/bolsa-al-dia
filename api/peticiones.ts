@@ -1,7 +1,7 @@
 // «¿Qué vas a pedir?» (petición de Nerea, 09-12-2026): lista voluntaria y sin nombres por convocatoria y especialidad.
 // Solo se acepta si el número de orden está entre los convocados de esa convocatoria.
 // GET    /api/peticiones?conv=AAAA-MM-DD&puesto=00590006            → [{ orden, comprobado, plazas, fecha }] ordenadas por número
-// POST   /api/peticiones { conv, puesto, correo, secreto, orden, comprobado, plazas } → publica o cambia la de esta cuenta
+// POST   /api/peticiones { conv, puesto, correo, secreto, orden, comprobado, plazas | estado } → publica o cambia la de esta cuenta
 // DELETE /api/peticiones { conv, puesto, correo, secreto }             → la quita
 // El correo solo sirve para que haya una entrada por cuenta: se guarda su huella, nunca el correo.
 import { borrarPeticion, correoValido, guardarPeticion, json, leerCuenta, leerPeticiones, registroConfigurado } from './_comun.js';
@@ -63,14 +63,16 @@ export async function POST(req: Request) {
   if (!b || !convValida(b.conv) || !puestoValido(b.puesto) || !secretoValido(b.secreto) || !correoValido(correo)) return json({ error: 'Petición no válida' }, 400);
   const orden = Number(b.orden);
   if (!Number.isInteger(orden) || orden < 1 || orden > 99999) return json({ error: 'Número de orden no válido.' }, 400);
-  const plazas = Array.isArray(b.plazas) ? [...new Set(b.plazas.map(Number))] : [];
-  if (!plazas.length || plazas.length > 40 || plazas.some((x) => !Number.isInteger(x) || x < 0 || x > 1e7)) return json({ error: 'Elige entre 1 y 40 plazas.' }, 400);
+  // Convocado que no va a pedir: «No participo» o «Me declaro activo no disponible» (Nerea, 10-12-2026), sin plazas.
+  const estado = b.estado === 'no-participa' || b.estado === 'no-disponible' ? b.estado : undefined;
+  const plazas = estado ? [] : Array.isArray(b.plazas) ? [...new Set(b.plazas.map(Number))] : [];
+  if (!estado && !plazas.length || plazas.length > 40 || plazas.some((x) => !Number.isInteger(x) || x < 0 || x > 1e7)) return json({ error: 'Elige entre 1 y 40 plazas.' }, 400);
   try {
     if (!(await leerCuenta(correo))) return json({ error: 'Entra con tu cuenta para publicar.' }, 401);
     const convocado = await estaConvocado(req, b.conv, b.puesto, orden);
     if (convocado === null) return json({ error: 'Aún no se puede comprobar quién está convocado. Inténtalo más tarde.' }, 409);
     if (!convocado) return json({ error: 'Tu número no está entre los convocados de esta convocatoria: solo puedes guardar tu lista para ti.' }, 403);
-    const r = await guardarPeticion(b.conv, b.puesto, correo, b.secreto, { orden, comprobado: b.comprobado === true, plazas, fecha: new Date().toISOString() });
+    const r = await guardarPeticion(b.conv, b.puesto, correo, b.secreto, { orden, comprobado: b.comprobado === true, plazas, fecha: new Date().toISOString(), ...(estado ? { estado } : {}) });
     if (r === 'otro-dispositivo') return json({ error: 'Ya la publicaste desde otro móvil. Cámbiala o quítala desde allí.' }, 409);
     return json({ ok: true });
   } catch {

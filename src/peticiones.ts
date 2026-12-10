@@ -12,13 +12,22 @@ export interface Peticion {
   comprobado: boolean;
   plazas: number[];
   fecha: string;
+  /** Convocado que no va a pedir plazas (Nerea, 10-12-2026). */
+  estado?: EstadoNoPide;
 }
+
+export type EstadoNoPide = 'no-participa' | 'no-disponible';
+export const TEXTO_ESTADO: Record<EstadoNoPide, string> = {
+  'no-participa': 'No participa en esta convocatoria',
+  'no-disponible': 'Se declara activo no disponible',
+};
 
 /** Mi lista de una convocatoria y especialidad, guardada en este dispositivo. */
 export interface MiLista {
   plazas: number[];
   compartida: boolean;
   orden?: number;
+  estado?: EstadoNoPide;
 }
 
 const CLAVE_SECRETO = 'bolsa-al-dia:secreto-peticiones';
@@ -42,7 +51,7 @@ const leerMias = (): Mias => {
   try {
     const m = JSON.parse(localStorage.getItem(CLAVE_MIAS) ?? '{}') as Record<string, Partial<MiLista>>;
     // Las primeras versiones (sin publicar) guardaban solo las compartidas, sin «compartida».
-    return Object.fromEntries(Object.entries(m).map(([k, v]) => [k, { plazas: v.plazas ?? [], compartida: v.compartida ?? true, orden: v.orden }]));
+    return Object.fromEntries(Object.entries(m).map(([k, v]) => [k, { plazas: v.plazas ?? [], compartida: v.compartida ?? true, orden: v.orden, estado: v.estado }]));
   } catch {
     return {};
   }
@@ -52,7 +61,7 @@ export const miLista = (conv: string, puesto: string): MiLista => leerMias()[cla
 
 function guardarLocal(conv: string, puesto: string, v: MiLista) {
   const m = leerMias();
-  if (v.plazas.length) m[clave(conv, puesto)] = v;
+  if (v.plazas.length || v.estado) m[clave(conv, puesto)] = v;
   else delete m[clave(conv, puesto)];
   try {
     localStorage.setItem(CLAVE_MIAS, JSON.stringify(m));
@@ -93,19 +102,22 @@ export async function leerPeticiones(conv: string, puesto: string): Promise<Peti
   return Array.isArray(d) ? (d as Peticion[]) : [];
 }
 
-/** Guarda mi lista. Si es compartida, la publica (o la quita del servidor si se queda vacía). */
-export async function guardarLista(conv: string, puesto: string, plazas: number[], compartida: boolean, orden?: number, comprobado = false) {
+/** Guarda mi lista. Si es compartida, la publica (o la quita del servidor si se queda vacía).
+ *  Con «estado» (no participo / activo no disponible) se comparte sin plazas. */
+export async function guardarLista(conv: string, puesto: string, plazas: number[], compartida: boolean, orden?: number, comprobado = false, estado?: EstadoNoPide) {
   const antes = miLista(conv, puesto);
-  if (compartida && plazas.length) {
+  if (estado) plazas = [];
+  const hayAlgo = plazas.length > 0 || !!estado;
+  if (compartida && hayAlgo) {
     const reg = leerRegistro();
     if (!reg) throw new Error('Entra con tu cuenta para compartir.');
     if (!orden) throw new Error('Para compartir necesitas tu número de orden.');
-    await llamar('POST', { conv, puesto, correo: reg.correo, secreto: secreto(), orden, comprobado, plazas });
+    await llamar('POST', { conv, puesto, correo: reg.correo, secreto: secreto(), orden, comprobado, ...(estado ? { estado } : { plazas }) });
   } else if (antes.compartida) {
     const reg = leerRegistro();
     if (reg) await llamar('DELETE', { conv, puesto, correo: reg.correo, secreto: secreto() });
   }
-  guardarLocal(conv, puesto, { plazas, compartida: compartida && plazas.length > 0, orden });
+  guardarLocal(conv, puesto, { plazas, compartida: compartida && hayAlgo, orden, estado });
 }
 
 /** ¿Está este número de orden entre los convocados de la convocatoria para esta especialidad (o sus variantes)? */

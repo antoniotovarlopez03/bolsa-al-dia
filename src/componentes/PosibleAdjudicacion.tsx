@@ -7,7 +7,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { BolsaSeguida, Convocatoria, DetallePlaza, Perfil } from '../datos/tipos';
 import { useDetalle } from '../datos/cargar';
-import { estaConvocado, guardarLista, leerPeticiones, simularReparto, useMisListas, type Peticion } from '../peticiones';
+import { TEXTO_ESTADO, estaConvocado, guardarLista, leerPeticiones, simularReparto, useMisListas, type EstadoNoPide, type Peticion } from '../peticiones';
 import { type Datos, baseDe, esVariante, fechaLarga, num, puestoDe } from '../utilidades';
 import { Icono } from './Iconos';
 
@@ -102,7 +102,7 @@ export function GlobitoPedir({ c, plaza, perfil, cerrar, verAdjudicacion }: Prop
             <button className="boton" onClick={cerrar}>Cerrar</button>
           </div>
         </>
-      ) : lista.compartida ? (
+      ) : lista.compartida && !lista.estado ? (
         <>
           <p>¿La añades a lo que vas a pedir? Tu lista está compartida con tus compañeros.</p>
           <div className="botones">
@@ -113,6 +113,7 @@ export function GlobitoPedir({ c, plaza, perfil, cerrar, verAdjudicacion }: Prop
       ) : (
         <>
           <p>¿Quieres añadirla a lo que vas a pedir?{lista.plazas.length > 0 && ` Ya tienes ${lista.plazas.length} ${lista.plazas.length === 1 ? 'plaza' : 'plazas'} en tu lista.`}</p>
+          {lista.estado && <p className="nota">Habías indicado «{TEXTO_ESTADO[lista.estado]}». Si la añades, se quita esa marca.</p>}
           <div className="botones">
             <button className="boton principal" disabled={estado.ocupado || !!motivo} onClick={() => anadir(true)}>Compartir con mis compañeros</button>
             <button className="boton" disabled={estado.ocupado} onClick={() => anadir(false)}>Guardar solo para mí</button>
@@ -197,6 +198,16 @@ function TarjetaBolsa({ c, b, nombre, plazas, irAConvocatorias }: { c: Convocato
       setEstado({ error: (e as Error).message });
     }
   };
+  const noPido = async (e: EstadoNoPide) => {
+    setEstado({ ocupado: true });
+    try {
+      await guardarLista(c.id, puesto, [], true, orden, comprobado, e);
+      setEstado({});
+      cargar();
+    } catch (err) {
+      setEstado({ error: (err as Error).message });
+    }
+  };
   const mover = (i: number, d: -1 | 1) => {
     const j = i + d;
     if (j < 0 || j >= lista.plazas.length) return;
@@ -218,7 +229,15 @@ function TarjetaBolsa({ c, b, nombre, plazas, irAConvocatorias }: { c: Convocato
       ) : <p className="nota">Apunta tu número de orden («Actualizar desde SIPRI» en Mis datos) para ver qué te quedaría.</p>}
 
       <h3>Lo que vas a pedir</h3>
-      {!lista.plazas.length ? (
+      {lista.estado ? (
+        <div className="aviso-caja info">
+          <Icono nombre="info" />
+          <div>
+            Has indicado: <strong>{TEXTO_ESTADO[lista.estado]}</strong>. Lo ven tus compañeros (sin tu nombre), para saber que tu número no se llevará plaza.
+            <div className="botones"><button className="boton" disabled={estado.ocupado} onClick={() => guardar([], false)}>Deshacer</button></div>
+          </div>
+        </div>
+      ) : !lista.plazas.length ? (
         <>
           <p className="vacio">Aún no has elegido plazas. En «Convocatorias», toca una plaza para añadirla.</p>
           <button className="boton" onClick={irAConvocatorias}>Ir a Convocatorias</button>
@@ -245,6 +264,21 @@ function TarjetaBolsa({ c, b, nombre, plazas, irAConvocatorias }: { c: Convocato
           </div>
           {!lista.compartida && (motivo ? <p className="nota">{motivo}</p> : <NotaCompartir orden={orden!} comprobado={comprobado} />)}
         </>
+      )}
+      {!lista.estado && !motivo && (
+        <div className="pides-no-pido">
+          <p className="nota">
+            ¿No vas a pedir plazas? Indícalo para que tus compañeros sepan que tu número no se llevará ninguna (sin tu nombre).
+            {lista.plazas.length > 0 && ' Se quitará tu lista de plazas.'}
+          </p>
+          <div className="botones">
+            {(Object.keys(TEXTO_ESTADO) as EstadoNoPide[]).map((e) => (
+              <button key={e} className="boton" disabled={estado.ocupado} onClick={() => noPido(e)}>
+                {e === 'no-participa' ? 'No participo en la convocatoria' : 'Me declaro activo no disponible'}
+              </button>
+            ))}
+          </div>
+        </div>
       )}
       {estado.error && <p className="error" role="alert">{estado.error}</p>}
 
@@ -281,7 +315,9 @@ function TarjetaBolsa({ c, b, nombre, plazas, irAConvocatorias }: { c: Convocato
                   {p.comprobado
                     ? <span className="etiqueta comprobado" title="Número leído de SIPRI dentro de la app">✔ Comprobado con SIPRI</span>
                     : <span className="etiqueta">Escrito a mano</span>}
+                  {p.estado && <span className="etiqueta aviso">{TEXTO_ESTADO[p.estado]}</span>}
                 </div>
+                {p.estado ? <div className="pides-plaza">No se llevará ninguna plaza</div> : <>
                 <div className="pides-plaza">
                   {plaza !== null ? <>Se llevaría: <strong>{centroDe(porId.get(plaza))}</strong> <small>{lugarDe(porId.get(plaza))}</small></> : `Ninguna de ${yo ? 'tus' : 'sus'} plazas quedaría libre`}
                 </div>
@@ -293,6 +329,7 @@ function TarjetaBolsa({ c, b, nombre, plazas, irAConvocatorias }: { c: Convocato
                     {p.plazas.map((id) => <li key={id}>{centroDe(porId.get(id))} <small>{lugarDe(porId.get(id))}</small></li>)}
                   </ol>
                 )}
+                </>}
               </li>
             );
           })}

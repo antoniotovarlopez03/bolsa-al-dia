@@ -335,8 +335,10 @@ const DIAS_PETICIONES = 21;
 export interface Peticion {
   orden: number;
   comprobado: boolean; // número leído de SIPRI dentro de la app (no escrito a mano)
-  plazas: number[]; // ids de DetallePlaza, en orden de preferencia
+  plazas: number[]; // ids de DetallePlaza, en orden de preferencia (vacío si no va a pedir)
   fecha: string;
+  /** Convocado que no va a pedir plazas (Nerea, 10-12-2026): no participa o se declara activo no disponible. */
+  estado?: 'no-participa' | 'no-disponible';
 }
 interface PeticionGuardada extends Peticion { t: string } // t = huella del código secreto del dispositivo
 const huellaCorta = (t: string) => createHash('sha256').update(`bolsasur-peticiones:${t}`).digest('hex').slice(0, 24);
@@ -348,8 +350,8 @@ export async function leerPeticiones(conv: string, puesto: string): Promise<Peti
   const res: Peticion[] = [];
   for (let i = 1; i < plano.length; i += 2) {
     try {
-      const { orden, comprobado, plazas, fecha } = JSON.parse(plano[i]) as PeticionGuardada;
-      res.push({ orden, comprobado, plazas, fecha });
+      const { orden, comprobado, plazas, fecha, estado } = JSON.parse(plano[i]) as PeticionGuardada;
+      res.push({ orden, comprobado, plazas, fecha, ...(estado ? { estado } : {}) });
     } catch {
       /* dañada */
     }

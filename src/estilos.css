@@ -482,3 +482,6 @@ a.boton { text-decoration: none; text-align: center; }
 .globito .botones { display: flex; flex-wrap: wrap; gap: 8px; }
 .pides-estado { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .pides-estado .etiqueta { margin: 0; }
+.pides-no-pido { margin-top: 14px; padding-top: 10px; border-top: 1px dashed var(--borde); }
+.pides-no-pido .botones { display: flex; flex-wrap: wrap; gap: 8px; }
+.aviso-caja .botones { margin-top: 8px; }
