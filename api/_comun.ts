@@ -402,6 +402,17 @@ async function borrarPeticionesDe(correo: string) {
   for (const k of claves) await redis('HDEL', k, campo);
   await redis('DEL', claveDe(correo));
 }
+/** Al publicarse la adjudicación se borran todas las peticiones de esa convocatoria (ya es oficial quién se lleva cada plaza). */
+export async function borrarPeticionesDeConvocatoria(conv: string): Promise<number> {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(conv)) return 0;
+  let cursor = '0', borradas = 0;
+  do {
+    const [sig, claves] = (await redis('SCAN', cursor, 'MATCH', `${clavePeticiones(conv, '*')}`, 'COUNT', '200')) as [string, string[]];
+    cursor = sig;
+    if (claves.length) borradas += Number(await redis('DEL', ...claves)) || 0;
+  } while (cursor !== '0');
+  return borradas;
+}
 export async function totalRegistros(): Promise<number> {
   return Number(await redis('HLEN', CLAVE_REGISTROS)) || 0;
 }

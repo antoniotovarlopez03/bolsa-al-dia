@@ -2,7 +2,7 @@
 // Protegido con un secreto compartido (variable AVISOS_SECRET en Vercel y en GitHub).
 // Envía a cada suscripción un único aviso con lo que le interesa (sus especialidades y provincias).
 import {
-  apnsConfigurado, avisosConfigurados, borrarSuscripcion, configurarWebPush, enviarApns, enviarFcm, fcmConfigurado, json, todasLasSuscripciones, type Suscripcion,
+  apnsConfigurado, avisosConfigurados, borrarPeticionesDeConvocatoria, borrarSuscripcion, registroConfigurado, configurarWebPush, enviarApns, enviarFcm, fcmConfigurado, json, todasLasSuscripciones, type Suscripcion,
 } from './_comun.js';
 
 interface FilaPlazas { puesto: string; provincia: string; plazas: number }
@@ -48,10 +48,15 @@ export function componerAviso(s: Suscripcion, eventos: Evento[]) {
 export async function POST(req: Request) {
   if (!process.env.AVISOS_SECRET || req.headers.get('x-avisos-secreto') !== process.env.AVISOS_SECRET)
     return json({ error: 'No autorizado' }, 401);
-  if (!avisosConfigurados && !apnsConfigurado && !fcmConfigurado) return json({ error: 'Avisos no configurados' }, 503);
-
   const { eventos } = (await req.json()) as { eventos: Evento[] };
   if (!Array.isArray(eventos) || !eventos.length) return json({ enviados: 0 });
+
+  // Salió la adjudicación: se borran las listas de «Posible adjudicación» de esa convocatoria (petición de Nerea, 10-12-2026).
+  if (registroConfigurado)
+    for (const e of eventos)
+      if (e.tipo === 'adjudicacion') await borrarPeticionesDeConvocatoria(e.fecha).catch((err) => console.error('Borrar peticiones', err));
+
+  if (!avisosConfigurados && !apnsConfigurado && !fcmConfigurado) return json({ error: 'Avisos no configurados' }, 503);
 
   const todas = await todasLasSuscripciones();
   let enviados = 0;
