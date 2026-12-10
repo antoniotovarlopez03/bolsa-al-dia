@@ -26,18 +26,17 @@ function miNumero(b: BolsaSeguida) {
 
 /** Por qué no se puede compartir (o null si se puede). */
 function motivoNoCompartir(c: Convocatoria, puesto: string, orden?: number) {
-  if (!orden) return 'Para compartir necesitas tu número de orden: pulsa «Actualizar desde SIPRI» en Mis datos.';
+  if (!orden) return 'Para compartir, apunta tu número en Mis datos.';
   const e = estaConvocado(c, puesto, orden);
-  if (e === 'sin-datos') return 'Aún no está publicada la lista de convocados: de momento solo puedes guardarla para ti.';
-  if (e === 'no') return `Tu nº ${num(orden)} no está entre los convocados de esta convocatoria: no puedes compartir, pero sí guardarla para ti.`;
+  if (e === 'sin-datos') return 'Convocados sin publicar: de momento, solo para ti.';
+  if (e === 'no') return 'No convocado: solo puedes guardarla para ti.';
   return null;
 }
 
 /** Compartir es voluntario: lo que se publica y la marca de «comprobado». */
 const NotaCompartir = ({ orden, comprobado }: { orden: number; comprobado: boolean }) => (
   <p className="nota">
-    Se comparte tu nº {num(orden)}{comprobado ? ' (comprobado con SIPRI)' : ' (escrito a mano: saldrá sin la marca de comprobado)'} y tus plazas, sin tu nombre.
-    Con tu número y tu especialidad alguien podría reconocerte. <a href="/privacidad.html" target="_blank" rel="noopener noreferrer">Privacidad</a>.
+    Se comparte tu nº {num(orden)}{comprobado ? '' : ' (sin marca de comprobado)'} y tus plazas, sin tu nombre. Con tu número podrían reconocerte. <a href="/privacidad.html" target="_blank" rel="noopener noreferrer">Privacidad</a>.
   </p>
 );
 
@@ -58,7 +57,7 @@ export function GlobitoPedir({ c, plaza, perfil, cerrar, verAdjudicacion }: Prop
   if (!b)
     return (
       <div className="globito" role="dialog" onClick={parar}>
-        <p>Esta plaza no es de tus especialidades: solo puedes pedir plazas de las bolsas que sigues.</p>
+        <p>No es de tus especialidades.</p>
         <div className="botones"><button className="boton" onClick={cerrar}>Cerrar</button></div>
       </div>
     );
@@ -80,7 +79,7 @@ export function GlobitoPedir({ c, plaza, perfil, cerrar, verAdjudicacion }: Prop
   };
   const anadir = (compartida: boolean) => {
     const plazas = [...lista.plazas, plaza.id];
-    guardar(plazas, compartida, `Añadida como nº ${plazas.length} de tu lista, ${compartida ? 'compartida con tus compañeros' : 'guardada solo para ti'}.`);
+    guardar(plazas, compartida, `Añadida como nº ${plazas.length}${compartida ? ', compartida' : ', solo para ti'}.`);
   };
 
   return (
@@ -95,7 +94,7 @@ export function GlobitoPedir({ c, plaza, perfil, cerrar, verAdjudicacion }: Prop
         </>
       ) : pos >= 0 ? (
         <>
-          <p>Es la nº {pos + 1} de lo que vas a pedir ({lista.compartida ? 'compartida con tus compañeros' : 'solo para ti'}).</p>
+          <p>Es tu nº {pos + 1}{lista.compartida ? ', compartida' : ', solo para ti'}.</p>
           <div className="botones">
             <button className="boton peligro" disabled={estado.ocupado} onClick={() => guardar(lista.plazas.filter((x) => x !== plaza.id), lista.compartida, 'Quitada de tu lista.')}>Quitar de mi lista</button>
             <button className="boton" onClick={verAdjudicacion}>Ver posible adjudicación</button>
@@ -104,7 +103,7 @@ export function GlobitoPedir({ c, plaza, perfil, cerrar, verAdjudicacion }: Prop
         </>
       ) : lista.compartida && !lista.estado ? (
         <>
-          <p>¿La añades a lo que vas a pedir? Tu lista está compartida con tus compañeros.</p>
+          <p>¿La añades a tu lista compartida?</p>
           <div className="botones">
             <button className="boton principal" disabled={estado.ocupado} onClick={() => anadir(true)}>Añadir a mi lista</button>
             <button className="boton" onClick={cerrar}>Cancelar</button>
@@ -112,8 +111,8 @@ export function GlobitoPedir({ c, plaza, perfil, cerrar, verAdjudicacion }: Prop
         </>
       ) : (
         <>
-          <p>¿Quieres añadirla a lo que vas a pedir?{lista.plazas.length > 0 && ` Ya tienes ${lista.plazas.length} ${lista.plazas.length === 1 ? 'plaza' : 'plazas'} en tu lista.`}</p>
-          {lista.estado && <p className="nota">Habías indicado «{TEXTO_ESTADO[lista.estado]}». Si la añades, se quita esa marca.</p>}
+          <p>¿La añades a lo que vas a pedir?</p>
+          {lista.estado && <p className="nota">Se quitará «{TEXTO_ESTADO[lista.estado]}».</p>}
           <div className="botones">
             <button className="boton principal" disabled={estado.ocupado || !!motivo} onClick={() => anadir(true)}>Compartir con mis compañeros</button>
             <button className="boton" disabled={estado.ocupado} onClick={() => anadir(false)}>Guardar solo para mí</button>
@@ -147,8 +146,7 @@ export function PosibleAdjudicacion({ perfil, datos, irAConvocatorias }: { perfi
         </div>
       )}
       <p className="nota">
-        Convocatoria del {fechaLarga(c.fecha)}. Lo que piensan pedir los convocados que lo han compartido, sin nombres, y qué se llevaría cada uno por orden de número.
-        <strong> Es orientativo, no oficial:</strong> no todo el mundo lo comparte y cada uno puede cambiar su lista.
+        Convocatoria del {fechaLarga(c.fecha)}. Lo que van a pedir los convocados, sin nombres. <strong>Orientativo, no oficial.</strong>
       </p>
       {det === undefined && <p className="nota">Cargando las plazas…</p>}
       {det === null && <p className="vacio">No hay detalle de plazas de esta convocatoria.</p>}
@@ -222,29 +220,29 @@ function TarjetaBolsa({ c, b, nombre, plazas, irAConvocatorias }: { c: Convocato
       {orden ? (
         <p className="pides-estado">
           Tu nº {num(orden)}:{' '}
-          {estaConvocado(c, puesto, orden) === 'si' ? <span className="etiqueta comprobado">✔ Convocado en esta convocatoria</span>
-            : estaConvocado(c, puesto, orden) === 'no' ? <span className="etiqueta">No está entre los convocados</span>
-            : <span className="etiqueta">Convocados aún sin publicar</span>}
+          {estaConvocado(c, puesto, orden) === 'si' ? <span className="etiqueta comprobado">✔ Convocado</span>
+            : estaConvocado(c, puesto, orden) === 'no' ? <span className="etiqueta">No convocado</span>
+            : <span className="etiqueta">Convocados sin publicar</span>}
         </p>
-      ) : <p className="nota">Apunta tu número de orden («Actualizar desde SIPRI» en Mis datos) para ver qué te quedaría.</p>}
+      ) : <p className="nota">Apunta tu número en Mis datos para ver qué te quedaría.</p>}
 
       <h3>Lo que vas a pedir</h3>
       {lista.estado ? (
         <div className="aviso-caja info">
           <Icono nombre="info" />
           <div>
-            Has indicado: <strong>{TEXTO_ESTADO[lista.estado]}</strong>. Lo ven tus compañeros (sin tu nombre), para saber que tu número no se llevará plaza.
+            <strong>{TEXTO_ESTADO[lista.estado]}</strong>. Lo ven tus compañeros, sin tu nombre.
             <div className="botones"><button className="boton" disabled={estado.ocupado} onClick={() => guardar([], false)}>Deshacer</button></div>
           </div>
         </div>
       ) : !lista.plazas.length ? (
         <>
-          <p className="vacio">Aún no has elegido plazas. En «Convocatorias», toca una plaza para añadirla.</p>
+          <p className="vacio">Aún no has elegido plazas. Tócalas en «Convocatorias».</p>
           <button className="boton" onClick={irAConvocatorias}>Ir a Convocatorias</button>
         </>
       ) : (
         <>
-          <p className="nota">{lista.compartida ? 'Compartida con tus compañeros.' : 'Guardada solo para ti (nadie más la ve).'}</p>
+          <p className="nota">{lista.compartida ? 'Compartida.' : 'Guardada para ti, nadie más la ve.'}</p>
           <ol className="pides-orden elegidas">
             {lista.plazas.map((id, i) => (
               <li key={id}>
@@ -268,8 +266,7 @@ function TarjetaBolsa({ c, b, nombre, plazas, irAConvocatorias }: { c: Convocato
       {!lista.estado && !motivo && (
         <div className="pides-no-pido">
           <p className="nota">
-            ¿No vas a pedir plazas? Indícalo para que tus compañeros sepan que tu número no se llevará ninguna (sin tu nombre).
-            {lista.plazas.length > 0 && ' Se quitará tu lista de plazas.'}
+            ¿No vas a pedir plazas?{lista.plazas.length > 0 && ' Se quitará tu lista.'}
           </p>
           <div className="botones">
             {(Object.keys(TEXTO_ESTADO) as EstadoNoPide[]).map((e) => (
@@ -286,12 +283,12 @@ function TarjetaBolsa({ c, b, nombre, plazas, irAConvocatorias }: { c: Convocato
         <div className="aviso-caja info">
           <Icono nombre="info" />
           <div>
-            Por delante de tu nº {num(orden)} han compartido {delante.length} {delante.length === 1 ? 'convocado' : 'convocados'}. Con lo que han puesto,
+            Por delante de ti han compartido {delante.length}.
             {(() => {
               const quedan = lista.plazas.filter((id) => (libresParaMi.get(id) ?? 0) > 0);
               return quedan.length
-                ? <> la primera de tus plazas que seguiría libre es <strong>{centroDe(porId.get(quedan[0]))}</strong> ({lugarDe(porId.get(quedan[0]))}).</>
-                : <> ninguna de tus plazas quedaría libre.</>;
+                ? <> Te quedaría <strong>{centroDe(porId.get(quedan[0]))}</strong> ({lugarDe(porId.get(quedan[0]))}).</>
+                : <> Ninguna de tus plazas quedaría libre.</>;
             })()}
           </div>
         </div>
@@ -300,7 +297,7 @@ function TarjetaBolsa({ c, b, nombre, plazas, irAConvocatorias }: { c: Convocato
       <h3>Lo que van a pedir los convocados</h3>
       {otras === null && <p className="nota">Cargando…</p>}
       {otras === 'error' && <p className="nota">No se ha podido cargar. <button className="enlace" onClick={cargar}>Reintentar</button></p>}
-      {Array.isArray(otras) && !reparto.length && <p className="vacio">Todavía ningún convocado ha compartido lo que va a pedir.</p>}
+      {Array.isArray(otras) && !reparto.length && <p className="vacio">Aún nadie lo ha compartido.</p>}
       {reparto.length > 0 && (
         <ol className="lista-pides">
           {reparto.map(({ peticion: p, plaza }, i) => {
@@ -313,11 +310,11 @@ function TarjetaBolsa({ c, b, nombre, plazas, irAConvocatorias }: { c: Convocato
                   <strong>Nº {num(p.orden)}</strong>
                   {yo && <span className="etiqueta fuerte">Tú</span>}
                   {p.comprobado
-                    ? <span className="etiqueta comprobado" title="Número leído de SIPRI dentro de la app">✔ Comprobado con SIPRI</span>
+                    ? <span className="etiqueta comprobado" title="Número leído de SIPRI dentro de la app">✔ Comprobado</span>
                     : <span className="etiqueta">Escrito a mano</span>}
                   {p.estado && <span className="etiqueta aviso">{TEXTO_ESTADO[p.estado]}</span>}
                 </div>
-                {p.estado ? <div className="pides-plaza">No se llevará ninguna plaza</div> : <>
+                {p.estado ? <div className="pides-plaza">Sin plaza</div> : <>
                 <div className="pides-plaza">
                   {plaza !== null ? <>Se llevaría: <strong>{centroDe(porId.get(plaza))}</strong> <small>{lugarDe(porId.get(plaza))}</small></> : `Ninguna de ${yo ? 'tus' : 'sus'} plazas quedaría libre`}
                 </div>

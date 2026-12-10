@@ -18,8 +18,8 @@ export interface Peticion {
 
 export type EstadoNoPide = 'no-participa' | 'no-disponible';
 export const TEXTO_ESTADO: Record<EstadoNoPide, string> = {
-  'no-participa': 'No participa en esta convocatoria',
-  'no-disponible': 'Se declara activo no disponible',
+  'no-participa': 'No participa',
+  'no-disponible': 'Activo no disponible',
 };
 
 /** Mi lista de una convocatoria y especialidad, guardada en este dispositivo. */
