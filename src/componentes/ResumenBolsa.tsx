@@ -94,7 +94,7 @@ export function ResumenBolsa({ s, datos, selector }: { s: BolsaSeguida; datos: D
           })}
         </div>
       )}
-      <p className="aviso-caja bloque">Estos números pueden no ser exactos en función de la adjudicación de los puestos voluntarios.</p>
+      <p className="aviso-caja bloque">Los números en verde pueden no ser exactos por los puestos voluntarios.</p>
       {/* Nota de Nerea (06-12), con sus palabras. */}
       <p className="nota">* Nota: El último número adjudicado no implica que todos los anteriores estén trabajando, puede deberse a saltos por puestos voluntarios o provincias.</p>
       {!ultimaFecha && <p className="nota">Aún no tienes tus números: pulsa el botón de abajo o ve a «Mis bolsas» → «Actualizar desde SIPRI».</p>}
