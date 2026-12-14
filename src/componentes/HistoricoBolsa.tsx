@@ -136,6 +136,14 @@ export function EvolucionAdjudicados({ puesto, provincias, ordenPropio, nombre, 
   );
 }
 
+/** «La bolsa va por ≈» (Nerea, 14-12-2026): mediana del nº más alto de las 5 últimas convocatorias (fecha → máximo). */
+function vaPor(maxConv: Map<number, number>) {
+  const v = [...maxConv.entries()].sort((a, b) => a[0] - b[0]).slice(-5).map(([, m]) => m).sort((a, b) => a - b);
+  if (!v.length) return null;
+  const m = v.length >> 1;
+  return v.length % 2 ? v[m] : Math.round((v[m - 1] + v[m]) / 2);
+}
+
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 const fechaDia = (iso: string) => { const [, m, d] = iso.split('-').map(Number); return `${d} de ${MESES[m - 1]}`; };
 
@@ -151,18 +159,19 @@ export function HistoricoBolsa({ puesto, provincias, ordenPropio }: { puesto: st
   const cursos = useMemo(() => {
     if (!datos) return [];
     const idxProv = new Set(provincias.map((p) => PROVINCIAS.indexOf(p)));
-    const porCurso = new Map<string, { adjudicados: number; maximo: number; convocatorias: Set<number> }>();
+    const porCurso = new Map<string, { adjudicados: number; maximo: number; convocatorias: Set<number>; maxConv: Map<number, number> }>();
     for (const [fi, o, pi] of datos.filas) {
       if (soloMias && provincias.length && !idxProv.has(pi)) continue;
       const fecha = datos.fechas[fi];
       const c = cursoDe(fecha);
-      const r = porCurso.get(c) ?? { adjudicados: 0, maximo: 0, convocatorias: new Set<number>() };
+      const r = porCurso.get(c) ?? { adjudicados: 0, maximo: 0, convocatorias: new Set<number>(), maxConv: new Map<number, number>() };
       r.adjudicados++;
       r.maximo = Math.max(r.maximo, o);
       r.convocatorias.add(fi);
+      r.maxConv.set(fi, Math.max(r.maxConv.get(fi) ?? 0, o));
       porCurso.set(c, r);
     }
-    return [...porCurso.entries()].sort((a, b) => b[0].localeCompare(a[0]));
+    return [...porCurso.entries()].sort((a, b) => b[0].localeCompare(a[0])).map(([c, r]) => [c, { ...r, vaPor: vaPor(r.maxConv) }] as const);
   }, [datos, soloMias, provincias]);
 
   // «¿Cuándo se adjudicó tu número en otros cursos?» (idea de Nerea, 08-12-2026): fecha en que se adjudicó
@@ -210,7 +219,7 @@ export function HistoricoBolsa({ puesto, provincias, ordenPropio }: { puesto: st
             <div className="tabla-scroll">
               <table className="tabla">
                 <thead>
-                  <tr><th>Curso</th><th>Plazas adjudicadas **</th><th>Nº de orden más alto</th></tr>
+                  <tr><th>Curso</th><th>Plazas adjudicadas **</th><th>Nº de orden más alto</th><th>La bolsa va por ≈ ***</th></tr>
                 </thead>
                 <tbody>
                   {cursos.map(([c, r]) => (
@@ -218,6 +227,7 @@ export function HistoricoBolsa({ puesto, provincias, ordenPropio }: { puesto: st
                       <td>{c}{incompleto(c) ? ' *' : ''}</td>
                       <td>{num(r.adjudicados)}</td>
                       <td>{num(r.maximo)}</td>
+                      <td>{r.vaPor ? num(r.vaPor) : '—'}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -229,6 +239,7 @@ export function HistoricoBolsa({ puesto, provincias, ordenPropio }: { puesto: st
           {cursos.some(([c]) => incompleto(c)) && <p className="nota">* Curso incompleto: todavía no están leídas todas sus adjudicaciones.</p>}
           {/* Petición de Nerea (03-12): solo esta nota, sin más explicaciones. */}
           <p className="nota">** No se tienen en cuenta las vacantes informatizadas de agosto.</p>
+          <p className="nota">*** Aproximado: mediana del nº más alto de las 5 últimas convocatorias del curso, para que un salto puntual (un puesto específico o voluntario) no lo mueva.</p>
           {ordenPropio ? (
             <div className="llegadas">
               <h3>¿Cuándo se adjudicó el nº <span className="num-propio">{num(ordenPropio)}</span> en otros cursos?</h3>

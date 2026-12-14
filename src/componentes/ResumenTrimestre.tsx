@@ -71,6 +71,18 @@ export function ResumenTrimestre({ perfil, datos }: { perfil: Perfil; datos: Dat
         </div>
       </section>
 
+      <section className="tarjeta">
+        <GraficaHorizontal
+          titulo="Plazas adjudicadas por mes"
+          datos={Object.entries(r.porMes).sort().map(([m, v]) => ({ etiqueta: MESES[Number(m.slice(5)) - 1].replace(/^./, (c) => c.toUpperCase()), valor: v }))}
+        />
+        <GraficaHorizontal
+          titulo="Plazas adjudicadas por provincia"
+          datos={Object.entries(r.porProvincia).sort((a, b) => b[1] - a[1]).map(([e, v]) => ({ etiqueta: e, valor: v }))}
+          marcadas={misProv}
+        />
+      </section>
+
       {mias.map((p) => {
         const b = r.bolsas[p];
         return (
@@ -100,18 +112,6 @@ export function ResumenTrimestre({ perfil, datos }: { perfil: Perfil; datos: Dat
           </section>
         );
       })}
-
-      <section className="tarjeta">
-        <GraficaHorizontal
-          titulo="Plazas adjudicadas por mes"
-          datos={Object.entries(r.porMes).sort().map(([m, v]) => ({ etiqueta: MESES[Number(m.slice(5)) - 1].replace(/^./, (c) => c.toUpperCase()), valor: v }))}
-        />
-        <GraficaHorizontal
-          titulo="Plazas adjudicadas por provincia"
-          datos={Object.entries(r.porProvincia).sort((a, b) => b[1] - a[1]).map(([e, v]) => ({ etiqueta: e, valor: v }))}
-          marcadas={misProv}
-        />
-      </section>
 
       {tablaTop('Maestros: las 8 con más plazas', top('00597', 8))}
       {tablaTop('Secundaria: las 10 con más plazas', top('00590', 10))}
