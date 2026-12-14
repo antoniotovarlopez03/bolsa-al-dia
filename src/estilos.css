@@ -486,3 +486,7 @@ a.boton { text-decoration: none; text-align: center; }
 .pides-no-pido { margin-top: 14px; padding-top: 10px; border-top: 1px dashed var(--borde); }
 .pides-no-pido .botones { display: flex; flex-wrap: wrap; gap: 8px; }
 .aviso-caja .botones { margin-top: 8px; }
+
+/* Seguimiento (Nerea, 14-12): todas las secciones a la vista, en dos columnas, sin deslizar. */
+.pildoras.rejilla { display: grid; grid-template-columns: 1fr 1fr; overflow: visible; border-radius: 16px; }
+.pildoras.rejilla button { white-space: normal; border-radius: 12px; }

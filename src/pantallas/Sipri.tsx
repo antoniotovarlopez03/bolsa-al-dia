@@ -45,15 +45,13 @@ export default function Sipri({ perfil, datos, seccion, setSeccion }: Props) {
         <h1>Seguimiento</h1>
         <p className="sub">Convocatorias, convocados, histórico y estadísticas de SIPRI. Datos públicos, sin nombres de personas.</p>
       </header>
-      <div className="pildoras" role="tablist">
+      <div className="pildoras rejilla" role="tablist">
         {SECCIONES.map(([id, t]) => (
           <button
             key={id}
             role="tab"
             aria-selected={seccion === id}
             className={seccion === id ? 'activa' : ''}
-            // Con 5 pestañas no caben en el móvil: la elegida se desplaza a la vista.
-            ref={seccion === id ? (el) => el?.parentElement?.scrollTo({ left: el.offsetLeft - 40, behavior: 'smooth' }) : undefined}
             onClick={() => setSeccion(id)}
           >{t}</button>
         ))}
