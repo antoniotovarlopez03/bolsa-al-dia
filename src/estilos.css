@@ -304,6 +304,7 @@ svg { flex: none; }
 .mini-provincias { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 5px; }
 .tabla tr.sin-linea td { border-bottom: none; padding-bottom: 2px; }
 .tabla tr.fila-provincias td { padding-top: 0; }
+.tabla tr.marcada td { background: var(--verde-tinte); font-weight: 600; }
 .mini-provincias > span {
   display: flex; justify-content: space-between; align-items: baseline; gap: 6px;
   padding: 3px 7px; border-radius: 8px; background: var(--verde-tinte); color: var(--suave);

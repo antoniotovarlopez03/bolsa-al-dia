@@ -8,6 +8,7 @@ import { esNueva } from '../vistos';
 import { useDetalle } from '../datos/cargar';
 import { GraficaBarras, GraficaHorizontal } from '../componentes/Graficas';
 import { HistoricoBolsa } from '../componentes/HistoricoBolsa';
+import { ResumenTrimestre } from '../componentes/ResumenTrimestre';
 import { GlobitoPedir, PosibleAdjudicacion, bolsaDePlaza } from '../componentes/PosibleAdjudicacion';
 import { useMisListas } from '../peticiones';
 import {
@@ -27,6 +28,7 @@ const SECCIONES: Array<[SeccionSipri, string]> = [
   ['adjudicacion', 'Posible adjudicación'],
   ['historico', 'Histórico'],
   ['estadisticas', 'Estadísticas'],
+  ['resumen', 'Resumen del trimestre'],
 ];
 type Listado = 'plazas' | 'adjudicados' | 'noCubiertas';
 const MAX_FILAS = 60;
@@ -66,6 +68,7 @@ export default function Sipri({ perfil, datos, seccion, setSeccion }: Props) {
         </>
       )}
       {seccion === 'estadisticas' && <Estadisticas perfil={perfil} datos={datos} />}
+      {seccion === 'resumen' && <ResumenTrimestre perfil={perfil} datos={datos} />}
     </>
   );
 }
