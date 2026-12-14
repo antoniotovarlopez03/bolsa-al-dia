@@ -41,12 +41,26 @@ for (const [base, b] of Object.entries(bolsas)) {
   b.ultimo = null; b.ultimoProv = {};
   if (!fs.existsSync(f)) continue;
   const h = JSON.parse(fs.readFileSync(f));
+  const maxConv = {}, maxConvProv = {}; // número más alto de cada convocatoria (y por provincia)
   for (const [i, orden, p] of h.filas) {
     const d = h.fechas[i];
     if (d < desde || d > hasta) continue;
     b.ultimo = Math.max(b.ultimo ?? 0, orden);
     b.ultimoProv[PROV[p]] = Math.max(b.ultimoProv[PROV[p]] ?? 0, orden);
+    maxConv[d] = Math.max(maxConv[d] ?? 0, orden);
+    const mp = (maxConvProv[PROV[p]] ??= {});
+    mp[d] = Math.max(mp[d] ?? 0, orden);
   }
+  // «La bolsa va por ≈»: mediana del número más alto de las 5 últimas convocatorias con adjudicaciones,
+  // para que un puesto específico raro (un salto puntual) no la mueva.
+  b.vaPor = vaPor(maxConv);
+  b.vaPorProv = Object.fromEntries(Object.entries(maxConvProv).map(([pr, m]) => [pr, vaPor(m)]));
+}
+function vaPor(maxPorFecha) {
+  const v = Object.keys(maxPorFecha).sort().slice(-5).map((d) => maxPorFecha[d]).sort((a, b) => a - b);
+  if (!v.length) return null;
+  const m = v.length >> 1;
+  return v.length % 2 ? v[m] : Math.round((v[m - 1] + v[m]) / 2);
 }
 const salida = { id, titulo, desde: primera, hasta: ultima, convocatorias: nConv, total, porMes, porProvincia: porProv, bolsas };
 fs.mkdirSync(path.join(BASE, 'resumenes'), { recursive: true });

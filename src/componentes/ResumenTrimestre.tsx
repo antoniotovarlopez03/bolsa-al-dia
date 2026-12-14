@@ -15,6 +15,8 @@ interface BolsaResumen {
   porProv: Record<string, number>;
   ultimo: number | null;
   ultimoProv: Record<string, number>;
+  vaPor: number | null;
+  vaPorProv: Record<string, number>;
 }
 interface Resumen {
   titulo: string;
@@ -47,10 +49,10 @@ export function ResumenTrimestre({ perfil, datos }: { perfil: Perfil; datos: Dat
       <h2>{titulo}</h2>
       <div className="tabla-scroll">
         <table className="tabla">
-          <thead><tr><th>Especialidad</th><th>Plazas</th><th>Último nº*</th></tr></thead>
+          <thead><tr><th>Especialidad</th><th>Plazas</th><th>Último adjudicado*</th><th>Va por ≈**</th></tr></thead>
           <tbody>
             {filas.map(([p, b]) => (
-              <tr key={p} className={mias.includes(p) ? 'marcada' : ''}><td>{nombre(p)}</td><td>{num(b.n)}</td><td>{num(b.ultimo)}</td></tr>
+              <tr key={p} className={mias.includes(p) ? 'marcada' : ''}><td>{nombre(p)}</td><td>{num(b.n)}</td><td>{num(b.ultimo)}</td><td>{num(b.vaPor)}</td></tr>
             ))}
           </tbody>
         </table>
@@ -80,14 +82,15 @@ export function ResumenTrimestre({ perfil, datos }: { perfil: Perfil; datos: Dat
               <>
                 <div className="cifras">
                   <div><span className="etq">Plazas adjudicadas</span><span className="valor">{num(b.n)}</span></div>
-                  <div><span className="etq">Último nº*</span><span className="valor">{num(b.ultimo)}</span></div>
+                  <div><span className="etq">Último adjudicado*</span><span className="valor">{num(b.ultimo)}</span></div>
+                  <div><span className="etq">La bolsa va por ≈**</span><span className="valor">{num(b.vaPor)}</span></div>
                 </div>
                 <div className="tabla-scroll">
                   <table className="tabla">
-                    <thead><tr><th>Provincia</th><th>Plazas</th><th>Último nº*</th></tr></thead>
+                    <thead><tr><th>Provincia</th><th>Plazas</th><th>Último adjudicado*</th><th>Va por ≈**</th></tr></thead>
                     <tbody>
                       {PROVINCIAS_AND.map((pr) => (
-                        <tr key={pr} className={misProv.includes(pr) ? 'marcada' : ''}><td>{pr}</td><td>{num(b.porProv[pr] ?? 0)}</td><td>{num(b.ultimoProv[pr])}</td></tr>
+                        <tr key={pr} className={misProv.includes(pr) ? 'marcada' : ''}><td>{pr}</td><td>{num(b.porProv[pr] ?? 0)}</td><td>{num(b.ultimoProv[pr])}</td><td>{num(b.vaPorProv?.[pr])}</td></tr>
                       ))}
                     </tbody>
                   </table>
@@ -114,8 +117,9 @@ export function ResumenTrimestre({ perfil, datos }: { perfil: Perfil; datos: Dat
       {tablaTop('Secundaria: las 10 con más plazas', top('00590', 10))}
 
       <Aviso>
-        Cada especialidad suma sus variantes (ZTS, PT ESO…). *Último nº: el número de orden más alto adjudicado en el periodo;
-        puede no ser exacto por los puestos voluntarios. <strong>No es una previsión oficial.</strong>
+        Cada especialidad suma sus variantes (ZTS, PT ESO…). *Último adjudicado: el número de orden más alto adjudicado en el trimestre; puede ser un salto puntual
+        (un puesto específico o voluntario). **La bolsa va por ≈: aproximación con la mediana del número más alto de las 5 últimas
+        convocatorias. <strong>No es una previsión oficial.</strong>
       </Aviso>
       <Fuente />
     </>
