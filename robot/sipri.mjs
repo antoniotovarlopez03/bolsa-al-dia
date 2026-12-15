@@ -45,10 +45,11 @@ async function pedir(url, opciones = {}, intento = 1) {
     if (!r.ok) throw new Error(`${url} respondió ${r.status}`);
     return r;
   } catch (e) {
-    // Un único reintento tras 20 s (cortes puntuales de red o del servidor).
-    if (intento < 2) {
-      console.warn(`⚠️ Fallo en ${url} (${causa(e)}). Reintento en 20 s…`);
-      await espera(20000);
+    // Dos reintentos, tras 20 s y tras 60 s (cortes puntuales de red o del servidor; 15-12: SIPRI no respondió en 2 intentos seguidos).
+    if (intento < 3) {
+      const s = intento === 1 ? 20 : 60;
+      console.warn(`⚠️ Fallo en ${url} (${causa(e)}). Reintento ${intento} de 2 en ${s} s…`);
+      await espera(s * 1000);
       return pedir(url, opciones, intento + 1);
     }
     throw new Error(`${url}: ${causa(e)}`);
