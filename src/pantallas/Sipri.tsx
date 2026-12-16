@@ -11,6 +11,7 @@ import { HistoricoBolsa } from '../componentes/HistoricoBolsa';
 import { ResumenTrimestre } from '../componentes/ResumenTrimestre';
 import { GlobitoPedir, PosibleAdjudicacion, bolsaDePlaza } from '../componentes/PosibleAdjudicacion';
 import { useMisListas } from '../peticiones';
+import { EsquemaSemana } from '../componentes/DudasSipri';
 import {
   type Datos, baseDe, esApoyo, esVariante, fechaLarga, num, puestoDe, puestosDeBolsa, sumarPlazas,
 } from '../utilidades';
@@ -217,6 +218,7 @@ function Convocatorias({ perfil, datos, modo, verAdjudicacion }: { perfil: Perfi
 
   return (
     <>
+      <EsquemaSemana />
       {controles}
       {lista.map((c) => (
         <article key={c.id} className="tarjeta">
