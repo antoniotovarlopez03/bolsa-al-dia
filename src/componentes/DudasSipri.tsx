@@ -56,19 +56,39 @@ export function DudasSipri() {
 }
 
 // Ritmo habitual de la semana en SIPRI (pregunta 9 del folleto), en pequeño.
+// Iconos pequeños (trazo) para el cronograma.
+const ICONOS = {
+  conv: <path d="M7 3v3M17 3v3M4 8h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM12 12v5M9.5 14.5h5" />,
+  adj: <path d="M9 4h6v3H9zM7 5.5H6a1 1 0 0 0-1 1V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6.5a1 1 0 0 0-1-1h-1M9 14l2 2 4-4" />,
+  inc: <path d="M4 21V10l8-6 8 6v11M4 21h16M10 21v-5h4v5M12 9.5a1.5 1.5 0 1 0 0 .01" />,
+};
+const Icono = ({ d }: { d: keyof typeof ICONOS }) => (
+  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{ICONOS[d]}</svg>
+);
+
+// Cronograma de la semana (Nerea, 16-12 y 17-12): más visual, compacto, con nota de festivos.
 export function EsquemaSemana() {
-  const fila = (pasos: string[]) => (
-    <div className="semana-fila">
-      {pasos.map((p, i) => (
-        <span key={p} className={i === 0 ? 'semana-paso primero' : 'semana-paso'}>{p}</span>
-      ))}
+  const pasos: Array<[keyof typeof ICONOS, string]> = [['conv', 'Convocatoria'], ['adj', 'Adjudicación'], ['inc', 'Incorporación']];
+  const fila = (n: number, dias: string[]) => (
+    <div className="semana-bloque">
+      <p className="semana-etiqueta">Convocatoria {n}</p>
+      <div className="semana-fila">
+        {dias.map((dia, i) => (
+          <div key={dia + i} className={'semana-paso p' + i}>
+            <Icono d={pasos[i][0]} />
+            <strong>{dia}</strong>
+            <span>{pasos[i][1]}</span>
+          </div>
+        ))}
+      </div>
     </div>
   );
   return (
-    <div className="semana" aria-label="Ritmo habitual de SIPRI">
-      <p className="semana-titulo">Así va la semana, normalmente</p>
-      {fila(['Martes · convocatoria', 'Jueves · adjudicación', 'Lunes · incorporación'])}
-      {fila(['Jueves · convocatoria', 'Lunes · adjudicación', 'Miércoles · incorporación'])}
-    </div>
+    <section className="semana" aria-label="Cronograma de la semana">
+      <p className="semana-titulo">Cronograma de la semana *</p>
+      {fila(1, ['Martes', 'Jueves', 'Lunes'])}
+      {fila(2, ['Jueves', 'Lunes', 'Miércoles'])}
+      <p className="semana-nota">* Puede cambiar por días festivos o puentes.</p>
+    </section>
   );
 }

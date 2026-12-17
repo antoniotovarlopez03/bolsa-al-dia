@@ -503,12 +503,21 @@ a.boton { text-decoration: none; text-align: center; }
 .duda-texto ul { margin: 0 0 8px; padding-left: 20px; }
 .duda-texto li { margin-bottom: 6px; }
 .duda-nota { margin: 10px 0 0; font-size: .8rem; color: var(--suave); }
-.semana { background: var(--verde-tinte-2); border: 1px solid var(--borde); border-radius: 12px; padding: 8px 10px; margin-bottom: 12px; }
-.semana-titulo { margin: 0 0 6px; font-size: .78rem; font-weight: 700; color: var(--suave); }
-.semana-fila { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-bottom: 4px; }
-.semana-fila:last-child { margin-bottom: 0; }
-.semana-paso { font-size: .72rem; line-height: 1.25; text-align: center; padding: 5px 4px; border-radius: 8px; background: #fff; border: 1px solid var(--borde); position: relative; }
-.semana-paso.primero { background: var(--verde); border-color: var(--verde); color: #fff; font-weight: 700; }
+.semana { background: var(--superficie); border: 1px solid var(--borde); border-radius: 14px; padding: 10px 12px; margin-bottom: 12px; box-shadow: var(--sombra); }
+.semana-titulo { margin: 0 0 4px; font-size: .9rem; font-weight: 800; color: var(--texto); }
+.semana-bloque + .semana-bloque { border-top: 1px solid var(--borde); margin-top: 8px; padding-top: 6px; }
+.semana-etiqueta { margin: 0 0 4px; font-size: .66rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--suave); }
+.semana-fila { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+.semana-paso { position: relative; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 6px 2px; border-radius: 10px; text-align: center; min-width: 0; }
+.semana-paso strong { font-size: .86rem; line-height: 1.1; overflow-wrap: anywhere; }
+.semana-paso span { font-size: .64rem; line-height: 1.15; color: var(--suave); }
+.semana-paso.p0 { background: var(--verde); color: #fff; }
+.semana-paso.p0 span { color: #e3f3e9; }
+.semana-paso.p1 { background: var(--verde-tinte); color: var(--verde); }
+.semana-paso.p2 { background: #f0f2f1; color: var(--texto); }
+.semana-paso.p2 svg { color: var(--suave); }
+.semana-paso + .semana-paso::before { content: '→'; position: absolute; left: -12px; top: 50%; transform: translateY(-50%); font-size: .8rem; color: var(--suave); }
+.semana-nota { margin: 6px 0 0; font-size: .68rem; color: var(--suave); }
 
 /* Histórico de adjudicaciones con color (Nerea, 17-12) */
 .tabla-historico thead th { background: var(--verde); color: #fff; }
