@@ -509,3 +509,17 @@ a.boton { text-decoration: none; text-align: center; }
 .semana-fila:last-child { margin-bottom: 0; }
 .semana-paso { font-size: .72rem; line-height: 1.25; text-align: center; padding: 5px 4px; border-radius: 8px; background: #fff; border: 1px solid var(--borde); position: relative; }
 .semana-paso.primero { background: var(--verde); border-color: var(--verde); color: #fff; font-weight: 700; }
+
+/* Histórico de adjudicaciones con color (Nerea, 17-12) */
+.tabla-historico thead th { background: var(--verde); color: #fff; }
+.tabla-historico thead th:first-child { border-radius: 10px 0 0 10px; }
+.tabla-historico thead th:last-child { border-radius: 0 10px 10px 0; }
+.tabla-historico tbody tr:nth-child(even) td { background: #f7faf8; }
+.tabla-historico tbody tr:first-child td { background: var(--verde-tinte); }
+.tabla-historico .h-curso { font-weight: 700; white-space: nowrap; }
+.tabla-historico .h-plazas { font-weight: 700; }
+.tabla-historico .h-barra { display: block; height: 7px; margin-top: 5px; background: #e6ece8; border-radius: 99px; max-width: 120px; overflow: hidden; }
+.tabla-historico .h-barra i { display: block; height: 100%; background: linear-gradient(90deg, #3fae6a, var(--verde)); border-radius: 99px; }
+.h-max { display: inline-block; padding: 3px 10px; border-radius: 99px; background: #eef1ef; font-weight: 700; color: var(--texto); }
+.h-max.si { background: #d5f2df; color: var(--verde-oscuro); }
+.leyenda-historico { font-size: .85rem; color: var(--suave); margin: 8px 0 0; }
