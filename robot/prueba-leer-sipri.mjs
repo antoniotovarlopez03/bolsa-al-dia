@@ -70,3 +70,23 @@ test('SIPRI sin bolsa activa (trabajando)', async () => {
   assert.equal(sinBolsaActiva(['Situación tiempo real en bolsa', 'No está activo en ninguna bolsa.', 'Recuerde que, si está actualmente ocupando una plaza…']), true);
   assert.equal(sinBolsaActiva('Bolsa: 00590018 - ORIENTACIÓN Orden en Bolsa: 603'), false);
 });
+
+test('formato nuevo de SIPRI (dic. 2026): «Sit. Provisional» y provincias sin título', () => {
+  const nuevos = [
+    'Situación Provisional en Bolsa a fecha de 13/12/2026. Recuerde que solo se muestran aquellas bolsas en las que se encuentra en estado activo a esa fecha.',
+    'Bolsa', '00590011 - INGLÉS P.E.S.', 'Orden en Bolsa', '2210', 'Sit. Provisional', '455',
+    'Almería', '301', 'Cádiz', '322', 'Córdoba', '340', 'Granada', '318', 'Huelva', '299', 'Jaén', '287', 'Málaga', '351', 'Sevilla', '362',
+    'Bolsa00590006 - MATEMÁTICAS P.E.S.', 'Orden en Bolsa1120', 'Sit. Provisional 14',
+    'Almería-', 'Cádiz5', 'Córdoba-', 'Granada-', 'Huelva-', 'Jaén-', 'Málaga4', 'Sevilla3',
+  ];
+  const [a, b] = leerConsulta(nuevos);
+  assert.equal(a.ordenEnBolsa, 2210);
+  assert.equal(a.situacionTrasAdjudicacion, 455);
+  assert.equal(a.fechaProvisional, '2026-12-13');
+  assert.equal(a.porProvincia.Sevilla, 362);
+  assert.equal(Object.keys(a.porProvincia).length, 8);
+  assert.equal(b.puesto, '00590006');
+  assert.equal(b.ordenEnBolsa, 1120);
+  assert.equal(b.situacionTrasAdjudicacion, 14);
+  assert.deepEqual(b.porProvincia, { Cádiz: 5, Málaga: 4, Sevilla: 3 });
+});

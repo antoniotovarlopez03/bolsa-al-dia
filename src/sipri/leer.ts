@@ -51,7 +51,19 @@ function siguienteValor(tokens: string[], i: number): number | undefined {
   return undefined;
 }
 
-export function leerConsulta(tokens: string[]): BolsaLeida[] {
+/** Formato nuevo de SIPRI (dic. 2026): «Sit. Provisional 1039», «Almería764» pueden llegar en un solo texto. */
+function separarEtiquetaValor(tokens: string[]): string[] {
+  const out: string[] = [];
+  for (const t of tokens) {
+    const m = /^([^\d⟦⟧]*[a-zñáéíóú.)])\s*:?\s*([\d.]{1,7}|-|—)$/i.exec(valor(t));
+    if (m && !/^bolsa/i.test(m[1])) out.push(m[1], m[2]);
+    else out.push(t);
+  }
+  return out;
+}
+
+export function leerConsulta(entrada: string[]): BolsaLeida[] {
+  const tokens = separarEtiquetaValor(entrada);
   const bolsas: BolsaLeida[] = [];
   let actual: BolsaLeida | null = null;
   let modoProvincias: 'adj' | 'real' | null = null;
@@ -75,9 +87,14 @@ export function leerConsulta(tokens: string[]): BolsaLeida[] {
 
     if (/^orden en bolsa:?$/.test(n)) actual.ordenEnBolsa = siguienteValor(tokens, i) ?? actual.ordenEnBolsa;
     else if (/provincias:?$/.test(n)) modoProvincias = n.includes('tiempo real') && !n.includes('adjudicacion') ? 'real' : 'adj';
-    else if (/^sit(\.|uacion)? tras la ultima adjudicacion:?$/.test(n) || /^situacion provisional/.test(n))
+    else if (/^sit(\.|uacion)? tras la ultima adjudicacion:?$/.test(n) || /^sit(\.|uacion)? provisional/.test(n)) {
       actual.situacionTrasAdjudicacion = siguienteValor(tokens, i) ?? actual.situacionTrasAdjudicacion;
-    else if (/^sit(\.|uacion)? (en )?tiempo real:?$/.test(n)) actual.situacionTiempoReal = siguienteValor(tokens, i) ?? actual.situacionTiempoReal;
+      // Formato nuevo: las provincias van justo después, sin título «…por provincias».
+      if (/provisional/.test(n)) modoProvincias = 'adj';
+    } else if (/^sit(\.|uacion)? (en )?tiempo real:?$/.test(n)) {
+      actual.situacionTiempoReal = siguienteValor(tokens, i) ?? actual.situacionTiempoReal;
+      modoProvincias = 'real';
+    }
     else if (modoProvincias) {
       const prov = PROVINCIAS_AND.find((p) => sinTildes(p) + ':' === n || sinTildes(p) === n);
       if (prov) {
