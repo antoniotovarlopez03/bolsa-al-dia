@@ -5,11 +5,12 @@
 //   → «Situación tiempo real en bolsa» → se leen los números en el móvil y se cierra.
 import { Capacitor } from '@capacitor/core';
 import { SecureStoragePlugin } from 'capacitor-secure-storage-plugin';
+import { paso } from '../diag';
 import { EXTRACTOR, leerConsulta, sinBolsaActiva, type BolsaLeida } from './leer';
 
 const CLAVE = 'bolsasur-acceso-sipri-v2';
 const URL_LOCALIZADOR = 'https://sipri.juntadeandalucia.es/sipri/acceso/localizador';
-/** «Situación Tiempo Real en Bolsa» (dirección que pasó Nerea el 21-12-2026): se va directo, sin tocar el menú. */
+/** «Situación Tiempo Real en Bolsa» (dirección que pasó Nerea el 21-12-2026): se descarga sin cambiar de página. */
 const URL_TIEMPO_REAL = 'https://sipri.juntadeandalucia.es/sipri/consultas/situacionbolsas';
 const ESPERA_MAX_MS = 45000;
 
@@ -57,17 +58,27 @@ const ejecutar = (nav: Navegador, code: string) =>
 
 const textoDe = (s: string) => JSON.stringify(s);
 
-/** Busca en la página (también en el menú «Consultas») la opción cuyo texto cumpla el patrón. Si es un enlace
- *  con dirección, la devuelve; si no, ''. NUNCA se pulsa: en el iPhone, pulsar «Situación Tiempo Real» del menú
- *  reinició la app (Nerea, 21-12-2026, abre otra ventana). */
-const BUSCAR_ENLACE = (patron: string) => `(function(){
-  var re=new RegExp(${textoDe(patron)},'i');
-  var els=[].slice.call(document.querySelectorAll('a,button,[onclick],[role=menuitem]')).filter(function(x){
-    var t=(x.textContent||'').replace(/\\s+/g,' ').trim(); return t.length<90 && re.test(t);
-  });
-  var conHref=els.find(function(x){ var h=x.getAttribute('href')||''; return h && h!=='#' && h.indexOf('javascript')!==0; });
-  return conHref ? conHref.href : '';
+/** Descarga, desde la propia página de SIPRI (con la sesión ya abierta) y SIN cambiar de página, «Situación Tiempo
+ *  Real» y «Situación Provisional» y deja sus textos en window.__bsLect. Cambiar de página reiniciaba la app en el
+ *  iPhone (Nerea, 21-12-2026). */
+const DESCARGAR_CONSULTAS = (urlReal: string) => `(function(){
+  window.__bsLect='';
+  function toks(doc){ var out=[]; (function walk(n){
+    if(!n) return;
+    if(n.nodeType===3){ var t=n.textContent.replace(/\\s+/g,' ').trim(); if(t) out.push(t); return; }
+    if(n.nodeType!==1) return;
+    var tag=n.tagName; if(tag==='SCRIPT'||tag==='STYLE'||tag==='NOSCRIPT'||tag==='SVG'||tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT') return;
+    for(var c=n.firstChild;c;c=c.nextSibling) walk(c);
+  })(doc.body); return out.slice(0,8000); }
+  var urls=[${textoDe(urlReal)}];
+  var a=[].slice.call(document.querySelectorAll('a[href]')).find(function(x){ var h=x.getAttribute('href')||''; return h.length>1 && h.indexOf('javascript')!==0 && /situaci[oó]n provisional/i.test(x.textContent||''); });
+  if(a) urls.push(a.href);
+  Promise.all(urls.map(function(u){ return fetch(u,{credentials:'include'}).then(function(r){ return r.text(); })
+    .then(function(h){ return toks(new DOMParser().parseFromString(h,'text/html')); }).catch(function(){ return []; }); }))
+    .then(function(ps){ window.__bsLect=JSON.stringify({ paginas: ps }); });
+  return 'ok';
 })()`;
+
 
 /** Entra en SIPRI con el localizador guardado y lee los números. Se ve el navegador (con «Cerrar»):
  *  oculto (hidden=yes) bloqueaba la pantalla del iPhone. */
@@ -81,9 +92,7 @@ export function actualizarAutomatico(acceso: Acceso): Promise<ResultadoAuto> {
     // iPhone avisa a veces dos veces de la misma página o da un «fallo de carga» al cambiar de página
     // (Nerea, 21-12-2026: había que pulsar «Actualizar ahora» 4 o 5 veces).
     let enviadoEn = 0;
-    let yendoA = '';
-    let yendoEn = 0;
-    let directo = false;
+    let vuelta = 0;
     let noActivo = false;
     const paginas: { provisional?: { lista: BolsaLeida[]; vacia: boolean }; real?: { lista: BolsaLeida[]; vacia: boolean } } = {};
     let terminado = false;
@@ -102,6 +111,14 @@ export function actualizarAutomatico(acceso: Acceso): Promise<ResultadoAuto> {
       resolver(r);
     };
     /** Provisional como base; de la de tiempo real, la situación en tiempo real (y las bolsas que solo salen ahí). */
+    /** Reconoce la página por su frase propia (el menú, presente en todas, nombra las dos) y guarda lo leído. */
+    const clasificar = (tokens: string[]) => {
+      const texto = tokens.join(' ');
+      const tipo = /se muestra su situaci[oó]n provisional/i.test(texto) ? 'provisional' : /se muestra la situaci[oó]n real/i.test(texto) ? 'real' : '';
+      const lista = leerConsulta(tokens);
+      const vacia = sinBolsaActiva(tokens);
+      if (tipo && (lista.length || vacia)) paginas[tipo] = { lista, vacia };
+    };
     const combinar = () => {
       const base = (paginas.provisional?.lista ?? []).map((b) => ({ ...b, porProvincia: { ...b.porProvincia } }));
       for (const r of paginas.real?.lista ?? []) {
@@ -119,20 +136,6 @@ export function actualizarAutomatico(acceso: Acceso): Promise<ResultadoAuto> {
     const leerPagina = async () => {
       const { tokens } = JSON.parse((await ejecutar(nav, EXTRACTOR)) || '{}') as { tokens?: string[] };
       return tokens ?? [];
-    };
-    /** Busca el enlace (la página puede tardar en pintarlo) y va a él. */
-    const ir = async (patron: string) => {
-      for (let i = 0; i < 8 && !terminado; i++) {
-        const url = await ejecutar(nav, BUSCAR_ENLACE(patron));
-        if (url) {
-          yendoA = patron;
-          yendoEn = Date.now();
-          await ejecutar(nav, `location.href=${textoDe(url)};'ok'`);
-          return true;
-        }
-        await esperar(500);
-      }
-      return false;
     };
 
     // Un fallo de carga suelto no corta la lectura: solo si no llega ninguna página en 12 s.
@@ -162,29 +165,25 @@ export function actualizarAutomatico(acceso: Acceso): Promise<ResultadoAuto> {
         }
         if (!enviadoEn) return;
 
-        // Se lee la página en la que esté (desde dic. 2026 SIPRI abre directamente «Situación tiempo real»)
-        // y luego se va a la otra. Se reconoce por su texto, no por el orden de llegada.
-        const tokens = await leerPagina();
-        const texto = tokens.join(' ');
-        // Ojo: el menú de SIPRI (en todas las páginas) dice «Situación Provisional en Bolsa a fecha de…» y «Situación
-        // Tiempo Real en Bolsa»: se usa la frase propia de cada página.
-        const tipo = /se muestra su situaci[oó]n provisional/i.test(texto) ? 'provisional' : /se muestra la situaci[oó]n real/i.test(texto) ? 'real' : '';
-        const lista = leerConsulta(tokens);
-        const vacia = sinBolsaActiva(tokens);
-        if (tipo && (lista.length || vacia)) paginas[tipo] = { lista, vacia };
-        combinar();
-        if (paginas.provisional && paginas.real) return fin(resultado());
-        if (yendoA && Date.now() - yendoEn < 8000) return; // ya se ha pedido la otra página: se espera
-        const falta = paginas.provisional ? 'real' : 'provisional';
-        if (falta === 'real' && !directo) {
-          directo = true;
-          yendoA = 'tiempo real';
-          yendoEn = Date.now();
-          await ejecutar(nav, `location.href=${textoDe(URL_TIEMPO_REAL)};'ok'`);
-          return;
+        // Ya dentro (en la página que abra SIPRI): se lee esa y se DESCARGAN las consultas sin cambiar de página.
+        const mia = ++vuelta;
+        paso('SIPRI: dentro, leyendo');
+        clasificar(await leerPagina());
+        await ejecutar(nav, DESCARGAR_CONSULTAS(URL_TIEMPO_REAL));
+        for (let i = 0; i < 30 && !terminado && mia === vuelta; i++) {
+          await esperar(500);
+          const r = await ejecutar(nav, `window.__bsLect||''`);
+          if (!r) continue;
+          (JSON.parse(r) as { paginas: string[][] }).paginas.forEach(clasificar);
+          combinar();
+          paso(`SIPRI: leído (real ${paginas.real ? 'sí' : 'no'}, provisional ${paginas.provisional ? 'sí' : 'no'}, ${leidas.length} bolsas)`);
+          return fin(resultado());
         }
-        const fue = await ir(falta === 'provisional' ? 'situaci[oó]n provisional' : 'tiempo real');
-        if (!fue && (paginas.provisional || paginas.real)) fin(resultado());
+        if (mia === vuelta && !terminado) {
+          combinar();
+          paso('SIPRI: sin respuesta de las consultas');
+          if (paginas.provisional || paginas.real) fin(resultado());
+        }
       } catch {
         /* página a medio cargar: se espera al siguiente aviso de carga */
       }
