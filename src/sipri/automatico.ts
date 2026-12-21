@@ -9,6 +9,8 @@ import { EXTRACTOR, leerConsulta, sinBolsaActiva, type BolsaLeida } from './leer
 
 const CLAVE = 'bolsasur-acceso-sipri-v2';
 const URL_LOCALIZADOR = 'https://sipri.juntadeandalucia.es/sipri/acceso/localizador';
+/** «Situación Tiempo Real en Bolsa» (dirección que pasó Nerea el 21-12-2026): se va directo, sin tocar el menú. */
+const URL_TIEMPO_REAL = 'https://sipri.juntadeandalucia.es/sipri/consultas/situacionbolsas';
 const ESPERA_MAX_MS = 45000;
 
 export interface Acceso {
@@ -56,16 +58,15 @@ const ejecutar = (nav: Navegador, code: string) =>
 const textoDe = (s: string) => JSON.stringify(s);
 
 /** Busca en la página (también en el menú «Consultas») la opción cuyo texto cumpla el patrón. Si es un enlace
- *  con dirección, la devuelve; si no (menús que funcionan al pulsar), la pulsa y devuelve «PULSADO». Si no está, ''. */
+ *  con dirección, la devuelve; si no, ''. NUNCA se pulsa: en el iPhone, pulsar «Situación Tiempo Real» del menú
+ *  reinició la app (Nerea, 21-12-2026, abre otra ventana). */
 const BUSCAR_ENLACE = (patron: string) => `(function(){
   var re=new RegExp(${textoDe(patron)},'i');
   var els=[].slice.call(document.querySelectorAll('a,button,[onclick],[role=menuitem]')).filter(function(x){
     var t=(x.textContent||'').replace(/\\s+/g,' ').trim(); return t.length<90 && re.test(t);
   });
   var conHref=els.find(function(x){ var h=x.getAttribute('href')||''; return h && h!=='#' && h.indexOf('javascript')!==0; });
-  if(conHref) return conHref.href;
-  if(els.length){ els[0].click(); return 'PULSADO'; }
-  return '';
+  return conHref ? conHref.href : '';
 })()`;
 
 /** Entra en SIPRI con el localizador guardado y lee los números. Se ve el navegador (con «Cerrar»):
@@ -82,6 +83,7 @@ export function actualizarAutomatico(acceso: Acceso): Promise<ResultadoAuto> {
     let enviadoEn = 0;
     let yendoA = '';
     let yendoEn = 0;
+    let directo = false;
     let noActivo = false;
     const paginas: { provisional?: { lista: BolsaLeida[]; vacia: boolean }; real?: { lista: BolsaLeida[]; vacia: boolean } } = {};
     let terminado = false;
@@ -125,7 +127,7 @@ export function actualizarAutomatico(acceso: Acceso): Promise<ResultadoAuto> {
         if (url) {
           yendoA = patron;
           yendoEn = Date.now();
-          if (url !== 'PULSADO') await ejecutar(nav, `location.href=${textoDe(url)};'ok'`);
+          await ejecutar(nav, `location.href=${textoDe(url)};'ok'`);
           return true;
         }
         await esperar(500);
@@ -174,6 +176,13 @@ export function actualizarAutomatico(acceso: Acceso): Promise<ResultadoAuto> {
         if (paginas.provisional && paginas.real) return fin(resultado());
         if (yendoA && Date.now() - yendoEn < 8000) return; // ya se ha pedido la otra página: se espera
         const falta = paginas.provisional ? 'real' : 'provisional';
+        if (falta === 'real' && !directo) {
+          directo = true;
+          yendoA = 'tiempo real';
+          yendoEn = Date.now();
+          await ejecutar(nav, `location.href=${textoDe(URL_TIEMPO_REAL)};'ok'`);
+          return;
+        }
         const fue = await ir(falta === 'provisional' ? 'situaci[oó]n provisional' : 'tiempo real');
         if (!fue && (paginas.provisional || paginas.real)) fin(resultado());
       } catch {
