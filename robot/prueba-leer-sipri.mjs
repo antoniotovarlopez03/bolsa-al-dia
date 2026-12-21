@@ -102,3 +102,11 @@ test('bloque «Bolsa» sin código (apartado tercero del Acuerdo): no se mezcla 
   assert.equal(r[0].situacionTrasAdjudicacion, 14);
   assert.deepEqual(r[0].porProvincia, { Sevilla: 3 });
 });
+
+test('página de tiempo real (dic. 2026): «Sit. en Tiempo Real» y provincias', () => {
+  const [b] = leerConsulta(['Situación tiempo real en bolsa', 'A continuación se muestra la situación real en la que se encuentra',
+    'Bolsa00590006 - MATEMÁTICAS P.E.S.', 'Orden en Bolsa1120', 'Sit. en Tiempo Real13', 'Almería2', 'Cádiz-', 'Granada3']);
+  assert.equal(b.ordenEnBolsa, 1120);
+  assert.equal(b.situacionTiempoReal, 13);
+  assert.deepEqual(b.porProvincia, { Almería: 2, Granada: 3 });
+});

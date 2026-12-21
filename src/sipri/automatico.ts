@@ -76,9 +76,10 @@ export function actualizarAutomatico(acceso: Acceso): Promise<ResultadoAuto> {
     // iPhone avisa a veces dos veces de la misma página o da un «fallo de carga» al cambiar de página
     // (Nerea, 21-12-2026: había que pulsar «Actualizar ahora» 4 o 5 veces).
     let enviadoEn = 0;
-    let objetivo: 'provisional' | 'real' = 'provisional';
     let yendoA = '';
+    let yendoEn = 0;
     let noActivo = false;
+    const paginas: { provisional?: { lista: BolsaLeida[]; vacia: boolean }; real?: { lista: BolsaLeida[]; vacia: boolean } } = {};
     let terminado = false;
     let leidas: BolsaLeida[] = [];
     let relojFallo: number | undefined;
@@ -94,6 +95,17 @@ export function actualizarAutomatico(acceso: Acceso): Promise<ResultadoAuto> {
       }
       resolver(r);
     };
+    /** Provisional como base; de la de tiempo real, la situación en tiempo real (y las bolsas que solo salen ahí). */
+    const combinar = () => {
+      const base = (paginas.provisional?.lista ?? []).map((b) => ({ ...b, porProvincia: { ...b.porProvincia } }));
+      for (const r of paginas.real?.lista ?? []) {
+        const b = base.find((x) => x.puesto === r.puesto);
+        if (b) b.situacionTiempoReal = r.situacionTiempoReal ?? b.situacionTiempoReal;
+        else base.push(r);
+      }
+      leidas = base;
+      noActivo = !base.length && Boolean(paginas.provisional?.vacia || paginas.real?.vacia);
+    };
     const resultado = (): ResultadoAuto => (leidas.length ? leidas : noActivo ? 'trabajando' : 'sin-respuesta');
     const reloj = window.setTimeout(() => fin(resultado()), ESPERA_MAX_MS);
     const esperar = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
@@ -108,6 +120,7 @@ export function actualizarAutomatico(acceso: Acceso): Promise<ResultadoAuto> {
         const url = await ejecutar(nav, BUSCAR_ENLACE(patron));
         if (url) {
           yendoA = patron;
+          yendoEn = Date.now();
           await ejecutar(nav, `location.href=${textoDe(url)};'ok'`);
           return true;
         }
@@ -143,26 +156,20 @@ export function actualizarAutomatico(acceso: Acceso): Promise<ResultadoAuto> {
         }
         if (!enviadoEn) return;
 
+        // Se lee la página en la que esté (desde dic. 2026 SIPRI abre directamente «Situación tiempo real»)
+        // y luego se va a la otra. Se reconoce por su texto, no por el orden de llegada.
         const tokens = await leerPagina();
+        const texto = tokens.join(' ');
+        const tipo = /a fecha de\s*\d{1,2}\/\d{1,2}\/\d{4}/i.test(texto) ? 'provisional' : /situaci[oó]n real|tiempo real/i.test(texto) ? 'real' : '';
         const lista = leerConsulta(tokens);
         const vacia = sinBolsaActiva(tokens);
-        if (objetivo === 'provisional' && yendoA && (lista.length || vacia)) {
-          leidas = lista;
-          // Aunque la provisional diga «No está activo», se mira igual la de tiempo real (puede tener número).
-          noActivo = !lista.length && vacia;
-          objetivo = 'real';
-          yendoA = '';
-        } else if (objetivo === 'real' && yendoA && (lista.some((r) => r.situacionTiempoReal !== undefined) || vacia)) {
-          for (const r of lista) {
-            const b = leidas.find((x) => x.puesto === r.puesto);
-            if (b) b.situacionTiempoReal = r.situacionTiempoReal ?? b.situacionTiempoReal;
-            else leidas.push(r);
-          }
-          return fin(resultado());
-        }
-        if (yendoA) return; // ya se ha pedido la página: se espera a que cargue
-        const fue = await ir(objetivo === 'provisional' ? 'situaci[oó]n provisional' : 'tiempo real');
-        if (!fue && objetivo === 'real') fin(resultado());
+        if (tipo && (lista.length || vacia)) paginas[tipo] = { lista, vacia };
+        combinar();
+        if (paginas.provisional && paginas.real) return fin(resultado());
+        if (yendoA && Date.now() - yendoEn < 8000) return; // ya se ha pedido la otra página: se espera
+        const falta = paginas.provisional ? 'real' : 'provisional';
+        const fue = await ir(falta === 'provisional' ? 'situaci[oó]n provisional' : 'tiempo real');
+        if (!fue && (paginas.provisional || paginas.real)) fin(resultado());
       } catch {
         /* página a medio cargar: se espera al siguiente aviso de carga */
       }

@@ -53,13 +53,14 @@ export function EstadoDatos({ carga }: { carga: EstadoCarga }) {
   // Se avisa solo si el robot lleva días sin poder leer SIPRI, no si SIPRI no ha publicado nada nuevo (Nerea, 21-12-2026).
   const comprobado = carga.indice.comprobado ?? carga.indice.actualizado;
   const dias = diasDesde(comprobado);
-  if (dias > 3)
+  if (carga.indice.comprobado && dias > 3)
     return (
       <div className="franja aviso" role="status">
         <Icono nombre="alerta" tam={16} />
         No hemos podido leer SIPRI desde el {fechaHora(comprobado)}. Consulta también la web oficial.
       </div>
     );
+  if (!carga.indice.comprobado) return <div className="franja" role="status">Última novedad de SIPRI: {fechaHora(carga.indice.actualizado)}</div>;
   return <div className="franja" role="status">SIPRI comprobado el {fechaHora(comprobado)} · última novedad: {fechaHora(carga.indice.actualizado)}</div>;
 }
 

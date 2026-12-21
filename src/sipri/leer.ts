@@ -106,7 +106,8 @@ export function leerConsulta(entrada: string[]): BolsaLeida[] {
       const prov = PROVINCIAS_AND.find((p) => sinTildes(p) + ':' === n || sinTildes(p) === n);
       if (prov) {
         const v = siguienteValor(tokens, i);
-        if (v !== undefined && modoProvincias === 'adj') actual.porProvincia[prov] = v;
+        // En tiempo real también se guardan (sirven si la provisional no trae esa bolsa); si hay provisional, manda la provisional.
+        if (v !== undefined && (modoProvincias === 'adj' || actual.porProvincia[prov] === undefined)) actual.porProvincia[prov] = v;
       }
     }
   }
