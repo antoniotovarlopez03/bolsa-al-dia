@@ -247,8 +247,12 @@ async function main() {
   if (firma(nuevosPuestos) !== firma(indice.puestos))
     console.log(`✔ catálogo: ${puestosCambiados.length} especialidades nuevas o renombradas (${puestosCambiados.slice(0, 5).join(', ')})`);
   const firmasCambiadas = JSON.stringify(firmasNuevas) !== JSON.stringify(firmasPrevias);
-  if (cambiadas.size || firmasCambiadas || firma(nuevosPuestos) !== firma(indice.puestos)) {
+  // «comprobado»: última vez que el robot leyó SIPRI bien, aunque no hubiera nada nuevo (como mucho cada 6 h,
+  // para no publicar la web en cada revisión). Así la app no dice «los datos tienen 10 días» si SIPRI no ha publicado.
+  const comprobadoViejo = !indice.comprobado || Date.parse(ahora) - Date.parse(indice.comprobado) > 6 * 3600e3;
+  if (cambiadas.size || firmasCambiadas || comprobadoViejo || firma(nuevosPuestos) !== firma(indice.puestos)) {
     if (cambiadas.size) indice.actualizado = ahora;
+    indice.comprobado = ahora;
     indice.puestos = nuevosPuestos;
     indice.firmas = firmasNuevas;
     comprobarSinDatosPersonales(indice);

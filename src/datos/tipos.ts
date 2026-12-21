@@ -141,6 +141,8 @@ export interface Indice {
   comunidad: CodigoComunidad;
   fuente: string;
   actualizado: string;
+  /** Última vez que el robot leyó SIPRI (aunque no hubiera nada nuevo). */
+  comprobado?: string;
   convocatorias: EntradaIndice[];
   puestos: Record<string, string>;
 }

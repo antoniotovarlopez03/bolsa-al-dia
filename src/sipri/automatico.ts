@@ -72,14 +72,21 @@ export function actualizarAutomatico(acceso: Acceso): Promise<ResultadoAuto> {
     const nav = c?.InAppBrowser?.open(URL_LOCALIZADOR, '_blank', 'location=no,toolbar=yes,toolbarposition=top,closebuttoncaption=Cerrar,toolbarcolor=#007a33,closebuttoncolor=#ffffff');
     if (!nav) return resolver('sin-respuesta');
 
-    let fase: 'login' | 'enviado' | 'provisional' | 'real' = 'login';
+    // Se reconoce cada página por lo que muestra (no por el orden de los avisos de carga): el navegador del
+    // iPhone avisa a veces dos veces de la misma página o da un «fallo de carga» al cambiar de página
+    // (Nerea, 21-12-2026: había que pulsar «Actualizar ahora» 4 o 5 veces).
+    let enviadoEn = 0;
+    let objetivo: 'provisional' | 'real' = 'provisional';
+    let yendoA = '';
     let noActivo = false;
     let terminado = false;
     let leidas: BolsaLeida[] = [];
+    let relojFallo: number | undefined;
     const fin = (r: ResultadoAuto) => {
       if (terminado) return;
       terminado = true;
       clearTimeout(reloj);
+      clearTimeout(relojFallo);
       try {
         nav.close();
       } catch {
@@ -87,58 +94,77 @@ export function actualizarAutomatico(acceso: Acceso): Promise<ResultadoAuto> {
       }
       resolver(r);
     };
-    const reloj = window.setTimeout(() => fin(leidas.length ? leidas : 'sin-respuesta'), ESPERA_MAX_MS);
+    const resultado = (): ResultadoAuto => (leidas.length ? leidas : noActivo ? 'trabajando' : 'sin-respuesta');
+    const reloj = window.setTimeout(() => fin(resultado()), ESPERA_MAX_MS);
+    const esperar = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
 
     const leerPagina = async () => {
       const { tokens } = JSON.parse((await ejecutar(nav, EXTRACTOR)) || '{}') as { tokens?: string[] };
       return tokens ?? [];
     };
+    /** Busca el enlace (la página puede tardar en pintarlo) y va a él. */
     const ir = async (patron: string) => {
-      const url = await ejecutar(nav, BUSCAR_ENLACE(patron));
-      if (url) await ejecutar(nav, `location.href=${textoDe(url)};'ok'`);
-      return Boolean(url);
+      for (let i = 0; i < 8 && !terminado; i++) {
+        const url = await ejecutar(nav, BUSCAR_ENLACE(patron));
+        if (url) {
+          yendoA = patron;
+          await ejecutar(nav, `location.href=${textoDe(url)};'ok'`);
+          return true;
+        }
+        await esperar(500);
+      }
+      return false;
     };
 
-    nav.addEventListener('loaderror', () => fin('sin-respuesta'));
-    nav.addEventListener('exit', () => fin(leidas.length ? leidas : 'sin-respuesta'));
+    // Un fallo de carga suelto no corta la lectura: solo si no llega ninguna página en 12 s.
+    nav.addEventListener('loaderror', () => {
+      clearTimeout(relojFallo);
+      relojFallo = window.setTimeout(() => fin(resultado()), 12000);
+    });
+    nav.addEventListener('exit', () => fin(resultado()));
     nav.addEventListener('loadstop', async () => {
+      clearTimeout(relojFallo);
       if (terminado) return;
       try {
         const enLogin = (await ejecutar(nav, `(location.href.indexOf('acceso/localizador')>=0 && !!document.getElementById('nif'))+''`)) === 'true';
-        if (fase === 'login' && enLogin) {
-          fase = 'enviado';
-          await ejecutar(
-            nav,
-            `(function(){document.getElementById('nif').value=${textoDe(acceso.nif)};document.getElementById('localizador').value=${textoDe(acceso.localizador)};
-              var b=document.querySelector('button[name=boton]')||document.querySelector('form button[type=submit]');b.click();return 'ok';})()`,
-          );
+        if (enLogin) {
+          if (!enviadoEn) {
+            enviadoEn = Date.now();
+            await ejecutar(
+              nav,
+              `(function(){document.getElementById('nif').value=${textoDe(acceso.nif)};document.getElementById('localizador').value=${textoDe(acceso.localizador)};
+                var b=document.querySelector('button[name=boton]')||document.querySelector('form button[type=submit]');b.click();return 'ok';})()`,
+            );
+          } else if (Date.now() - enviadoEn > 2500) {
+            // SIPRI ha vuelto a pedir los datos (no es un aviso repetido de la misma carga): NIF o localizador incorrectos.
+            fin('credenciales');
+          }
           return;
         }
-        if (fase === 'enviado') {
-          if (enLogin) return fin('credenciales'); // SIPRI ha vuelto a pedir los datos: NIF o localizador incorrectos
-          fase = 'provisional';
-          if (await ir('situaci[oó]n provisional')) return;
-        }
-        if (fase === 'provisional') {
-          const tokens = await leerPagina();
-          leidas = leerConsulta(tokens);
+        if (!enviadoEn) return;
+
+        const tokens = await leerPagina();
+        const lista = leerConsulta(tokens);
+        const vacia = sinBolsaActiva(tokens);
+        if (objetivo === 'provisional' && yendoA && (lista.length || vacia)) {
+          leidas = lista;
           // Aunque la provisional diga «No está activo», se mira igual la de tiempo real (puede tener número).
-          noActivo = !leidas.length && sinBolsaActiva(tokens);
-          fase = 'real';
-          if (await ir('tiempo real')) return;
-          return fin(leidas.length ? leidas : noActivo ? 'trabajando' : 'sin-respuesta');
-        }
-        if (fase === 'real') {
-          const reales = leerConsulta(await leerPagina());
-          for (const r of reales) {
+          noActivo = !lista.length && vacia;
+          objetivo = 'real';
+          yendoA = '';
+        } else if (objetivo === 'real' && yendoA && (lista.some((r) => r.situacionTiempoReal !== undefined) || vacia)) {
+          for (const r of lista) {
             const b = leidas.find((x) => x.puesto === r.puesto);
             if (b) b.situacionTiempoReal = r.situacionTiempoReal ?? b.situacionTiempoReal;
             else leidas.push(r);
           }
-          return fin(leidas.length ? leidas : noActivo ? 'trabajando' : 'sin-respuesta');
+          return fin(resultado());
         }
+        if (yendoA) return; // ya se ha pedido la página: se espera a que cargue
+        const fue = await ir(objetivo === 'provisional' ? 'situaci[oó]n provisional' : 'tiempo real');
+        if (!fue && objetivo === 'real') fin(resultado());
       } catch {
-        /* página a medio cargar: se espera al siguiente loadstop */
+        /* página a medio cargar: se espera al siguiente aviso de carga */
       }
     });
   });

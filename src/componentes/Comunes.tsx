@@ -50,15 +50,17 @@ export function EstadoDatos({ carga }: { carga: EstadoCarga }) {
   if (carga.tipo === 'cargando') return null;
   if (carga.tipo === 'error')
     return <div className="franja aviso" role="alert"><Icono nombre="alerta" tam={16} /> {carga.mensaje}</div>;
-  const dias = diasDesde(carga.indice.actualizado);
-  if (dias > 7)
+  // Se avisa solo si el robot lleva días sin poder leer SIPRI, no si SIPRI no ha publicado nada nuevo (Nerea, 21-12-2026).
+  const comprobado = carga.indice.comprobado ?? carga.indice.actualizado;
+  const dias = diasDesde(comprobado);
+  if (dias > 3)
     return (
       <div className="franja aviso" role="status">
         <Icono nombre="alerta" tam={16} />
-        Los datos tienen {dias} días (última lectura: {fechaHora(carga.indice.actualizado)}). Consulta también la web oficial.
+        No hemos podido leer SIPRI desde el {fechaHora(comprobado)}. Consulta también la web oficial.
       </div>
     );
-  return <div className="franja" role="status">Datos de SIPRI leídos el {fechaHora(carga.indice.actualizado)}</div>;
+  return <div className="franja" role="status">SIPRI comprobado el {fechaHora(comprobado)} · última novedad: {fechaHora(carga.indice.actualizado)}</div>;
 }
 
 export function Fuente({ fecha }: { fecha?: string }) {

@@ -83,6 +83,13 @@ export function leerConsulta(entrada: string[]): BolsaLeida[] {
       modoProvincias = null;
       continue;
     }
+    // Otro bloque «Bolsa…» sin código (p. ej. «Ordenado según el apartado tercero del Acuerdo de 18/07/2023»):
+    // sus números NO son de la bolsa anterior (Nerea, 21-12-2026: le salía orden 2235 en Orientación). Se ignora.
+    if (/^bolsa/i.test(t)) {
+      actual = null;
+      modoProvincias = null;
+      continue;
+    }
     if (!actual) continue;
 
     if (/^orden en bolsa:?$/.test(n)) actual.ordenEnBolsa = siguienteValor(tokens, i) ?? actual.ordenEnBolsa;

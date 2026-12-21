@@ -90,3 +90,15 @@ test('formato nuevo de SIPRI (dic. 2026): «Sit. Provisional» y provincias sin 
   assert.equal(b.situacionTrasAdjudicacion, 14);
   assert.deepEqual(b.porProvincia, { Cádiz: 5, Málaga: 4, Sevilla: 3 });
 });
+
+test('bloque «Bolsa» sin código (apartado tercero del Acuerdo): no se mezcla con la bolsa anterior', () => {
+  const r = leerConsulta([
+    'Bolsa', '00590006 - MATEMÁTICAS P.E.S.', 'Orden en Bolsa', '1120', 'Sit. Provisional', '14', 'Sevilla', '3',
+    'Bolsa', 'Ordenado según el apartado tercero del Acuerdo de 18/07/2023: SERVICIOS A LA COMUNIDAD', 'Orden en Bolsa', '2900', 'Sit. Provisional', '1500', 'Sevilla', '700',
+    'BolsaOrdenado según el apartado tercero del Acuerdo de 18/07/2023', 'Orden en Bolsa2901', 'Sit. Provisional 1501',
+  ]);
+  assert.equal(r.length, 1);
+  assert.equal(r[0].ordenEnBolsa, 1120);
+  assert.equal(r[0].situacionTrasAdjudicacion, 14);
+  assert.deepEqual(r[0].porProvincia, { Sevilla: 3 });
+});
