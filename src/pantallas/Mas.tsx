@@ -6,6 +6,7 @@ import { borrarCuenta, leerRegistro, salir } from '../registro';
 import { useState as useEstado } from 'react';
 import { URL_SIPRI } from '../datos/catalogo';
 import { Capacitor } from '@capacitor/core';
+import { InsigniasTiendas } from '../componentes/Tiendas';
 import { abrirPreferenciasCookies } from '../medicion';
 import type { Bolsa, Perfil } from '../datos/tipos';
 
@@ -156,6 +157,8 @@ function Valorar() {
       <h2>¿Te gusta Bolsa Sur?</h2>
       <p className="nota">Tu valoración ayuda a que más docentes la encuentren. Es gratis y solo lleva un momento.</p>
       <a className="boton principal" style={{ textDecoration: 'none', boxSizing: 'border-box' }} href={enlace} target="_blank" rel="noopener noreferrer">⭐ Valorar en {tienda}</a>
+      <p className="nota">Bolsa Sur en las tiendas (para compartirla):</p>
+      <InsigniasTiendas />
     </section>
   );
 }

@@ -393,6 +393,14 @@ strong .etiqueta.nueva { margin-left: 8px; vertical-align: middle; font-size: .7
 .cabecera-provincias { color: var(--suave); font-size: .78rem; }
 .ultimo-prov { color: var(--verde); font-weight: 700; }
 a.boton { text-decoration: none; text-align: center; }
+/* Insignias oficiales de las tiendas (21-12-2026) */
+.insignias-tiendas { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 14px; margin: 12px 0 8px; }
+.insignia-tienda { display: inline-block; line-height: 0; }
+.insignia-tienda img { height: 50px; width: auto; }
+.insignia-play img { height: 74px; margin: -12px -10px; }
+.bienvenida .insignia-tienda { display: block; width: fit-content; margin: 20px auto 8px; }
+.bienvenida .insignia-tienda img { height: 60px; }
+.bienvenida .insignia-play img { height: 88px; }
 .boton-app-store { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 20px auto 8px; max-width: 280px; padding: 12px 24px; background: #000; color: #fff; border-radius: 14px; text-decoration: none; }
 .boton-app-store span { display: flex; flex-direction: column; font-size: 1.6rem; font-weight: 600; line-height: 1.05; letter-spacing: -0.02em; text-align: left; }
 .boton-app-store small { font-size: 0.8rem; font-weight: 400; letter-spacing: 0; }

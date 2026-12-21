@@ -13,6 +13,7 @@ import type { Datos } from './utilidades';
 import Bienvenida from './pantallas/Bienvenida';
 import Registro from './pantallas/Registro';
 import SoloAppStore, { debeUsarAppStore } from './pantallas/SoloAppStore';
+import SoloGooglePlay, { debeUsarGooglePlay } from './pantallas/SoloGooglePlay';
 import { leerRegistro } from './registro';
 import Inicio from './pantallas/Inicio';
 import MisBolsas from './pantallas/MisBolsas';
@@ -126,6 +127,8 @@ export default function App() {
 
   // En iPhone/iPad (web), solo con la app de App Store (decisión de Antonio, 01-12-2026)
   if (debeUsarAppStore()) return <SoloAppStore />;
+  // En Android (web o instalada desde la web), solo con la app de Google Play (petición de Antonio, 21-12-2026)
+  if (debeUsarGooglePlay()) return <SoloGooglePlay />;
 
   // Registro con correo obligatorio para entrar (decisión de Antonio, 29-11-2026)
   if (!registro) return <Registro onHecho={setRegistro} />;
