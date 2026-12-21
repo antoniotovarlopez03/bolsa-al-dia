@@ -312,25 +312,36 @@ async function google() {
     r.errorResenas = e.message;
   }
 
-  // Instalaciones: informe mensual del bucket de Play (llega con 1-2 días de retraso).
-  if (env.PLAY_BUCKET) {
-    try {
-      const tk = await tokenGoogle(sa, 'https://www.googleapis.com/auth/devstorage.read_only');
-      const mes = fechaISO(hace(2)).slice(0, 7).replace('-', '');
+  // Descargas: informes mensuales del bucket de Play (llegan con 1-2 días de retraso). «Daily User Installs» es lo que
+  // Play Console llama «Adquisición de usuarios»: la suma de todos los meses desde el lanzamiento = descargas en total.
+  const bucket = env.PLAY_BUCKET || 'pubsite_prod_7559518243802247074';
+  try {
+    const tk = await tokenGoogle(sa, 'https://www.googleapis.com/auth/devstorage.read_only');
+    const hasta = fechaISO(hace(1)).slice(0, 7);
+    let total = 0;
+    let algun = false;
+    for (let m = new Date(Date.UTC(2026, 10, 1)); fechaISO(m).slice(0, 7) <= hasta; m.setUTCMonth(m.getUTCMonth() + 1)) {
+      const mes = fechaISO(m).slice(0, 7).replace('-', '');
       const obj = encodeURIComponent(`stats/installs/installs_${PAQUETE}_${mes}_overview.csv`);
-      const res = await fetch(`https://storage.googleapis.com/storage/v1/b/${env.PLAY_BUCKET}/o/${obj}?alt=media`, { headers: { Authorization: `Bearer ${tk}` } });
-      if (res.ok) {
-        const filas = new TextDecoder('utf-16le').decode(await res.arrayBuffer()).replace(/^﻿/, '').trim().split('\n').map((l) => l.split(','));
-        const cols = filas[0].map((c) => c.trim());
-        const iInst = cols.indexOf('Daily User Installs');
-        const ult = filas.at(-1);
-        r.descargas = Number(ult[iInst]) || 0;
-        r.fechaDescargas = ult[0];
-      } else r.errorDescargas = res.status === 404 ? 'aún no hay informe este mes' : `error ${res.status}`;
-    } catch (e) {
-      r.errorDescargas = e.message;
+      const res = await fetch(`https://storage.googleapis.com/storage/v1/b/${bucket}/o/${obj}?alt=media`, { headers: { Authorization: `Bearer ${tk}` } });
+      if (res.status === 404) continue;
+      if (!res.ok) throw new Error(`error ${res.status}`);
+      const buf = new Uint8Array(await res.arrayBuffer());
+      const txt = new TextDecoder(buf[0] === 0xff && buf[1] === 0xfe ? 'utf-16le' : 'utf-8').decode(buf).replace(/^\uFEFF/, '');
+      const filas = txt.trim().split(/\r?\n/).map((l) => l.split(','));
+      const iInst = filas[0].map((c) => c.trim()).indexOf('Daily User Installs');
+      if (iInst < 0) throw new Error('formato de informe desconocido');
+      for (const fila of filas.slice(1)) total += Number(fila[iInst]) || 0;
+      const ult = filas.at(-1);
+      r.descargas = Number(ult[iInst]) || 0;
+      r.fechaDescargas = ult[0];
+      algun = true;
     }
-  } else r.errorDescargas = 'Google aún no da este dato en prueba cerrada';
+    if (algun) r.total = total;
+    else r.errorDescargas = 'aún no hay informes';
+  } catch (e) {
+    r.errorDescargas = e.message;
+  }
   return r;
 }
 
@@ -479,7 +490,8 @@ function html({ a, g, c, w, fecha }) {
   const android = g.nota
     ? `<p style="margin:6px;font:13px Arial,Helvetica,sans-serif;color:#6b7a70">${esc(g.nota)}</p>`
     : filaCifras(
-        cifra(g.descargas ?? '–', 'Descargas ayer', g.descargas == null ? 'En prueba cerrada' : ''),
+        cifra(g.total ?? '–', 'Descargas en total', 'Desde el lanzamiento'),
+        cifra(g.descargas ?? '–', g.fechaDescargas ? `Descargas el ${ddmm(g.fechaDescargas)}` : 'Descargas ayer'),
         cifra(pp.android ?? '–', 'Cuentas desde Android', 'Cifra orientativa'),
         cifra(c.avisos?.android ?? '–', 'Con avisos activos'),
       ) + htmlResenas(g);
@@ -497,7 +509,7 @@ ${seccion('📊 ¿La gente usa la app?', htmlUso(a, w), 'Cuántas personas <b>ab
 ${seccion(' iPhone · App Store', iphone, 'Descargas, cuántas veces se ha visto la ficha en la tienda y las valoraciones.')}
 ${seccion('🤖 Android · Google Play', android)}
 <tr><td style="padding:20px 24px 24px;font:12px Arial,Helvetica,sans-serif;color:#6b7a70;line-height:1.5;border-top:1px solid #eef3ef">
-Apple y Google publican las cifras con 1-2 días de retraso. Mientras la app de Android esté en prueba cerrada, Google no da descargas: la cifra orientativa son las cuentas creadas desde Android.<br><br>
+Apple y Google publican las cifras con 1-2 días de retraso. 
 <a href="https://www.bolsasur.es" style="color:${VERDE};text-decoration:none;font-weight:700">www.bolsasur.es</a> · Correo automático de Bolsa Sur</td></tr>
 </table></td></tr></table></body></html>`;
 }
@@ -592,9 +604,9 @@ const bloqueCuentas = c.error
       ...(c.avisos ? [`  Móviles con avisos activos: iPhone ${c.avisos.iphone} · Android ${c.avisos.android} · Web ${c.avisos.web}`] : []),
     ].join('\n') + '\n';
 const total = (a.resenas?.length ?? 0) + (g.resenas?.length ?? 0);
-const asunto = `Bolsa Sur · ${fechaISO(ayer)}${c.total !== undefined ? ` · ${c.total} cuentas` : ''} · ${a.total ?? '–'} descargas iPhone en total (${a.descargas ?? '–'} ${a.fechaDescargas ? `el ${ddmm(a.fechaDescargas)}` : 'ayer'}) · ${g.descargas ?? '–'} Android${total ? ` · ${total} reseñas nuevas` : ''}`;
+const asunto = `Bolsa Sur · ${fechaISO(ayer)}${c.total !== undefined ? ` · ${c.total} cuentas` : ''} · ${a.total ?? '–'} descargas iPhone en total (${a.descargas ?? '–'} ${a.fechaDescargas ? `el ${ddmm(a.fechaDescargas)}` : 'ayer'}) · ${g.total ?? '–'} descargas Android en total${total ? ` · ${total} reseñas nuevas` : ''}`;
 const bloqueUso = w.nota ? `Uso (Google Analytics): ${w.nota}\n` : `Uso (Google Analytics, quien aceptó cookies): ayer ${w.personas} personas y ${w.sesiones} visitas · 7 días: ${w.personas7} personas\n`;
-const texto = `Resumen diario de Bolsa Sur\nEste correo te llegará cada día a las 8:30 con las descargas y reseñas del día anterior.\n\n${bloqueCuentas}\n${bloqueUso}\n${bloque('iPhone (App Store)', a)}\n${bloque('Android (Google Play)', g)}  (Mientras la app de Android esté en prueba cerrada, Google no da descargas: la cifra orientativa son las cuentas creadas desde Android.)\n\nApple y Google publican las cifras con 1-2 días de retraso.\n`;
+const texto = `Resumen diario de Bolsa Sur\nEste correo te llegará cada día a las 8:30 con las descargas y reseñas del día anterior.\n\n${bloqueCuentas}\n${bloqueUso}\n${bloque('iPhone (App Store)', a)}\n${bloque('Android (Google Play)', g)}  ()\n\nApple y Google publican las cifras con 1-2 días de retraso.\n`;
 console.log(asunto + '\n\n' + texto);
 
 // Guarda las cifras de las tiendas (sin reseñas con texto ni datos de personas) para el panel privado /admin.
