@@ -55,13 +55,17 @@ const ejecutar = (nav: Navegador, code: string) =>
 
 const textoDe = (s: string) => JSON.stringify(s);
 
-/** Busca en la página un enlace cuyo texto cumpla el patrón y devuelve su dirección (o ''). */
+/** Busca en la página (también en el menú «Consultas») la opción cuyo texto cumpla el patrón. Si es un enlace
+ *  con dirección, la devuelve; si no (menús que funcionan al pulsar), la pulsa y devuelve «PULSADO». Si no está, ''. */
 const BUSCAR_ENLACE = (patron: string) => `(function(){
   var re=new RegExp(${textoDe(patron)},'i');
-  var a=[].slice.call(document.querySelectorAll('a[href]')).find(function(x){
-    var h=x.getAttribute('href')||''; return h && h!=='#' && h.indexOf('javascript')!==0 && re.test(x.textContent||'');
+  var els=[].slice.call(document.querySelectorAll('a,button,[onclick],[role=menuitem]')).filter(function(x){
+    var t=(x.textContent||'').replace(/\\s+/g,' ').trim(); return t.length<90 && re.test(t);
   });
-  return a ? a.href : '';
+  var conHref=els.find(function(x){ var h=x.getAttribute('href')||''; return h && h!=='#' && h.indexOf('javascript')!==0; });
+  if(conHref) return conHref.href;
+  if(els.length){ els[0].click(); return 'PULSADO'; }
+  return '';
 })()`;
 
 /** Entra en SIPRI con el localizador guardado y lee los números. Se ve el navegador (con «Cerrar»):
@@ -121,7 +125,7 @@ export function actualizarAutomatico(acceso: Acceso): Promise<ResultadoAuto> {
         if (url) {
           yendoA = patron;
           yendoEn = Date.now();
-          await ejecutar(nav, `location.href=${textoDe(url)};'ok'`);
+          if (url !== 'PULSADO') await ejecutar(nav, `location.href=${textoDe(url)};'ok'`);
           return true;
         }
         await esperar(500);
@@ -160,7 +164,9 @@ export function actualizarAutomatico(acceso: Acceso): Promise<ResultadoAuto> {
         // y luego se va a la otra. Se reconoce por su texto, no por el orden de llegada.
         const tokens = await leerPagina();
         const texto = tokens.join(' ');
-        const tipo = /a fecha de\s*\d{1,2}\/\d{1,2}\/\d{4}/i.test(texto) ? 'provisional' : /situaci[oó]n real|tiempo real/i.test(texto) ? 'real' : '';
+        // Ojo: el menú de SIPRI (en todas las páginas) dice «Situación Provisional en Bolsa a fecha de…» y «Situación
+        // Tiempo Real en Bolsa»: se usa la frase propia de cada página.
+        const tipo = /se muestra su situaci[oó]n provisional/i.test(texto) ? 'provisional' : /se muestra la situaci[oó]n real/i.test(texto) ? 'real' : '';
         const lista = leerConsulta(tokens);
         const vacia = sinBolsaActiva(tokens);
         if (tipo && (lista.length || vacia)) paginas[tipo] = { lista, vacia };
