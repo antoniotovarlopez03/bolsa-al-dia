@@ -70,12 +70,21 @@ const DESCARGAR_CONSULTAS = (urlReal: string) => `(function(){
     var tag=n.tagName; if(tag==='SCRIPT'||tag==='STYLE'||tag==='NOSCRIPT'||tag==='SVG'||tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT') return;
     for(var c=n.firstChild;c;c=c.nextSibling) walk(c);
   })(doc.body); return out.slice(0,8000); }
-  var urls=[${textoDe(urlReal)}];
+  // «Tiempo Real» rellena los números con su propio código DESPUÉS de cargar (sale una ruedita): se abre en un
+  // marco oculto dentro de esta misma página y se espera a que aparezcan (o a «No está activo»), hasta 15 s.
+  var real=new Promise(function(ok){
+    var fr=document.createElement('iframe'); fr.style.cssText='position:absolute;left:-9999px;width:400px;height:800px;border:0';
+    var n=0, t=setInterval(function(){
+      n++; var tk=[]; try{ tk=toks(fr.contentDocument); }catch(e){}
+      var txt=tk.join(' ');
+      if(/orden en bolsa\\s*\\d|no est[aá] activo en ninguna bolsa/i.test(txt) || n>30){ clearInterval(t); ok(tk); try{ fr.remove(); }catch(e){} }
+    },500);
+    fr.src=${textoDe(urlReal)}; document.body.appendChild(fr);
+  });
   var a=[].slice.call(document.querySelectorAll('a[href]')).find(function(x){ var h=x.getAttribute('href')||''; return h.length>1 && h.indexOf('javascript')!==0 && /situaci[oó]n provisional/i.test(x.textContent||''); });
-  if(a) urls.push(a.href);
-  Promise.all(urls.map(function(u){ return fetch(u,{credentials:'include'}).then(function(r){ return r.text(); })
-    .then(function(h){ return toks(new DOMParser().parseFromString(h,'text/html')); }).catch(function(){ return []; }); }))
-    .then(function(ps){ window.__bsLect=JSON.stringify({ paginas: ps }); });
+  var prov=a ? fetch(a.href,{credentials:'include'}).then(function(r){ return r.text(); })
+    .then(function(h){ return toks(new DOMParser().parseFromString(h,'text/html')); }).catch(function(){ return []; }) : Promise.resolve([]);
+  Promise.all([real, prov]).then(function(ps){ window.__bsLect=JSON.stringify({ paginas: ps }); });
   return 'ok';
 })()`;
 
@@ -170,7 +179,7 @@ export function actualizarAutomatico(acceso: Acceso): Promise<ResultadoAuto> {
         paso('SIPRI: dentro, leyendo');
         clasificar(await leerPagina());
         await ejecutar(nav, DESCARGAR_CONSULTAS(URL_TIEMPO_REAL));
-        for (let i = 0; i < 30 && !terminado && mia === vuelta; i++) {
+        for (let i = 0; i < 40 && !terminado && mia === vuelta; i++) {
           await esperar(500);
           const r = await ejecutar(nav, `window.__bsLect||''`);
           if (!r) continue;
