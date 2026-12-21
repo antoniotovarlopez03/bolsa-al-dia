@@ -66,7 +66,8 @@
     </div>
     <div class="caja">
       <h2>Android · Google Play</h2>
-      <p class="aviso" id="googleNota" style="margin:0"></p>
+      <div class="cifras" id="google"></div>
+      <p class="aviso" id="googleNota" style="margin:10px 0 0"></p>
     </div>
     <div class="caja">
       <h2>Cuentas nuevas por día (últimos 14 días)</h2>
@@ -167,8 +168,21 @@
     if (a.resenas) notas.push('Reseñas nuevas: ' + a.resenas.length);
     $('appleNota').textContent = notas.join(' — ');
     const g = t.google || {};
+    // Descargas: suma exacta de los informes de Google Play (1-2 días de retraso). Cuentas: al momento.
+    $('google').textContent = '';
+    for (const [et, n] of [
+      ['Descargas en total', g.total],
+      [g.fechaDescargas ? 'Descargas del ' + ddmm(g.fechaDescargas) : 'Descargas ayer', g.descargas],
+      ['Cuentas desde Android (al momento)', pl.android],
+    ]) {
+      const c = document.createElement('div'); c.className = 'cifra';
+      const sp = document.createElement('span'); sp.textContent = et;
+      const st = document.createElement('strong'); st.textContent = n ?? '–';
+      c.append(sp, st); $('google').append(c);
+    }
     $('googleNota').textContent = t.guardado
-      ? (g.descargas != null ? 'Descargas: ' + g.descargas : 'Mientras la app esté en prueba cerrada, Google no da descargas ni visualizaciones.') + ' Reseñas nuevas: ' + (g.resenas?.length ?? 0) + '.'
+      ? 'Descargas: datos del resumen de las ' + fecha(t.guardado) + '; Google las publica con 1-2 días de retraso.'
+        + (g.errorDescargas ? ' Aviso: ' + g.errorDescargas + '.' : '') + ' Reseñas nuevas: ' + (g.resenas?.length ?? 0) + '.'
       : 'Aún no hay cifras: llegan con el resumen de las 8:30.';
     // Clics en los enlaces de redes (últimos 14 días): hoy, ayer y 14 días por sitio.
     const nombresOrigen = { instagram: 'Instagram', whatsapp: 'WhatsApp', facebook: 'Facebook', telegram: 'Telegram', tiktok: 'TikTok', otro: 'Otros' };
