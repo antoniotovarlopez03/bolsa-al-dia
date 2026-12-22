@@ -42,17 +42,26 @@ async function pedir(url, opciones = {}, intento = 1) {
   if (peticiones > 1) await espera(PAUSA_MS);
   try {
     const r = await fetch(url, { ...opciones, headers: { 'User-Agent': UA, ...opciones.headers }, signal: AbortSignal.timeout(30000) });
-    if (!r.ok) throw new Error(`${url} respondió ${r.status}`);
+    if (!r.ok) {
+      const err = new Error(`${url} respondió ${r.status}`);
+      err.status = r.status;
+      throw err;
+    }
     return r;
   } catch (e) {
-    // Dos reintentos, tras 20 s y tras 60 s (cortes puntuales de red o del servidor; 15-12: SIPRI no respondió en 2 intentos seguidos).
-    if (intento < 3) {
-      const s = intento === 1 ? 20 : 60;
-      console.warn(`⚠️ Fallo en ${url} (${causa(e)}). Reintento ${intento} de 2 en ${s} s…`);
+    // Tres reintentos, tras 20 s, 60 s y 120 s (cortes puntuales de red o del servidor; 15-12 y 22-12: SIPRI no
+    // aceptó la conexión durante más de un minuto).
+    const esperas = [20, 60, 120];
+    if (intento <= esperas.length) {
+      const s = esperas[intento - 1];
+      console.warn(`⚠️ Fallo en ${url} (${causa(e)}). Reintento ${intento} de ${esperas.length} en ${s} s…`);
       await espera(s * 1000);
       return pedir(url, opciones, intento + 1);
     }
-    throw new Error(`${url}: ${causa(e)}`);
+    const err = new Error(`${url}: ${causa(e)}`);
+    // «SIPRI no contesta» (sin conexión, tiempo agotado o error 5xx) no es un fallo del robot.
+    err.sipriCaido = !e.status || e.status >= 500;
+    throw err;
   }
 }
 
@@ -284,7 +293,18 @@ async function enviarAvisos() {
   }
 }
 
-main().catch((e) => {
+main().catch(async (e) => {
+  // SIPRI caído un rato: no se toca nada (los datos guardados siguen valiendo) y la ejecución no cuenta como fallo,
+  // salvo que lleve más de 12 h sin poder leerse (entonces sí: GitHub avisa por correo).
+  if (e.sipriCaido) {
+    const indice = await leerJSON(join(SALIDA, 'indice.json'), {});
+    const ultima = Date.parse(indice.comprobado ?? indice.actualizado ?? '');
+    if (ultima && Date.now() - ultima < 12 * 3600e3) {
+      console.warn(`⚠️ SIPRI no responde ahora (${e.message}). Se reintenta en la próxima ejecución; última lectura buena: ${indice.comprobado ?? indice.actualizado}.`);
+      if (process.env.GITHUB_ACTIONS) console.log(`::warning title=SIPRI no responde::${String(e.message).replace(/\r?\n/g, ' ')}`);
+      process.exit(0);
+    }
+  }
   console.error('❌ Robot detenido:', e.message);
   // En GitHub Actions, el error queda como anotación visible en la página de la ejecución.
   if (process.env.GITHUB_ACTIONS) console.log(`::error title=Robot SIPRI::${String(e.message).replace(/\r?\n/g, ' ')}`);
