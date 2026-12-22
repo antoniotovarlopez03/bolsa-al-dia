@@ -73,6 +73,21 @@ function recargarPorVersion(): boolean {
   return true;
 }
 
+// Versión nueva publicada: la app de Android (y la web instalada) guardan la anterior con el service worker y
+// seguían enseñándola hasta abrirla dos veces (Nerea, 22-12-2026). Ahora se busca versión nueva al abrir y al
+// volver a la app; cuando el service worker nuevo toma el control, se recarga una vez sola.
+if ('serviceWorker' in navigator) {
+  const habiaControl = Boolean(navigator.serviceWorker.controller);
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (habiaControl) recargarPorVersion();
+  });
+  const buscarVersion = () => navigator.serviceWorker.getRegistration().then((r) => r?.update()).catch(() => undefined);
+  buscarVersion();
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') buscarVersion();
+  });
+}
+
 // La app se carga después de poner los avisos, para que también se vean los fallos al cargarla.
 Promise.all([import('./App'), import('./componentes/AvisoCookies')])
   .then(([{ default: App }, { AvisoCookies }]) => {
