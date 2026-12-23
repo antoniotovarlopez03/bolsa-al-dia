@@ -6,12 +6,6 @@ App gratuita para que el profesorado interino de Andalucía siga sus bolsas de t
 
 > Herramienta independiente y **no oficial**. No está vinculada a la Junta de Andalucía. Usa solo información pública de SIPRI y nunca pide usuario, contraseña, NIF ni certificados de SIPRI.
 
-<p>
-  <img src="docs/capturas/escritorio.webp" alt="Bolsa Sur en escritorio" width="560">
-  <img src="docs/capturas/movil-mis-bolsas.webp" alt="Pantalla Mis bolsas en el móvil" width="200">
-  <img src="docs/capturas/movil-sipri.webp" alt="Convocatorias de SIPRI en el móvil" width="200">
-</p>
-
 ## Qué hace
 
 El problema: las convocatorias de SIPRI salen varias veces por semana en páginas pensadas para escritorio, y saber si te toca o cuánto avanza tu bolsa obliga a entrar y comparar números a mano.
