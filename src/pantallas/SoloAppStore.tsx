@@ -1,7 +1,7 @@
 // En iPhone/iPad, la web no se usa: hay que descargar la app de App Store (decisión de Antonio, 01-12-2026).
 // Dentro de la app de iPhone (Capacitor) esta pantalla no sale.
 import { BarraSuperior } from '../componentes/Comunes';
-import { ENLACE_APP_STORE, InsigniaAppStore } from '../componentes/Tiendas';
+import { ENLACE_APP_STORE, InsigniasTiendas } from '../componentes/Tiendas';
 import { esAppNativa } from '../nativo';
 
 export { ENLACE_APP_STORE };
@@ -24,7 +24,7 @@ export default function SoloAppStore() {
           <p className="sello-gratis">100 % GRATUITA · sin anuncios · sin pagos</p>
           <h1>Descarga Bolsa Sur en tu iPhone</h1>
           <p className="grande">En iPhone y iPad, Bolsa Sur se usa desde su app. Descárgala gratis en App Store.</p>
-          <InsigniaAppStore />
+          <InsigniasTiendas />
           <p className="nota">Si ya la tienes, ábrela desde la pantalla de inicio de tu iPhone.</p>
         </section>
       </main>

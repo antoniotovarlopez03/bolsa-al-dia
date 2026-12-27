@@ -23,11 +23,14 @@ export function InsigniaGooglePlay() {
   );
 }
 
+/** Las dos insignias; en Android va primero la de Google Play. */
 export function InsigniasTiendas() {
+  const android = esAndroid();
   return (
     <div className="insignias-tiendas">
+      {android && <InsigniaGooglePlay />}
       <InsigniaAppStore />
-      <InsigniaGooglePlay />
+      {!android && <InsigniaGooglePlay />}
     </div>
   );
 }

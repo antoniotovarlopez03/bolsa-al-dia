@@ -39,7 +39,7 @@ export default function Registro({ onHecho }: { onHecho: (r: Reg) => void }) {
     <div className="app bienvenida">
       <BarraSuperior />
       <main className="contenido">
-        <InstalarApp compacta />
+        <InstalarApp />
         <section>
           <p className="sello-gratis">100 % GRATUITA · sin anuncios · sin pagos</p>
           <h1>Bienvenida a Bolsa Sur</h1>
