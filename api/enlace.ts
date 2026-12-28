@@ -11,15 +11,15 @@ const PAGINA = `<!doctype html>
 <head>
   <meta charset="utf-8" />
   <title>Instala Bolsa Sur en tu Android</title>
-  <meta name="description" content="Gratis y sin anuncios. Toca para instalar Bolsa Sur en tu móvil Android. Pronto en Google Play." />
+  <meta name="description" content="Gratis y sin anuncios. Toca para instalar Bolsa Sur en tu móvil Android. Ya en Google Play." />
   <meta name="robots" content="noindex" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Bolsa Sur" />
   <meta property="og:locale" content="es_ES" />
   <meta property="og:url" content="https://www.bolsasur.es/android" />
   <meta property="og:title" content="¿Tienes Android? Instala Bolsa Sur en tu móvil" />
-  <meta property="og:description" content="Gratis y sin anuncios. Toca aquí para instalarla. Pronto en Google Play." />
-  <meta property="og:image" content="https://www.bolsasur.es/compartir-android.png" />
+  <meta property="og:description" content="Gratis y sin anuncios. Toca aquí para instalarla. Ya en Google Play." />
+  <meta property="og:image" content="https://www.bolsasur.es/compartir-tiendas.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
